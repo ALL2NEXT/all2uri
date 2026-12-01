@@ -1,0 +1,24 @@
+# Tauri IPC 契约
+
+TypeScript 命令与参数由 `src/shared/model/native-contracts.ts` 声明。`core/ipc/transport.ts` 将命令名、参数和成功结果关联起来。各模块在自己的组装入口或适配器接入传输，Rust 在 `src-tauri/src/app/mod.rs` 注册命令。Tauri 命令的命名采用 snake_case，前端参数和 Serde 载荷采用 camelCase。
+
+| 命令 | 原生归属和前端调用 | 参数 | 成功结果 |
+| --- | --- | --- | --- |
+| `fetch_subscription` | subscription，`subscription/composition.ts` | `url`，可选 `userAgent`、`requestId`、`skipCertificateVerification`、`maxRedirects`、`timeoutSeconds` | `FetchedSubscription`，含 `content`、`finalUrl`、`bytes`、`usedUserAgent`、可空的 `contentType` 和 `subscriptionUserInfo` |
+| `cancel_subscription` | subscription，`subscription/composition.ts` | `requestId` | `boolean` |
+| `run_node_test` | testing，`testing/composition.ts` | `request: NodeTestRequest`，包含 `server`、`port`、`kind` 和该测试的配置 | `NodeTestResponse`，`success` 及适用的采样、结果和错误明细 |
+| `lookup_node_regions` | location，`location/composition.ts` | `nodes: {id, server}[]`、`lookupMethod`、可空的 `geoIpDatabasePath`、`concurrency` | `{id, countryCode}[]`，`countryCode` 可为 `null` |
+| `read_text_file` | file，`import/composition.ts` | `path` | UTF-8 字符串，移除起始 BOM |
+| `capture_full_screens` | capture，`import/composition.ts` | 空 | 每个屏幕的一条 Base64 PNG |
+| `save_text_file` | file，`export/application/actions.ts` | `path`、`content` | 保存后的 `.txt` 路径 |
+| `save_xlsx_file` | file，`export/application/actions.ts` | `path`、`contentBase64` | 保存后的 `.xlsx` 路径 |
+| `save_png_file` | file，`export/application/actions.ts` | `path`、`contentBase64` | 保存后的 `.png` 路径 |
+| `save_diagnostics_file` | file，`export/application/actions.ts` | `path`、`content` | 保存后的 `.json` 路径 |
+
+`run_node_test` 的 `kind` 支持 `tcping`、`url204`、`bandwidth`、`entry`、`exit`、`unlock`。旧调用可省略可选字段或传 `null`。成功响应仍省略为 `None` 的检查明细和空采样数组。不可用节点在前端记录为 `unavailable`。原生返回的 `success: false` 仍表示相应执行结果。
+
+Rust 订阅、文件和截图命令复用 `CommandError`，包含 `code`、`message`、可空的 `status`。旧版节点测试拒绝仍可为字符串。TypeScript 将两种拒绝转换为 `NativeCommandError` 后交给调用模块。地区查询失败或找不到地区时保留该命令原有的结果形态。
+
+本次新增 `save_diagnostics_file` 修复 JSON 对话框调用后端 TXT 保存而被扩展名检查拒绝的问题。原有九个命令及前端使用中的插件能力继续按既有参数和返回形态调用。文本、工作簿、图片和日志保存均校验绝对路径、扩展名和大小。
+
+`tests/ipc-contract.test.mjs` 对照 TypeScript 命令映射与 Rust 注册，并检查请求响应字段和错误转换。`tests/fixtures/native-contract.json` 同时被 Rust Serde 测试读取，以核对 JSON 字段、空值和可选字段。文件、GeoIP 和测试内核还由各自的原生测试覆盖。

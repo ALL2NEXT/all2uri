@@ -1,23 +1,32 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  detectSubscriptionInput,
-  isUsableNode,
-  toStandardUris,
-} from "../src/core/subscription-import/index.ts";
-import { decodeBase64, encodeBase64 } from "../src/core/subscription-import/text.ts";
+import { convertText, detectSubscriptionInput } from "../src/modules/conversion/api.ts";
+import { decodeBase64, encodeBase64 } from "../src/modules/conversion/domain/input/text.ts";
+import { parseUriNode } from "../src/modules/conversion/domain/parsers/uri-parser.ts";
+
+const convertUris = input => convertText(input, "test", { deduplicate: false }).uris;
 
 const uuid = "11111111-1111-1111-1111-111111111111";
 
 test("直接节点 URI 可以标准化并过滤无效节点", () => {
   const uri = `vless://${uuid}@direct.example:443?security=tls#direct`;
-  assert.deepEqual(toStandardUris(`${uri}\nvless://bad@example.com:70000`), [uri]);
+  const bad = "vless://bad@example.com:70000";
+  const input = `${uri}\n${bad}`;
+  assert.deepEqual(detectSubscriptionInput(input).local, [uri, bad]);
+  const result = convertText(input);
+  assert.deepEqual(result.uris, [`vless://${uuid}@direct.example:443?security=tls&packetEncoding=xudp&type=tcp#direct`]);
+  assert.ok(result.diagnostics.some(item => item.code === "invalid_uri"));
 });
 
 test("多层 Base64 订阅可以递归解码", () => {
   const uri = `trojan://secret@base64.example:443#base64`;
   const input = encodeBase64(encodeBase64(encodeBase64(uri)));
-  assert.deepEqual(toStandardUris(input), [uri]);
+  assert.deepEqual(detectSubscriptionInput(input).local, [uri]);
+  const nodes = convertUris(input);
+  assert.equal(nodes.length, 1);
+  assert.equal(new URL(nodes[0]).username, "secret");
+  assert.equal(new URL(nodes[0]).hostname, "base64.example");
+  assert.equal(new URL(nodes[0]).hash, "#base64");
 });
 
 test("Clash YAML 可以转换为标准 URI", () => {
@@ -28,7 +37,7 @@ test("Clash YAML 可以转换为标准 URI", () => {
     port: 443
     password: secret
     sni: yaml.example`;
-  const nodes = toStandardUris(yaml);
+  const nodes = convertUris(yaml);
   assert.equal(nodes.length, 1);
   assert.match(nodes[0], /^trojan:\/\//);
   assert.match(nodes[0], /yaml\.example:443/);
@@ -47,7 +56,7 @@ test("sing-box JSON 可以转换为标准 URI", () => {
       },
     ],
   };
-  const nodes = toStandardUris(JSON.stringify(config));
+  const nodes = convertUris(JSON.stringify(config));
   assert.equal(nodes.length, 1);
   assert.match(nodes[0], /^vless:\/\//);
   assert.match(nodes[0], new RegExp(uuid));
@@ -64,11 +73,16 @@ test("节点查询参数中的 URL 不会被误识别为远程订阅", () => {
   const uri = `vless://${uuid}@local.example:443?ech=https://dns.example/query,https://fallback.example/query`;
   const input = detectSubscriptionInput(`${uri}\nhttps://remote.example/sub`);
   assert.deepEqual(input.urls, ["https://remote.example/sub"]);
-  assert.deepEqual(toStandardUris(input.local), [uri]);
+  assert.deepEqual(input.local, [uri]);
+  const uris = convertUris(input.local.join("\n"));
+  assert.equal(uris.length, 1);
+  const value = new URL(uris[0]);
+  assert.equal(value.hostname, "local.example");
+  assert.ok([...value.searchParams.values()].includes("https://dns.example/query,https://fallback.example/query"));
 });
 
 test("无效内容不会抛出异常", () => {
-  assert.deepEqual(toStandardUris("not a subscription\n{\"broken\": true}"), []);
+  assert.deepEqual(convertUris("not a subscription\n{\"broken\": true}"), []);
 });
 
 test("覆盖客户端智能导入的全部节点协议和别名", () => {
@@ -89,7 +103,7 @@ test("覆盖客户端智能导入的全部节点协议和别名", () => {
     "public-key": "public-key",
     ip: "10.0.0.2/32",
   }));
-  const nodes = toStandardUris(JSON.stringify({ proxies }));
+  const nodes = convertUris(JSON.stringify({ proxies }));
   assert.equal(nodes.length, protocols.length);
   const expected = {
     socks: "socks5://", socks5: "socks5://", socks4: "socks4://", socks4a: "socks4a://",
@@ -104,11 +118,11 @@ test("HTTP/HTTPS 只识别为订阅地址，不进入本地节点", () => {
   const input = detectSubscriptionInput("http://proxy.example:8080\nhttps://proxy.example:443");
   assert.deepEqual(input.urls, ["http://proxy.example:8080/", "https://proxy.example/"]);
   assert.deepEqual(input.local, []);
-  assert.deepEqual(toStandardUris("http://proxy.example:8080\nhttps://proxy.example:443"), []);
+  assert.deepEqual(convertUris("http://proxy.example:8080\nhttps://proxy.example:443"), []);
 });
 
 test("传输、TLS、SS 和 WireGuard 扩展参数保持完整", () => {
-  const vless = new URL(toStandardUris(JSON.stringify({
+  const vless = new URL(convertUris(JSON.stringify({
     proxies: [{
       type: "vless", name: "reality-xhttp", server: "edge.example", port: 443, uuid,
       encryption: "mlkem768x25519plus",
@@ -125,12 +139,12 @@ test("传输、TLS、SS 和 WireGuard 扩展参数保持完整", () => {
   assert.equal(vless.searchParams.get("type"), "xhttp");
   assert.equal(JSON.parse(vless.searchParams.get("xhttpOptions")).extra.scMaxEachPostBytes, 1000000);
 
-  const ss = new URL(toStandardUris(JSON.stringify({
+  const ss = new URL(convertUris(JSON.stringify({
     proxies: [{ type: "ss", server: "ss.example", port: 8388, cipher: "aes-128-gcm", password: "pass", "udp-over-tcp": true }],
   }))[0]);
   assert.equal(ss.searchParams.get("udp_over_tcp"), "1");
 
-  const wg = new URL(toStandardUris(JSON.stringify({
+  const wg = new URL(convertUris(JSON.stringify({
     proxies: [{
       type: "wireguard", server: "wg.example", port: 51820,
       "private-key": "private", "public-key": "public", ip: "quic",
@@ -143,7 +157,7 @@ test("传输、TLS、SS 和 WireGuard 扩展参数保持完整", () => {
   assert.equal(wg.searchParams.get("jmin"), "50");
   assert.equal(wg.searchParams.get("jmax"), "1000");
 
-  const vmess = JSON.parse(decodeBase64(toStandardUris(JSON.stringify({
+  const vmess = JSON.parse(decodeBase64(convertUris(JSON.stringify({
     proxies: [{
       type: "vmess", server: "vmess.example", port: 443, uuid,
       network: "xhttp", "xhttp-opts": { path: "/xhttp", host: "host.example", mode: "auto", extra: { scMaxEachPostBytes: 1000000 } },
@@ -154,7 +168,7 @@ test("传输、TLS、SS 和 WireGuard 扩展参数保持完整", () => {
 });
 
 test("sing-box 与 Xray 原生字段可以转换为客户端 URI", () => {
-  const singBox = new URL(toStandardUris(JSON.stringify({
+  const singBox = new URL(convertUris(JSON.stringify({
     outbounds: [{
       type: "vless", tag: "sing-box", server: "sing.example", server_port: 443, uuid,
       encryption: "mlkem768x25519plus",
@@ -171,7 +185,7 @@ test("sing-box 与 Xray 原生字段可以转换为客户端 URI", () => {
   assert.equal(singBox.searchParams.get("fragment"), "true");
   assert.equal(singBox.searchParams.get("type"), "xhttp");
 
-  const xray = new URL(toStandardUris(JSON.stringify({
+  const xray = new URL(convertUris(JSON.stringify({
     protocol: "vless",
     settings: { vnext: [{ address: "xray.example", port: 443, users: [{ id: uuid, encryption: "none" }] }] },
     streamSettings: {
@@ -203,12 +217,31 @@ test("直接节点 URI 覆盖客户端全部协议", () => {
     "socks4a://socks4a.example:1080#socks4a",
     "socks5://socks5.example:1080#socks5",
   ];
-  assert.deepEqual(toStandardUris(direct.join("\n")), direct);
-  direct.forEach(node => assert.equal(isUsableNode(node), true, node));
+  assert.deepEqual(detectSubscriptionInput(direct.join("\n")).local, direct);
+  const protocols = [
+    "vless", "vmess", "trojan", "hysteria2", "hysteria2", "anytls", "tuic",
+    "naive", "naive", "wireguard", "masque", "ss", "socks5", "socks4", "socks4a", "socks5",
+  ];
+  direct.forEach((uri, index) => {
+    const { node } = parseUriNode(uri, { sourceId: "direct", format: "uri" });
+    assert.equal(node?.protocol, protocols[index], uri);
+    assert.ok(node?.server && node.port >= 1 && node.port <= 65535, uri);
+  });
+  const result = convertText(direct.join("\n"), "direct", { deduplicate: false });
+  assert.deepEqual(result.nodes.map(node => node.protocol), protocols);
+  for (const { node, uri, status } of result.encoded) {
+    if (node.protocol === "masque") {
+      assert.equal(status, "invalid");
+      assert.equal(uri, null);
+    } else {
+      assert.ok(uri, node.protocol);
+      assert.equal(parseUriNode(uri, { sourceId: "roundtrip", format: "uri" }).node?.protocol, node.protocol);
+    }
+  }
 });
 
 test("配置别名与版本字段可以正确映射", () => {
-  const nodes = toStandardUris(JSON.stringify({
+  const nodes = convertUris(JSON.stringify({
     proxies: [
       { type: "socks", version: "4", server: "socks4.example", port: 1080 },
       { type: "socks", version: "4a", server: "socks4a.example", port: 1080 },

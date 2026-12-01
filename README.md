@@ -47,7 +47,7 @@ HTTP/HTTPS 只作为远程订阅地址处理，不会转换成 HTTP 代理 URI�
 - 测试不合格按测试失败、TCPing/204 延迟超过阈值或带宽低于阈值判断；未测试、不具备对应测试条件的节点，以及只因单项解锁未通过的节点不会删除。默认阈值为 TCPing 1000 ms、204 URL 1000 ms、带宽 1 Mbps。
 - 批量重命名可组合地区、入口/出口、TCPing、204、速度、解锁摘要及原名称等字段。
 - 复制和 `.txt` 导出只包含当前筛选结果中有 URI 的节点；`.xlsx` 和 `.png` 会包含全部当前筛选节点及转换状态。列表、节点数量和可导出 URI 数量分别统计。
-- 可导出当前筛选范围内的有损转换 JSON 日志，包含未编码字段、完整节点配置、转换后的 URI 及来源位置；日志保留凭据和地址，便于排查转换问题。
+- 可导出当前筛选范围内的有损转换 JSON 日志，包含未编码字段、诊断、节点地址及来源位置。配置和扩展字段递归脱敏，URI 和原始载荷会省略。
 
 ## 输入与资源上限
 
@@ -70,33 +70,33 @@ HTTP/HTTPS 只作为远程订阅地址处理，不会转换成 HTTP 代理 URI�
 环境要求：
 
 - Windows 10/11、WebView2 Runtime
-- Node.js 20.19+ 或 22.12+
+- Node.js 24（与 CI 一致，支持直接执行测试引用的 TypeScript）
 - Rust stable 和 Windows 构建工具链
 
 安装依赖、构建前端或构建 Windows NSIS 安装包：
 
 ```powershell
-npm install
+npm ci
 npm run build
-npm run tauri:build
+npm run tauri:build -- --ci -- --locked
 ```
 
 安装包输出到 `src-tauri/target/release/bundle/nsis/`。运行测试：
 
 ```powershell
+npm run typecheck
+npm run architecture
+npm run architecture:test
 npm test
-cargo test --manifest-path src-tauri/Cargo.toml
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml --locked
 ```
 
-Windows x64 的 Xray 26.10.21 随应用资源一起打包，许可证位于 `src-tauri/resources/XRAY-LICENSE.txt`。它由仓库根目录 `core/xray-core` 子模块的提交 `1b1647cd` 构建。需要重建时，在项目根目录初始化该子模块，使用 Go 1.27 或与该源码 `go.mod` 匹配的版本执行：
-
-```powershell
-git submodule update --init core/xray-core
-Push-Location core/xray-core
-go build -trimpath -buildvcs=false -ldflags='-s -w' -o ../../all2uri/src-tauri/resources/xray.exe ./main
-Pop-Location
-```
+Windows x64 的 sing-box、Xray 及 GeoIP 数据随应用打包。all2uri 本身是独立仓库，Chimera 工作区的 `core/xray-core` 和 `core/sing-box` 属于外层仓库。内核构建信息、许可证与 SHA-256 见[第三方资源](docs/third-party-resources.md)。
 
 ## 技术栈
 
 Tauri 2、Rust/reqwest、TypeScript、Vite、Web Worker、`yaml` 和 ExcelJS。解析与转换在 Web Worker 中执行；订阅请求、节点测试和本地文件操作通过 Tauri 命令处理。
+
+[架构](docs/architecture.md) · [模块边界](docs/module-boundaries.md) · [依赖图](docs/dependency-graph.md) · [IPC 契约](docs/ipc-contracts.md) · [重构和验证](docs/refactor-report.md)

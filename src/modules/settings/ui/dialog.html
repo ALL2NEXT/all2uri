@@ -1,0 +1,106 @@
+    <dialog class="output-rule-dialog settings-dialog" id="app-settings-dialog" aria-label="设置">
+      <div class="output-rule-dialog-content settings-dialog-content">
+        <button class="output-rule-dialog-close settings-dialog-close" id="settings-dialog-close" type="button" aria-label="关闭设置">×</button>
+        <div class="settings-workspace">
+          <section class="settings-home" id="settings-home" aria-label="设置首页">
+            <header class="settings-home-header">
+              <h1>设置</h1>
+              <label class="settings-search-wrap settings-home-search-wrap">
+                <span class="visually-hidden">查找设置分类</span>
+                <input class="settings-search" id="settings-home-search" type="search" placeholder="查找设置" autocomplete="off" />
+              </label>
+            </header>
+            <div class="settings-home-grid" role="group" aria-label="设置分类">
+              <button class="settings-home-card" id="settings-tab-list" type="button" data-settings-tab="list" aria-pressed="false">
+                <svg class="settings-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h2v2H4V5zm4 0h12v2H8V5zM4 11h2v2H4v-2zm4 0h12v2H8v-2zm-4 6h2v2H4v-2zm4 0h12v2H8v-2z" /></svg>
+                <span class="settings-home-card-copy"><strong>列显示项</strong><span>配置结果表格中各类列的显示项</span></span>
+              </button>
+              <button class="settings-home-card" id="settings-tab-remote-fetch" type="button" data-settings-tab="remote-fetch" aria-pressed="false">
+                <svg class="settings-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v2L4 8V6zm2-4h12v2H6V2zm14 8H4c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2zm0 10H4v-8h16v8zm-10-7.27v6.53L16 16l-6-3.27z" /></svg>
+                <span class="settings-home-card-copy"><strong>远程订阅获取设置</strong><span>订阅拉取、User-Agent、请求与连接参数</span></span>
+              </button>
+              <button class="settings-home-card" id="settings-tab-speed-test" type="button" data-settings-tab="speed-test" aria-pressed="false">
+                <svg class="settings-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-6-6V4zm5.3 2.7-4.1 4.1a2 2 0 1 0 1.4 1.4l4.1-4.1-1.4-1.4z" /></svg>
+                <span class="settings-home-card-copy"><strong>速度测试</strong><span>TCPing、204 URL 和带宽测试参数</span></span>
+              </button>
+              <button class="settings-home-card" id="settings-tab-ip-link-test" type="button" data-settings-tab="ip-link-test" aria-pressed="false">
+                <svg class="settings-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5l-8-3zm0 3.2 5 1.9V11c0 3.7-2.1 7.1-5 8.3-2.9-1.2-5-4.6-5-8.3V7.1l5-1.9zm-1 9.4-2-2-1.4 1.4L11 17l5.4-5.4L15 10.2l-4 4.4z" /></svg>
+                <span class="settings-home-card-copy"><strong>IP 与链路测试</strong><span>入口、出口、流媒体与 AI 解锁设置</span></span>
+              </button>
+              <button class="settings-home-card" id="settings-tab-cleaning" type="button" data-settings-tab="cleaning" aria-pressed="false">
+                <svg class="settings-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19h18v2H3v-2zm2-3.4 8.5-8.5 3.4 3.4-8.5 8.5H5v-3.4zm8.5-8.5 2.1-2.1a1.5 1.5 0 0 1 2.1 0l1.3 1.3a1.5 1.5 0 0 1 0 2.1L17 10.5l-3.5-3.4z" /></svg>
+                <span class="settings-home-card-copy"><strong>清洗</strong><span>删除测试不合格节点与重复节点</span></span>
+              </button>
+              <button class="settings-home-card" id="settings-tab-filter" type="button" data-settings-tab="filter" aria-pressed="false">
+                <svg class="settings-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4zm4.2 2L12 11.5 16.8 6H7.2z" /></svg>
+                <span class="settings-home-card-copy"><strong>结果筛选</strong><span>按协议类型和地区筛选节点</span></span>
+              </button>
+              <button class="settings-home-card" id="settings-tab-rename" type="button" data-settings-tab="rename" aria-pressed="false">
+                <svg class="settings-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19h18v2H3v-2zm2-3.4 8.5-8.5 3.4 3.4-8.5 8.5H5v-3.4zm8.5-8.5 2.1-2.1a1.5 1.5 0 0 1 2.1 0l1.3 1.3a1.5 1.5 0 0 1 0 2.1L17 10.5l-3.5-3.4z" /></svg>
+                <span class="settings-home-card-copy"><strong>批量重命名</strong><span>选择节点名称中包含的地区和测试结果等字段</span></span>
+              </button>
+            </div>
+            <p class="settings-home-empty" id="settings-home-empty" hidden>没有匹配的设置分类</p>
+          </section>
+
+          <div class="settings-detail" id="settings-detail" hidden>
+            <aside class="settings-sidebar">
+              <button class="settings-back-home" id="settings-back-home" type="button">返回设置</button>
+              <label class="settings-search-wrap settings-detail-search-wrap">
+                <span class="visually-hidden">查找当前分类设置</span>
+                <input class="settings-search" id="settings-detail-search" type="search" placeholder="查找设置" autocomplete="off" />
+              </label>
+              <nav class="settings-nav" id="settings-nav" aria-label="设置子菜单">
+                <section class="settings-subnav" data-settings-subnav="remote-fetch" hidden>
+                  <h2>远程订阅获取设置</h2>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-remote-fetch-title">远程订阅获取设置</button>
+                </section>
+                <section class="settings-subnav" data-settings-subnav="rename" hidden>
+                  <h2>批量重命名</h2>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-batch-rename-title">批量重命名</button>
+                </section>
+                <section class="settings-subnav" data-settings-subnav="filter" hidden>
+                  <h2>结果筛选</h2>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-filter-title">结果筛选</button>
+                </section>
+                <section class="settings-subnav" data-settings-subnav="cleaning" hidden>
+                  <h2>清洗</h2>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-clean-failed-title">删除测试不合格节点</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-clean-duplicates-title">删除重复节点</button>
+                </section>
+                <section class="settings-subnav" data-settings-subnav="list" hidden>
+                  <h2>列显示项</h2>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-list-basic-title">基础信息</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-list-link-title">链路信息</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-list-performance-title">性能信息</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-list-ip-quality-title">IP 质量</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="settings-list-unlock-title">解锁信息</button>
+                </section>
+                <section class="settings-subnav" data-settings-subnav="speed-test" hidden>
+                  <h2>速度测试</h2>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="node-test-tcping-settings">TCPing</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="node-test-url204-settings">204 URL</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="node-test-bandwidth-settings">带宽测试</button>
+                </section>
+                <section class="settings-subnav" data-settings-subnav="ip-link-test" hidden>
+                  <h2>IP 与链路测试</h2>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="node-test-entry-settings">入口检测</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="node-test-exit-settings">出口检测</button>
+                  <button class="settings-subnav-button" type="button" data-settings-anchor="node-test-unlock-settings">流媒体与 AI 解锁</button>
+                </section>
+              </nav>
+            </aside>
+          <div class="settings-content" id="settings-content">
+<!--#include src/modules/subscription/ui/settings-remote-fetch.html -->
+<!--#include src/modules/node/ui/settings-rename.html -->
+
+<!--#include src/modules/output/ui/settings-filter.html -->
+<!--#include src/modules/node/ui/settings-cleaning.html -->
+<!--#include src/modules/output/ui/settings-list.html -->
+<!--#include src/modules/testing/ui/settings-speed-test.html -->
+<!--#include src/modules/testing/ui/settings-ip-link-test.html -->
+          </div>
+          </div>
+        </div>
+      </div>
+    </dialog>

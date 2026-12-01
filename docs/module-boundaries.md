@@ -1,0 +1,48 @@
+# 模块边界
+
+## 公共入口
+
+| 模块 | 业务 API | 应用组装方式 |
+| --- | --- | --- |
+| conversion | `convertText`、`convertSources`、`convertSourcesAsync`、`encodeProxyNode`、`detectSubscriptionInput`及相应模型 | `createConversionRunner`、`mountConversion` |
+| subscription | 并发计算、地址显示及订阅获取端口类型 | `mountSubscription` 接收应用注入的内容探测 |
+| node | `createNodeCollection`、行模型和语义去重 | `prepareNodeMaintenance` 在测试设置迁移前读取旧值 |
+| testing | `assessNodeTestReadiness`、测试类型及结果读接口 | `mountTesting` 注入原生执行器 |
+| location | 名称识别、地区码和查询视图 | `mountLocation` 注入查询及文件选择 |
+| import / export | 由应用接入各自的 `composition.ts` | `mountImport`、`mountExport` |
+| output | 由应用接入 `composition.ts` | `mountOutput` 接收节点、地区及测试结果读方法 |
+| settings | 由应用接入 `composition.ts` | `mountSettings` 连接应显示的设置面板 |
+
+模块引用关系以 `api.ts` 为边界。应用入口通过各模块 `composition.ts` 注入具体存储、IPC、对话框及跨模块操作。Worker 入口由 `src/app/main.ts` 的静态 URL 注册到 `src/workers/conversion.worker.ts`，Worker 自身只通过 conversion API 解析和编码。
+
+## 存储和写入
+
+| 数据所有者 | 键或数据源 |
+| --- | --- |
+| node | `all2uri.cleaning-settings`、`all2uri.batch-rename-settings`。兼容 `all2uri.node-test-settings` 中历史带宽清洗阈值及重命名的旧 `linkType` |
+| testing | `all2uri.node-test-settings`，当前 schema 7。迁移旧超时、并发及解锁服务列表 |
+| location | `all2uri.entry-region-methods`、`all2uri.exit-region-methods`、`all2uri.entry-region-concurrency`、`all2uri.exit-region-concurrency`、`all2uri.entry-geoip-database-path`、`all2uri.exit-geoip-database-path`。历史键为 `all2uri.region-lookup-methods`、`all2uri.region-lookup-concurrency`、`all2uri.geoip-database-path` 及 `all2uri.detected-ip-region-methods`、`all2uri.detected-ip-region-concurrency`、`all2uri.detected-ip-geoip-database-path` |
+| output | `all2uri.output-filter`、`all2uri.output-table-column-widths.v2`、`all2uri.output-table-column-visibility.v1` |
+| subscription | 当前表单。TypeScript 和 Rust 在构建时使用同一份 `shared/model/subscription-user-agents.json` |
+
+节点集合提供只读快照及显式的替换、删除、重命名。节点测试结果按行 ID 和测试类型存放，结果清空后旧任务的写入失效。地区查询独立存放节点地区及 IP 缓存，查询代次防止旧结果覆盖生效配置。界面交互、进度和原生响应通过各模块端口连接。
+
+## 自动化规则
+
+`npm run architecture` 使用 TypeScript Compiler API 解析工程配置、静态导入导出、类型导入、字面量动态导入和 Worker 入口。图中保留类型边，并分别检测文件与业务组的环。
+
+| 规则 | 判断范围 |
+| --- | --- |
+| `layer-direction` | 各层正向依赖和应用入口 |
+| `module-api` | 跨业务访问须经公开 API，应用组装可使用 `composition.ts` |
+| `file-cycle` / `module-cycle` | 静态内部导入与 Worker 入口在两个粒度上的环 |
+| `domain-purity` | domain 对 UI、data、core、特定平台包及可识别平台全局的引用 |
+| `ui-infrastructure` / `data-direction` | UI 与适配器隔离，data 与 UI 依赖方向 |
+| `ipc-entry` | Tauri 核心包导入及可识别的原生全局访问仅授予 `core/ipc/transport.ts` |
+| `public-api-type` | 已导出的签名、类型参数、结构成员与可识别的私有命名类型或 DOM 类型 |
+| `dynamic-dependency` / `worker-entry` | 要求可解析的字面量，Worker URL 由 app 组装 |
+| `unresolved-internal` / `legacy-path` | 解析不到源码的内部导入和已淘汰的源码路径 |
+
+规则报出发起文件、目标、规则与原因。违反规则时退出码非零。`npm run architecture:test` 覆盖允许行为与拒绝场景。`composition.ts` 是组装入口规则的固定组成部分。检查器未配置逐边白名单。
+
+检查限定于 TypeScript 工程可解析的源文件和语法。间接运行时调用、通过参数注入的回调、反射、复杂条件类型及匿名结构中的所有业务语义需要评审和测试。CSS 层叠及 HTML 片段另由构建和回归测试验证。Rust 依赖通过精确的模块可见性、编译和 Clippy 验证，文档中的 Rust 图根据代码引用核对。

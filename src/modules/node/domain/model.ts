@@ -1,0 +1,54 @@
+import type { Diagnostic, ConversionStatus } from "../../../shared/model/diagnostic.ts";
+import type { ProxyNode, ProxyProtocol } from "../../../shared/model/proxy-node.ts";
+
+export interface NodeRow {
+  readonly id: string;
+  readonly name: string;
+  readonly originalName: string;
+  readonly server: string;
+  readonly port: number;
+  readonly protocol: ProxyProtocol;
+  readonly uri: string | null;
+  readonly conversionStatus: ConversionStatus;
+  readonly conversionDiagnostics: readonly Diagnostic[];
+  readonly node: ProxyNode;
+}
+
+export interface BatchRenameSettings {
+  region: boolean;
+  entry: boolean;
+  exit: boolean;
+  tcping: boolean;
+  url204: boolean;
+  averageSpeed: boolean;
+  peakSpeed: boolean;
+  unlockSummary: boolean;
+  keepOriginalName: boolean;
+}
+
+export interface CleaningSettings {
+  tcpingFailureThresholdMs: number;
+  url204FailureThresholdMs: number;
+  bandwidthFailureThresholdMbps: number;
+}
+
+export function createNodeRow(
+  node: ProxyNode,
+  index: number,
+  uri: string | null,
+  conversionStatus: ConversionStatus,
+  conversionDiagnostics: readonly Diagnostic[],
+): NodeRow {
+  return {
+    id: node.id + "-" + index,
+    name: node.name,
+    originalName: node.name,
+    server: node.server,
+    port: node.port,
+    protocol: node.protocol,
+    uri,
+    conversionStatus,
+    conversionDiagnostics,
+    node,
+  };
+}

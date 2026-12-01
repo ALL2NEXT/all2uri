@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import ExcelJS from "exceljs";
+import { writeOutputTableWorkbook } from "../src/modules/export/data/table-excel.ts";
+import { assembleHtml } from "../scripts/html-fragments.mjs";
+
+test("Excel exports the supplied table rows, conversion status, notes and footer", async () => {
+  const noBorder = { style: "none", width: "0px", color: "transparent" };
+  const cell = (text, note) => ({
+    text, note, style: {
+      color: "rgb(31, 31, 31)", backgroundColor: "#fee", fontSize: "14px", fontWeight: "600",
+      textAlign: "left", borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+    },
+  });
+  const bytes = await writeOutputTableWorkbook({
+    headers: [cell("节点名称"), cell("转换状态")],
+    rows: [[cell("无法编码的示例"), cell("配置无效", "缺少凭据")]],
+    footer: [cell("节点统计"), cell("不可转换 1")],
+    columnWidthsPx: [200, 120], rowHeightsPx: [40], headerHeightPx: 36, footerHeightPx: 30,
+  });
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(bytes);
+  const sheet = workbook.getWorksheet("节点结果");
+  assert.equal(sheet.getCell("A2").value, "无法编码的示例");
+  assert.equal(sheet.getCell("B2").value, "配置无效");
+  assert.equal(sheet.getCell("B2").note, "缺少凭据");
+  assert.equal(sheet.getCell("B2").fill.fgColor.argb, "FFFFEEEE");
+  assert.equal(sheet.getCell("B3").value, "不可转换 1");
+  assert.equal(sheet.autoFilter, "A1:B2");
+});
+
+test("HTML assembly preserves control IDs and all six test buttons", () => {
+  const html = assembleHtml(readFileSync(new URL("../index.html", import.meta.url), "utf8"));
+  assert.doesNotMatch(html, /<!--#include /);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(ids.length, new Set(ids).size);
+  for (const id of ["convert-button", "qr-image-input", "output-table", "app-settings-dialog", "progress-bar", "export-lossy-log-button"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.deepEqual([...html.matchAll(/\sdata-node-test-kind="([^"]+)"/g)].map(([, name]) => name),
+    ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]);
+  assert.throws(() => assembleHtml("<!--#include src/loop.html -->\n", () => "<!--#include src/loop.html -->\n"),
+    /HTML include cycle/);
+});

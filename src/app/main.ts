@@ -1,0 +1,122 @@
+import { encodeProxyNode } from "../modules/conversion/api.ts";
+import { createConversionRunner, mountConversion } from "../modules/conversion/composition.ts";
+import { mountExport } from "../modules/export/composition.ts";
+import { mountImport } from "../modules/import/composition.ts";
+import { countryNameForCode, UNKNOWN_REGION_CODE, type RegionView } from "../modules/location/api.ts";
+import { mountLocation } from "../modules/location/composition.ts";
+import { createNodeCollection } from "../modules/node/api.ts";
+import { prepareNodeMaintenance } from "../modules/node/composition.ts";
+import { mountOutput } from "../modules/output/composition.ts";
+import { mountSettings } from "../modules/settings/composition.ts";
+import { mountSubscription } from "../modules/subscription/composition.ts";
+import { mountTesting } from "../modules/testing/composition.ts";
+import { createStatusUi } from "./ui/status.ts";
+import { mountWorkspace } from "./ui/workspace.ts";
+
+function mountApp() {
+  const nodes = createNodeCollection();
+  // Cleaning reads the legacy bandwidth threshold before testing upgrades its stored schema.
+  const mountMaintenance = prepareNodeMaintenance();
+  const status = createStatusUi(isRunning);
+  const runner = createConversionRunner(
+    () => new Worker(new URL("../workers/conversion.worker.ts", import.meta.url), { type: "module" }),
+  );
+  const subscriptions = mountSubscription({
+    ...status,
+    shouldRetryContent: runner.shouldRetryContent,
+  });
+  const input = mountImport({
+    ...status, isRunning,
+    onConvert: () => { void conversion.startConversion(); },
+  });
+
+  const output = mountOutput({
+    getNodes: nodes.list,
+    getTesting: () => testing,
+    getRegions: (): RegionView => regions,
+    onRendered: refreshResultControls,
+    showToast: status.showToast,
+  });
+  const testing: ReturnType<typeof mountTesting> = mountTesting({
+    getEntries: output.getFilteredOutputEntries,
+    onResultsChanged: (id, kind) => {
+      output.scheduleRender();
+      maintenance.refreshButtons();
+      regions.queueDetectedIpRegionLookups(id, kind);
+    },
+    onTestStarted: output.scheduleRender,
+    onTestProgress: status.updateNodeTestProgress,
+  });
+  const regions = mountLocation({
+    getOutputEntries: nodes.list,
+    testing,
+    isRunning,
+    isCountryFilterEnabled: output.isCountryFilterEnabled,
+    renderOutputFilter: output.render,
+    scheduleOutputFilterRender: output.scheduleRender,
+    appendLog: status.appendLog,
+    showToast: status.showToast,
+  });
+  const maintenance = mountMaintenance({
+    nodes, testing, isRunning,
+    encode: (node) => {
+      const { uri, status, diagnostics } = encodeProxyNode(node);
+      return { uri, conversionStatus: status, conversionDiagnostics: diagnostics };
+    },
+    isRegionLookupRunning: regions.isLookupRunning,
+    getFilteredOutputEntries: output.getFilteredOutputEntries,
+    regionName: (id) => {
+      const code = regions.getCountryCode(id);
+      return code && code !== UNKNOWN_REGION_CODE ? countryNameForCode(code) : null;
+    },
+    renderOutputFilter: output.render,
+    showToast: status.showToast,
+  });
+  const exporter = mountExport({ ...output, showToast: status.showToast });
+  const conversion = mountConversion({
+    ...status,
+    readImportInput: input.readImportInput,
+    isRemoteEnabled: subscriptions.preferences.isEnabled,
+    readRemoteSettings: subscriptions.preferences.read,
+    fetcher: subscriptions.fetcher,
+    convert: runner.convert,
+    onConversionReset() {
+      nodes.replace([]);
+      regions.resetLookupState();
+    },
+    onConversionResult(rows) {
+      testing.clearResults();
+      nodes.replace(rows);
+      output.render();
+      void regions.enrichOutputRegions();
+    },
+    setBusy(busy) {
+      input.setDisabled(busy);
+      subscriptions.preferences.setDisabled(busy);
+      conversion.refreshButton(busy);
+      regions.refreshInputs(busy);
+      maintenance.refreshButtons();
+      status.setProcessingStatus(busy ? "处理中" : "已完成", busy ? "running" : "done");
+    },
+    onRunningChange: output.render,
+  });
+
+  function isRunning(): boolean {
+    return conversion.isRunning();
+  }
+
+  function refreshResultControls() {
+    const hasEntries = output.getFilteredOutputEntries().length > 0;
+    testing.refreshButtons(hasEntries);
+    regions.refreshInputs(isRunning());
+    exporter.refreshButtons();
+    maintenance.refreshButtons();
+  }
+
+  mountSettings(output.showFilterSettings, output.showColumnSettings);
+  output.render();
+  output.bind();
+  mountWorkspace();
+}
+
+mountApp();

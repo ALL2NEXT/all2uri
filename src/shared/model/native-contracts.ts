@@ -1,0 +1,110 @@
+export type NodeTestKind = "tcping" | "url204" | "bandwidth" | "entry" | "exit" | "unlock";
+
+export type TestCore = "sing-box" | "xray";
+
+export interface NodeProxyTestProfile {
+  core: TestCore;
+  outbound?: Record<string, unknown>;
+  endpoint?: Record<string, unknown>;
+}
+
+export interface NodeTestRequest {
+  server: string;
+  port: number;
+  kind: NodeTestKind;
+  core?: TestCore | null;
+  outbound?: Record<string, unknown> | null;
+  endpoint?: Record<string, unknown> | null;
+  url?: string | null;
+  backupUrl?: string | null;
+  timeoutMs?: number | null;
+  entryDnsUrl?: string | null;
+  entryIpFamily?: "all" | "ipv4" | "ipv6" | null;
+  entryDnsRetries?: number | null;
+  detectCdnType?: boolean | null;
+  exitIpFamily?: "auto" | "ipv4" | "ipv6" | null;
+  exitIpSources?: string[] | null;
+  exitIpRetries?: number | null;
+  warmupTimeoutMs?: number | null;
+  measurementTimeoutMs?: number | null;
+  durationMs?: number | null;
+  bandwidthStreams?: number | null;
+  unlockServiceIds?: string[] | null;
+  unlockRequestConcurrency?: number | null;
+}
+
+export interface UnlockServiceResult {
+  readonly id: string;
+  readonly name: string;
+  readonly state: string;
+  readonly detail: string;
+  readonly ipRisk?: "low" | "high";
+  readonly statusCode?: number;
+}
+
+export interface NodeTestResponse {
+  readonly success: boolean;
+  readonly latencyMs?: number;
+  readonly latencyMinMs?: number;
+  readonly latencyMaxMs?: number;
+  readonly latencyJitterMs?: number;
+  readonly latencySamplesMs?: readonly number[];
+  readonly downloadMbps?: number;
+  readonly downloadMaxMbps?: number;
+  readonly downloadJitterMbps?: number;
+  readonly downloadSamples?: ReadonlyArray<{ readonly durationMs: number; readonly mbps: number }>;
+  readonly statusCode?: number;
+  readonly entryIps?: readonly string[];
+  readonly exitIp?: string;
+  readonly cdnProvider?: string;
+  readonly unlock?: readonly UnlockServiceResult[];
+  readonly error?: string;
+}
+
+export interface FetchedSubscription {
+  content: string;
+  finalUrl: string;
+  contentType: string | null;
+  subscriptionUserInfo: string | null;
+  bytes: number;
+  usedUserAgent: string;
+}
+
+export interface SubscriptionRequest {
+  url: string;
+  userAgent?: string | null;
+  requestId?: string | null;
+  skipCertificateVerification?: boolean | null;
+  maxRedirects?: number | null;
+  timeoutSeconds?: number | null;
+}
+
+export type IpRegionLookupMethod = "LOCAL_GEOIP" | "REMOTE_API";
+export interface RegionLookupRequest {
+  nodes: Array<{ id: string; server: string }>;
+  lookupMethod: IpRegionLookupMethod;
+  geoIpDatabasePath: string | null;
+  concurrency: number;
+}
+export interface RegionLookupResult {
+  id: string;
+  countryCode: string | null;
+}
+
+type FilePath = { path: string };
+type TextFile = FilePath & { content: string };
+type BinaryFile = FilePath & { contentBase64: string };
+type Command<Args, Response> = { args: Args; response: Response };
+
+export interface NativeCommands {
+  fetch_subscription: Command<SubscriptionRequest, FetchedSubscription>;
+  cancel_subscription: Command<{ requestId: string }, boolean>;
+  read_text_file: Command<FilePath, string>;
+  save_text_file: Command<TextFile, string>;
+  save_xlsx_file: Command<BinaryFile, string>;
+  save_png_file: Command<BinaryFile, string>;
+  save_diagnostics_file: Command<TextFile, string>;
+  capture_full_screens: Command<undefined, string[]>;
+  lookup_node_regions: Command<RegionLookupRequest, RegionLookupResult[]>;
+  run_node_test: Command<{ request: NodeTestRequest }, NodeTestResponse>;
+}

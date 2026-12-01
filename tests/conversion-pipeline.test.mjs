@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { convertSource, convertSources, convertSourcesAsync, convertText } from "../src/core/pipeline.ts";
-import { buildLossyConversionLog } from "../src/core/lossy-conversion-log.ts";
-import { detectNativeFormat, parseNativeValue } from "../src/core/parsers/native-parser.ts";
-import { parseUriNode } from "../src/core/parsers/uri-parser.ts";
-import { assessNodeTestReadiness } from "../src/node-test.ts";
+import { convertSource, convertSources, convertSourcesAsync, convertText } from "../src/modules/conversion/api.ts";
+import { buildLossyConversionLog } from "../src/modules/export/domain/lossy-log.ts";
+import { detectNativeFormat, parseNativeValue } from "../src/modules/conversion/domain/parsers/native-parser.ts";
+import { parseUriNode } from "../src/modules/conversion/domain/parsers/uri-parser.ts";
+import { assessNodeTestReadiness } from "../src/modules/testing/api.ts";
 
 const uuid = "11111111-1111-1111-1111-111111111111";
 

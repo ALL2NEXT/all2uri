@@ -1,19 +1,15 @@
-import { convertSourcesAsync } from "../core/pipeline.ts";
-import type { ConversionOptions, SourceDocument } from "../core/pipeline.ts";
+import { convertSourcesAsync } from "../modules/conversion/api.ts";
+import type { ConversionWorkerRequest, ConversionWorkerResponse } from "../modules/conversion/api.ts";
 
 interface WorkerScope {
-  onmessage: ((event: MessageEvent) => void) | null;
-  postMessage(value: unknown): void;
+  onmessage: ((event: MessageEvent<ConversionWorkerRequest>) => void) | null;
+  postMessage(value: ConversionWorkerResponse): void;
 }
-
-type WorkerRequest =
-  | { type: "convert"; id: string; sources: SourceDocument[]; options: Omit<ConversionOptions, "signal"> }
-  | { type: "cancel"; id: string };
 
 const scope = self as unknown as WorkerScope;
 const controllers = new Map<string, AbortController>();
 
-scope.onmessage = async (event: MessageEvent<WorkerRequest>) => {
+scope.onmessage = async (event) => {
   const request = event.data;
   if (request.type === "cancel") {
     controllers.get(request.id)?.abort();

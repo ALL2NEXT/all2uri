@@ -9,8 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { convertText } from "../src/core/pipeline.ts";
-import { assessNodeTestReadiness } from "../src/node-test.ts";
+import { convertText } from "../src/modules/conversion/api.ts";
+import { assessNodeTestReadiness } from "../src/modules/testing/api.ts";
 
 const uuid = "11111111-1111-1111-1111-111111111111";
 const xray = fileURLToPath(new URL("../src-tauri/resources/xray.exe", import.meta.url));

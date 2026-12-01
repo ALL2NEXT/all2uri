@@ -1,0 +1,319 @@
+.output-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  background: #ffffff;
+  border: 0;
+  border-radius: 0;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.output-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.output-table th,
+.output-table td {
+  height: 40px;
+  padding: 4px 8px;
+  text-align: center;
+  border-right: 1px solid #e1e7ef;
+}
+
+.output-table th:last-child,
+.output-table td:last-child {
+  border-right: 0;
+}
+
+.output-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: #273449;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f6f8fb;
+  border-bottom: 1px solid #d6deea;
+}
+
+.output-table td {
+  overflow: hidden;
+  color: #263449;
+  border-bottom: 1px solid #e1e7ef;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.output-table .output-table-virtual-spacer > td {
+  padding: 0;
+  border: 0;
+  font-size: 0;
+  line-height: 0;
+  background: #fff;
+}
+
+.output-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.output-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.output-table tbody tr:hover td:not(.output-table-unlock-cell):not(.output-table-result-cell) {
+  background-color: #f8fbff;
+}
+
+.output-table th.output-table-filler {
+  z-index: 0;
+  padding: 0;
+}
+
+.output-table td.output-table-filler {
+  padding: 0;
+  background: #fff;
+}
+
+.output-column-resizer {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  bottom: 0;
+  z-index: 2;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.output-column-resizer::after {
+  position: absolute;
+  top: 20%;
+  right: 4px;
+  bottom: 20%;
+  width: 1px;
+  background: var(--border-strong);
+  content: "";
+  transition: width 120ms ease, background-color 120ms ease;
+}
+
+.output-column-resizer:hover::after,
+.output-column-resizer:focus-visible::after,
+.output-column-resizer.is-active::after {
+  right: 3px;
+  width: 2px;
+  background: var(--accent);
+}
+
+.output-column-resizer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+body.resizing-output-columns,
+body.resizing-output-columns * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+.output-table-primary,
+.output-table-truncate {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.output-table-primary {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.output-table th.is-centered,
+.output-table td.is-centered {
+  text-align: center;
+}
+
+.output-table th.is-left,
+.output-table td.is-left {
+  text-align: left;
+}
+
+.output-table-index-cell {
+  color: #46566d !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.output-table-protocol-cell {
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.output-table-conversion-status {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.output-table-conversion-status.is-complete {
+  color: #14532d;
+  background: #dcfce7;
+}
+
+.output-table-conversion-status.is-lossy {
+  color: #713f12;
+  background: #fef3c7;
+}
+
+.output-table-conversion-status.is-invalid {
+  color: #7f1d1d;
+  background: #fee2e2;
+}
+
+.output-table-conversion-status.is-unsupported {
+  color: #334155;
+  background: #e2e8f0;
+}
+
+.output-table-result-cell,
+.output-table-unlock-cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 未测为灰色，检测中为待处理黄，普通测速失败使用 NekoSpeed 失败红。 */
+.output-table-result-cell.is-idle,
+.output-table-unlock-cell.is-idle {
+  color: #1a1a1a;
+  background: #a0a0a0;
+}
+
+.output-table-result-cell.is-running,
+.output-table-unlock-cell.is-running {
+  color: #1a1a1a;
+  background: #f5d76e;
+}
+
+.output-table-result-cell.is-error {
+  color: #1a1a1a;
+  background: #e06060;
+}
+
+.output-table-result-cell.is-unavailable,
+.output-table-unlock-cell.is-unavailable {
+  color: #334155;
+  background: #e2e8f0;
+}
+
+.output-table-unlock-cell {
+  font-weight: 550;
+}
+
+/* 解锁状态沿用 NekoSpeed 配色：可用绿、待确认黄、送中橄榄黄、受限红、请求失败深红。 */
+.output-table-unlock-cell.is-unlocked {
+  color: #1a1a1a;
+  background: #7bd88f;
+}
+
+.output-table-unlock-cell.is-partial {
+  color: #1a1a1a;
+  background: #f5d76e;
+}
+
+.output-table-unlock-cell.is-sent-to-cn {
+  color: #1a1a1a;
+  background: #c9b95c;
+}
+
+.output-table-unlock-cell.is-blocked {
+  color: #1a1a1a;
+  background: #e06060;
+}
+
+.output-table-unlock-cell.is-request-failed {
+  color: #ffffff;
+  background: #b03030;
+}
+
+.output-table-unlock-cell.is-unknown {
+  color: #1a1a1a;
+  background: #a0a0a0;
+}
+
+.output-table-spark-cell {
+  padding: 3px 6px !important;
+}
+
+.speed-sparkline {
+  display: flex;
+  width: 100%;
+  height: 26px;
+  align-items: flex-end;
+  gap: 2px;
+  border-bottom: 1px solid #b9d4f0;
+}
+
+.speed-sparkline-bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  background: #2fb8d6;
+}
+
+.output-table-summary-label,
+.output-table-summary-cell,
+.output-table-summary-empty {
+  position: sticky;
+  bottom: 0;
+  height: 30px !important;
+  padding: 3px 7px !important;
+  font-size: 14px;
+  font-weight: 650;
+  background: #f5f8fc;
+  border-top: 1px solid #d6deea;
+}
+
+.output-table-summary-label {
+  color: #40516a !important;
+  text-align: left !important;
+}
+
+.output-table-summary-cell {
+  color: #064833 !important;
+  background: #35d49d;
+}
+
+.output-table-summary-cell.is-summary-unlocked {
+  background: #35d49d;
+}
+
+.output-table-summary-empty {
+  color: transparent !important;
+}
+
+.output-table-index {
+  color: var(--text-muted) !important;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.output-table-port {
+  color: var(--text-secondary);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.output-table-ip {
+  color: var(--text-secondary);
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 14px;
+  font-weight: 500;
+}

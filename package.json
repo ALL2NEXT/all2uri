@@ -5,7 +5,10 @@
   "description": "all2uri",
   "type": "module",
   "scripts": {
-    "build": "tsc && vite build",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "architecture": "node scripts/architecture/check.mjs",
+    "architecture:test": "node --test scripts/architecture/tests/*.test.mjs",
     "test": "node --test tests/*.test.mjs",
     "tauri:build": "tauri build"
   },

@@ -1,0 +1,45 @@
+.panel-status {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.panel-status[data-state="running"] {
+  color: var(--accent-bright);
+}
+
+.panel-status[data-state="done"] {
+  color: var(--success);
+}
+
+.panel-status[data-state="warning"] {
+  color: var(--warning);
+}
+
+.panel-status[data-state="error"] {
+  color: var(--danger);
+}
+
+.text-button {
+  padding: 4px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.text-button:hover {
+  color: var(--text);
+}
+
+.text-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

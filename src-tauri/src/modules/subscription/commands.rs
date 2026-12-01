@@ -1,0 +1,57 @@
+use super::{
+    cancellation::{FetchCancellation, FetchCancellationRegistry, cancellable},
+    model::{FetchedSubscription, RequestOptions},
+    service::fetch_subscription_inner,
+};
+use crate::shared::CommandError;
+use std::time::Duration;
+
+#[tauri::command]
+pub(crate) async fn fetch_subscription(
+    url: String,
+    user_agent: Option<String>,
+    request_id: Option<String>,
+    skip_certificate_verification: Option<bool>,
+    max_redirects: Option<usize>,
+    timeout_seconds: Option<u64>,
+    cancellations: tauri::State<'_, FetchCancellationRegistry>,
+) -> Result<FetchedSubscription, CommandError> {
+    let defaults = RequestOptions::default();
+    let options = RequestOptions {
+        skip_certificate_verification: skip_certificate_verification
+            .unwrap_or(defaults.skip_certificate_verification),
+        max_redirects: max_redirects.unwrap_or(defaults.max_redirects),
+        timeout_seconds: timeout_seconds.unwrap_or(defaults.timeout_seconds),
+    }
+    .validate()?;
+    let registered = request_id
+        .as_deref()
+        .map(|id| cancellations.track(id))
+        .transpose()?;
+    let fallback = FetchCancellation::default();
+    let token = registered
+        .as_ref()
+        .map_or(&fallback, |request| request.token());
+    cancellable(
+        token,
+        tokio::time::timeout(
+            Duration::from_secs(options.timeout_seconds),
+            fetch_subscription_inner(&url, user_agent.as_deref(), options),
+        ),
+    )
+    .await?
+    .map_err(|_| {
+        CommandError::new(
+            "timeout",
+            format!("远程订阅请求超过 {} 秒。", options.timeout_seconds),
+        )
+    })?
+}
+
+#[tauri::command]
+pub(crate) fn cancel_subscription(
+    request_id: String,
+    cancellations: tauri::State<'_, FetchCancellationRegistry>,
+) -> bool {
+    cancellations.cancel(&request_id)
+}

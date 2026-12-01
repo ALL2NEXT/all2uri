@@ -1,0 +1,10 @@
+export { convertSource, convertSources, convertSourcesAsync, convertText } from "./domain/pipeline.ts";
+export type { ConversionOptions, ConversionResult, ConversionStats, SourceDocument, SourceStats } from "./domain/pipeline.ts";
+export { detectSubscriptionInput } from "./domain/input/split-input.ts";
+export type { DetectedImportInput } from "./domain/input/split-input.ts";
+export type { PreprocessLimits } from "./domain/input/preprocessor.ts";
+export { encodeProxyNode } from "./domain/encoders/encode-node.ts";
+export type { EncodedProxyNode } from "./domain/encoders/encode-node.ts";
+export type { FieldCompatibilityRecord } from "./domain/encoders/compatibility.ts";
+export type { ProcessingState } from "./application/session.ts";
+export type { ConversionWorkerRequest, ConversionWorkerResponse } from "./domain/worker-messages.ts";

@@ -1,0 +1,125 @@
+.region-lookup-methods {
+  display: grid;
+}
+
+.exit-ip-sources {
+  display: grid;
+  flex: 1 1 58%;
+  max-width: 430px;
+  gap: 4px;
+}
+
+.exit-ip-source-row {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exit-ip-source-row .test-service-option {
+  flex: 1 1 auto;
+}
+
+.exit-ip-source-order-controls {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.region-lookup-method-row {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 4px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 3px;
+  transition: background-color 80ms linear;
+}
+
+.region-lookup-method-row:hover {
+  background: #f7f7f7;
+}
+
+.region-lookup-method-row:last-child {
+  border-bottom: 0;
+}
+
+.region-lookup-method-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.region-lookup-method-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.region-lookup-order-controls,
+.settings-inline-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.region-lookup-priority {
+  min-width: 18px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.settings-link-button,
+.settings-button {
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.settings-link-button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
+
+.settings-button {
+  min-height: 26px;
+  padding: 2px 7px;
+  border-color: var(--border);
+}
+
+.settings-link-button:hover:not(:disabled),
+.settings-button:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.settings-link-button:disabled,
+.settings-button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.settings-database-row {
+  border-bottom: 0;
+}
+
+.region-database-name {
+  max-width: 130px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
