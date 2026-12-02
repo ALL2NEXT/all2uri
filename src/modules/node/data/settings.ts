@@ -1,84 +1,9 @@
 import { readPreference, writePreference } from "../../../core/storage/preferences.ts";
-import type { BatchRenameSettings, CleaningSettings } from "../domain/model.ts";
+import type { CleaningSettings } from "../domain/model.ts";
 import { DEFAULT_CLEANING_SETTINGS, normalizeCleaningThreshold } from "../domain/preferences.ts";
 
-const BATCH_RENAME_SETTINGS_STORAGE_KEY = "all2uri.batch-rename-settings";
 const CLEANING_SETTINGS_STORAGE_KEY = "all2uri.cleaning-settings";
 const LEGACY_NODE_TEST_SETTINGS_STORAGE_KEY = "all2uri.node-test-settings";
-
-const DEFAULT_BATCH_RENAME_SETTINGS: BatchRenameSettings = {
-  region: true,
-  entry: true,
-  exit: true,
-  tcping: true,
-  url204: true,
-  averageSpeed: true,
-  peakSpeed: false,
-  unlockSummary: false,
-  keepOriginalName: true,
-};
-
-export function loadBatchRenameSettings(): BatchRenameSettings {
-  const fallback = DEFAULT_BATCH_RENAME_SETTINGS;
-  try {
-    const stored = readPreference(
-      BATCH_RENAME_SETTINGS_STORAGE_KEY,
-    );
-    if (stored === null) return { ...fallback };
-    const parsed: unknown = JSON.parse(stored);
-    if (typeof parsed !== "object" || parsed === null) return { ...fallback };
-    const candidate = parsed as Partial<BatchRenameSettings> & {
-      linkType?: unknown;
-    };
-    const legacyLinkType =
-      typeof candidate.linkType === "boolean"
-        ? candidate.linkType
-        : fallback.entry;
-    return {
-      region:
-        typeof candidate.region === "boolean"
-          ? candidate.region
-          : fallback.region,
-      entry:
-        typeof candidate.entry === "boolean" ? candidate.entry : legacyLinkType,
-      exit:
-        typeof candidate.exit === "boolean" ? candidate.exit : legacyLinkType,
-      tcping:
-        typeof candidate.tcping === "boolean"
-          ? candidate.tcping
-          : fallback.tcping,
-      url204:
-        typeof candidate.url204 === "boolean"
-          ? candidate.url204
-          : fallback.url204,
-      averageSpeed:
-        typeof candidate.averageSpeed === "boolean"
-          ? candidate.averageSpeed
-          : fallback.averageSpeed,
-      peakSpeed:
-        typeof candidate.peakSpeed === "boolean"
-          ? candidate.peakSpeed
-          : fallback.peakSpeed,
-      unlockSummary:
-        typeof candidate.unlockSummary === "boolean"
-          ? candidate.unlockSummary
-          : fallback.unlockSummary,
-      keepOriginalName:
-        typeof candidate.keepOriginalName === "boolean"
-          ? candidate.keepOriginalName
-          : fallback.keepOriginalName,
-    };
-  } catch {
-    return { ...fallback };
-  }
-}
-
-export function saveBatchRenameSettings(settings: BatchRenameSettings) {
-  writePreference(
-    BATCH_RENAME_SETTINGS_STORAGE_KEY,
-    JSON.stringify(settings),
-  );
-}
 
 export function loadCleaningSettings(): CleaningSettings {
   try {

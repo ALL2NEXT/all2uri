@@ -123,6 +123,7 @@ pub(in crate::modules::testing) async fn test_exit(
     NodeTestResponse {
         success: true,
         exit_ip: Some(exit_ip),
+        cdn_type_detected: Some(detect_cdn_type),
         cdn_provider: provider,
         ..NodeTestResponse::default()
     }

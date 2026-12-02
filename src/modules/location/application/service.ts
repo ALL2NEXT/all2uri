@@ -4,7 +4,7 @@ import type {
 import { failureFrom } from "../../../shared/util/failure.ts";
 import type { NodeRow } from "../../node/api.ts";
 import { detectionIps, type NodeTestController, type NodeTestKind } from "../../testing/api.ts";
-import { countryCodeFromNodeName, normalizeRegionCode, nodeNameTakesPriority, type RegionLookupMethod } from "../domain/region.ts";
+import { countryCodeFromNodeName, countryNameForCode, normalizeRegionCode, nodeNameTakesPriority, UNKNOWN_REGION_CODE, type RegionLookupMethod, type RegionSummary } from "../domain/region.ts";
 import type { RegionSettings } from "../domain/preferences.ts";
 
 export type QueryRegions = (request: RegionLookupRequest) => Promise<RegionLookupResult[]>;
@@ -16,7 +16,10 @@ export interface RegionView {
     code: string | null | undefined;
     method: RegionLookupMethod | undefined;
     pending: boolean;
+    state: RegionSummary["state"];
   };
+  getNodeRegionSummary: (id: string, kind: "entry" | "exit") => RegionSummary;
+  isLookupRunning: () => boolean;
 }
 
 export function createRegionLookup({
@@ -34,6 +37,7 @@ export function createRegionLookup({
   let regionLookupState: "idle" | "running" | "done" | "error" = "idle";
   let regionLookupRunId = 0;
   const detectedIpRegionCodes = new Map<string, string | null>();
+  const detectedIpRegionStates = new Map<string, RegionSummary["state"]>();
   const detectedIpRegionMethodsByKey = new Map<string, RegionLookupMethod>();
   const queuedDetectedIpRegions = new Map<
     string,
@@ -149,6 +153,7 @@ export function createRegionLookup({
             method !== "NODE_NAME",
         );
         const unresolved = new Set(addresses);
+        let lookupFailed = false;
 
         for (const method of methods) {
           if (runId !== detectedIpRegionLookupRunId) return;
@@ -167,6 +172,7 @@ export function createRegionLookup({
             }
           } catch (error) {
             if (runId !== detectedIpRegionLookupRunId) return;
+            lookupFailed = true;
             if (!reportedDetectedIpRegionErrors.has(method)) {
               reportedDetectedIpRegionErrors.add(method);
               const methodLabel =
@@ -185,6 +191,10 @@ export function createRegionLookup({
           const key = detectedIpRegionKey(kind, address);
           if (!detectedIpRegionCodes.has(key))
             detectedIpRegionCodes.set(key, null);
+          detectedIpRegionStates.set(
+            key,
+            detectedIpRegionCodes.get(key) ? "detected" : lookupFailed ? "failed" : "unrecognized",
+          );
           pendingDetectedIpRegions.delete(key);
         }
       }
@@ -247,6 +257,7 @@ export function createRegionLookup({
       detectedIpRegionLookupSignature = signature;
       detectedIpRegionLookupRunId += 1;
       detectedIpRegionCodes.clear();
+      detectedIpRegionStates.clear();
       detectedIpRegionMethodsByKey.clear();
       queuedDetectedIpRegions.clear();
       pendingDetectedIpRegions.clear();
@@ -290,16 +301,102 @@ export function createRegionLookup({
           continue;
         queuedDetectedIpRegions.set(key, { kind, address });
         pendingDetectedIpRegions.add(key);
+        detectedIpRegionStates.set(key, "pending");
       }
     }
 
     scheduleDetectedIpRegionLookup();
   }
 
+  function readIpLookup(kind: "entry" | "exit", address: string) {
+    const key = detectedIpRegionKey(kind, address);
+    const pending = pendingDetectedIpRegions.has(key);
+    return {
+      code: detectedIpRegionCodes.get(key),
+      method: detectedIpRegionMethodsByKey.get(key),
+      pending,
+      state: detectedIpRegionStates.get(key) ?? (pending ? "pending" : "not-tested" as const),
+    };
+  }
+
+  function getNodeRegionSummary(id: string, kind: "entry" | "exit"): RegionSummary {
+    const settings = getSettings();
+    const methods = kind === "entry" ? settings.entryMethods : settings.exitMethods;
+    const detectionSettings = testing.getLinkDetectionSettings();
+    const enabled = kind === "entry"
+      ? detectionSettings.entryRegionEnabled ?? true
+      : detectionSettings.exitRegionEnabled ?? true;
+    const empty = (state: RegionSummary["state"]): RegionSummary => ({ state, names: [], codes: [] });
+    if (!enabled) return empty("not-tested");
+
+    const result = testing.getResult(id, kind);
+    if (!result) return empty("not-tested");
+    if (result.state === "running") return empty("pending");
+    if (result.state === "unavailable") return empty("unavailable");
+    if (result.state === "error" || result.result?.success === false) return empty("failed");
+    if (result.state !== "done" || result.result?.success !== true) return empty("not-tested");
+
+    const addresses = detectionIps(result.result, kind);
+    const originalName = getOutputEntries().find(entry => entry.id === id)?.originalName ?? "";
+    const nodeNameCode = kind === "entry" && methods.includes("NODE_NAME")
+      ? countryCodeFromNodeName(originalName)
+      : null;
+    if (!addresses.length) {
+      if (nodeNameCode) {
+        return {
+          state: "detected",
+          codes: [nodeNameCode],
+          names: [countryNameForCode(nodeNameCode)],
+        };
+      }
+      return empty("unrecognized");
+    }
+    const ipMethods = methods.filter(method => method !== "NODE_NAME");
+    const nodeNamePriority = methods.indexOf("NODE_NAME");
+    const ipRegions = addresses.map(address => ({ address, ...readIpLookup(kind, address) }));
+    const knownIpRegions = ipRegions.filter(region =>
+      region.code && region.code !== UNKNOWN_REGION_CODE && region.method && methods.includes(region.method),
+    );
+    const firstIpPriority = knownIpRegions.reduce<number | null>((priority, region) => {
+      const current = methods.indexOf(region.method!);
+      return priority === null ? current : Math.min(priority, current);
+    }, null);
+    const pending = ipRegions.some(region => region.pending ||
+      (ipMethods.length > 0 && region.state === "not-tested"));
+    const chooseNodeName = Boolean(nodeNameCode) && (
+      nodeNameTakesPriority(methods) ||
+      (!pending && (firstIpPriority === null || nodeNamePriority < firstIpPriority))
+    );
+    if (chooseNodeName) {
+      return {
+        state: "detected",
+        codes: [nodeNameCode!],
+        names: [countryNameForCode(nodeNameCode!)],
+      };
+    }
+
+    const codes = [...new Set(knownIpRegions.map(region => region.code!))];
+    const names = [...new Set(codes.map(countryNameForCode))];
+    if (pending) return { state: "pending", names, codes };
+    if (codes.length) return { state: "detected", names, codes };
+    if (ipRegions.some(region => region.state === "failed")) return empty("failed");
+    if (ipMethods.length === 0) return empty(nodeNameCode ? "detected" : "unrecognized");
+    if (nodeNameCode) {
+      return {
+        state: "detected",
+        codes: [nodeNameCode],
+        names: [countryNameForCode(nodeNameCode)],
+      };
+    }
+    return empty("unrecognized");
+  }
+
   return {
     enrichOutputRegions,
     queueDetectedIpRegionLookups,
-    isLookupRunning: () => regionLookupState === "running",
+    isLookupRunning: () => regionLookupState === "running" ||
+      detectedIpRegionLookupTask !== null || detectedIpRegionLookupTimer !== null ||
+      queuedDetectedIpRegions.size > 0 || pendingDetectedIpRegions.size > 0,
     resetLookupState() {
       regionLookupRunId++;
       countryCodes.clear();
@@ -307,13 +404,7 @@ export function createRegionLookup({
     },
     getCountryCode: (id: string) => countryCodes.get(id) ?? null,
     getMethods: (kind: "entry" | "exit") => [...(kind === "entry" ? getSettings().entryMethods : getSettings().exitMethods)],
-    getIpLookup(kind: "entry" | "exit", address: string) {
-      const key = detectedIpRegionKey(kind, address);
-      return {
-        code: detectedIpRegionCodes.get(key),
-        method: detectedIpRegionMethodsByKey.get(key),
-        pending: pendingDetectedIpRegions.has(key),
-      };
-    },
+    getIpLookup: readIpLookup,
+    getNodeRegionSummary,
   };
 }

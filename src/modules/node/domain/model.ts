@@ -14,18 +14,6 @@ export interface NodeRow {
   readonly node: ProxyNode;
 }
 
-export interface BatchRenameSettings {
-  region: boolean;
-  entry: boolean;
-  exit: boolean;
-  tcping: boolean;
-  url204: boolean;
-  averageSpeed: boolean;
-  peakSpeed: boolean;
-  unlockSummary: boolean;
-  keepOriginalName: boolean;
-}
-
 export interface CleaningSettings {
   tcpingFailureThresholdMs: number;
   url204FailureThresholdMs: number;

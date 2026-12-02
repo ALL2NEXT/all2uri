@@ -4,7 +4,8 @@ import { convertText, encodeProxyNode } from "../src/modules/conversion/api.ts";
 import { conversionRows } from "../src/modules/conversion/application/results.ts";
 import { createNodeCollection } from "../src/modules/node/api.ts";
 import { duplicateRowIds, hasFailedTestResult } from "../src/modules/node/domain/maintenance.ts";
-import { loadBatchRenameSettings, loadCleaningSettings } from "../src/modules/node/data/settings.ts";
+import { loadCleaningSettings } from "../src/modules/node/data/settings.ts";
+import { loadRenameSettings } from "../src/modules/rename/data/settings.ts";
 import { createTestScheduler } from "../src/modules/testing/application/scheduler.ts";
 import { loadSettings as loadTestSettings } from "../src/modules/testing/data/settings.ts";
 import { normalizeTestSettings } from "../src/modules/testing/domain/settings.ts";
@@ -113,9 +114,12 @@ test("settings retain legacy keys, values, ordering and independent migration", 
   assert.deepEqual(loadCleaningSettings(), {
     tcpingFailureThresholdMs: 1000, url204FailureThresholdMs: 1000, bandwidthFailureThresholdMbps: 3,
   });
-  assert.equal(loadBatchRenameSettings().entry, false);
-  assert.equal(loadBatchRenameSettings().exit, false);
-  assert.equal(loadBatchRenameSettings().peakSpeed, true);
+  const rename = loadRenameSettings();
+  assert.equal(rename.entry.type, false);
+  assert.equal(rename.exit.type, false);
+  assert.equal(rename.exit.region, false);
+  assert.equal(rename.route.peakSpeed, true);
+  assert.equal(JSON.parse(values.get("all2uri.batch-rename-settings")).schemaVersion, 2);
   const tests = loadTestSettings();
   assert.equal(tests.tcpingTimeoutMs, 2000);
   assert.equal(tests.entryDnsRetries, 2);
@@ -162,6 +166,103 @@ test("region resolution prioritizes the configured source and sends only IDs and
   assert.equal(nodes[1].countryCode, undefined);
   lookup.resetLookupState();
   assert.equal(lookup.getCountryCode(nodes[1].id), null);
+});
+
+test("region summaries distinguish test states and keep entry and exit regions separate", async () => {
+  const row = rowsFrom("trojan://secret@example.test:443#香港")[0];
+  let entryState;
+  let exitState;
+  const testing = {
+    getResult(_id, kind) { return kind === "entry" ? entryState : exitState; },
+    getLinkDetectionSettings: () => ({ entryRegionEnabled: true, exitRegionEnabled: true }),
+  };
+  const lookup = createRegionLookup({
+    getOutputEntries: () => [row],
+    getSettings: () => ({
+      entryMethods: ["REMOTE_API"], exitMethods: ["REMOTE_API"],
+      entryConcurrency: 4, exitConcurrency: 4,
+      entryGeoIpDatabasePath: "", exitGeoIpDatabasePath: "",
+    }),
+    testing,
+    query: async ({ nodes }) => nodes.map(({ id, server }) => ({
+      id,
+      countryCode: server === "192.0.2.1" ? "HK" : server === "192.0.2.2" ? "TW" : "US",
+    })),
+    onNodesChanged() {}, onIpChanged() {}, appendLog() {},
+  });
+
+  assert.equal(lookup.getNodeRegionSummary(row.id, "entry").state, "not-tested");
+  entryState = { state: "running" };
+  assert.equal(lookup.getNodeRegionSummary(row.id, "entry").state, "pending");
+  entryState = { state: "unavailable" };
+  assert.equal(lookup.getNodeRegionSummary(row.id, "entry").state, "unavailable");
+  entryState = { state: "error" };
+  assert.equal(lookup.getNodeRegionSummary(row.id, "entry").state, "failed");
+  entryState = { state: "done", result: { success: true, entryIps: [] } };
+  assert.equal(lookup.getNodeRegionSummary(row.id, "entry").state, "unrecognized");
+
+  entryState = { state: "done", result: { success: true, entryIps: ["192.0.2.1", "192.0.2.2", "192.0.2.1"] } };
+  exitState = { state: "done", result: { success: true, exitIp: "198.51.100.1" } };
+  lookup.queueDetectedIpRegionLookups();
+  assert.equal(lookup.getNodeRegionSummary(row.id, "entry").state, "pending");
+  const deadline = Date.now() + 1_000;
+  while (lookup.isLookupRunning() && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  assert.equal(lookup.isLookupRunning(), false);
+  assert.deepEqual(lookup.getNodeRegionSummary(row.id, "entry"), {
+    state: "detected", names: ["中国香港", "中国台湾"], codes: ["HK", "TW"],
+  });
+  assert.deepEqual(lookup.getNodeRegionSummary(row.id, "exit"), {
+    state: "detected", names: ["美国"], codes: ["US"],
+  });
+});
+
+test("region query failures remain distinct from successful unknown IP lookups", async () => {
+  const row = rowsFrom("trojan://secret@example.test:443#node")[0];
+  const state = { current: { state: "done", result: { success: true, entryIps: ["192.0.2.5"] } } };
+  const lookup = createRegionLookup({
+    getOutputEntries: () => [row],
+    getSettings: () => ({
+      entryMethods: ["REMOTE_API"], exitMethods: [],
+      entryConcurrency: 4, exitConcurrency: 4,
+      entryGeoIpDatabasePath: "", exitGeoIpDatabasePath: "",
+    }),
+    testing: {
+      getResult: () => state.current,
+      getLinkDetectionSettings: () => ({ entryRegionEnabled: true, exitRegionEnabled: true }),
+    },
+    query: async () => { throw new Error("lookup failed"); },
+    onNodesChanged() {}, onIpChanged() {}, appendLog() {},
+  });
+  lookup.queueDetectedIpRegionLookups();
+  assert.equal(lookup.getNodeRegionSummary(row.id, "entry").state, "pending");
+  const deadline = Date.now() + 1_000;
+  while (lookup.isLookupRunning() && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  assert.equal(lookup.getNodeRegionSummary(row.id, "entry").state, "failed");
+
+  const unknownLookup = createRegionLookup({
+    getOutputEntries: () => [row],
+    getSettings: () => ({
+      entryMethods: ["REMOTE_API"], exitMethods: [],
+      entryConcurrency: 4, exitConcurrency: 4,
+      entryGeoIpDatabasePath: "", exitGeoIpDatabasePath: "",
+    }),
+    testing: {
+      getResult: () => state.current,
+      getLinkDetectionSettings: () => ({ entryRegionEnabled: true, exitRegionEnabled: true }),
+    },
+    query: async ({ nodes }) => nodes.map(({ id }) => ({ id, countryCode: null })),
+    onNodesChanged() {}, onIpChanged() {}, appendLog() {},
+  });
+  unknownLookup.queueDetectedIpRegionLookups();
+  const unknownDeadline = Date.now() + 1_000;
+  while (unknownLookup.isLookupRunning() && Date.now() < unknownDeadline) {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  assert.equal(unknownLookup.getNodeRegionSummary(row.id, "entry").state, "unrecognized");
 });
 
 test("subscription fallback uses one active request ID per attempt and aborts through that ID", async () => {

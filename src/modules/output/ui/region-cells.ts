@@ -1,6 +1,6 @@
 import type { NodeRow } from "../../node/api.ts";
 import { detectionIps, type NodeTestController } from "../../testing/api.ts";
-import { countryCodeFromNodeName, countryNameForCode, UNKNOWN_REGION_CODE, nodeNameTakesPriority, type RegionView } from "../../location/api.ts";
+import type { RegionView } from "../../location/api.ts";
 import { textCell } from "./column.ts";
 import type { TestCellStateReader } from "./test-cells.ts";
 
@@ -65,93 +65,30 @@ export function createRegionCells(
   ): HTMLTableCellElement {
     if (!isLinkDetectionEnabled(kind, "region"))
       return textCell("—", "output-table-text-cell");
-    const state = testCellState(entry.id, kind);
-    if (state.state === "running")
-      return textCell(
-        "\u67e5\u8be2\u4e2d",
-        "output-table-result-cell is-running",
-        state.title,
-      );
-    if (state.state === "error")
-      return textCell(
-        "\u5931\u8d25",
-        "output-table-result-cell is-error",
-        state.title,
-      );
-    if (state.state === "unavailable")
-      return textCell(
-        "\u4e0d\u5177\u5907\u6761\u4ef6",
-        "output-table-result-cell is-unavailable",
-        state.title,
-      );
-
-    const addresses = detectionIps(state.result, kind);
-    if (state.state !== "done" || addresses.length === 0) {
-      return textCell(
-        state.state === "done" ? "\u672a\u77e5" : "\u2014",
-        "output-table-text-cell",
-        state.title,
-      );
-    }
-
-    const methods = getRegionController().getMethods(kind);
-    const ipRegions = addresses.map((address) => {
-      const lookup = getRegionController().getIpLookup(kind, address);
-      return {
-        code: lookup.code,
-        priority: lookup.method ? methods.indexOf(lookup.method) : -1,
-        pending: lookup.pending,
-      };
-    });
-    const nodeNameCode =
-      kind === "entry" && methods.includes("NODE_NAME")
-        ? countryCodeFromNodeName(entry.originalName || entry.name)
-        : null;
-    const nodeNamePriority = methods.indexOf("NODE_NAME");
-    const firstIpPriority = ipRegions
-      .filter((region) => region.code && region.priority >= 0)
-      .reduce<
-        number | null
-      >((priority, region) => (priority === null ? region.priority : Math.min(priority, region.priority)), null);
-    const pending = ipRegions.some((region) => region.pending);
-    const nodeNameBeforeIp = nodeNameTakesPriority(methods);
-    const useNodeName =
-      Boolean(nodeNameCode) &&
-      (nodeNameBeforeIp ||
-        (!pending &&
-          (firstIpPriority === null || nodeNamePriority < firstIpPriority)));
-    const regionNames = useNodeName
-      ? [countryNameForCode(nodeNameCode!)]
-      : [
-          ...new Set(
-            ipRegions
-              .map((region) => region.code)
-              .filter(
-                (code): code is string =>
-                  Boolean(code) && code !== UNKNOWN_REGION_CODE,
-              )
-              .map(countryNameForCode),
-          ),
-        ];
-    const label = pending
-      ? regionNames.length > 0
-        ? `${regionNames.join("\u3001")}（\u67e5\u8be2\u4e2d）`
-        : "\u67e5\u8be2\u4e2d"
-      : regionNames.join("\u3001") || "\u672a\u77e5";
-    const title = useNodeName
-      ? `节点名称：${countryNameForCode(nodeNameCode!)}`
-      : addresses
-          .map((address) => {
-            const lookup = getRegionController().getIpLookup(kind, address);
-            const region = lookup.pending
-              ? "\u67e5\u8be2\u4e2d"
-              : lookup.code
-                ? countryNameForCode(lookup.code)
-                : "\u672a\u77e5";
-            return `${address}\uff1a${region}`;
-          })
-          .join("\n");
-    return textCell(label, "output-table-text-cell", title);
+    const summary = getRegionController().getNodeRegionSummary(entry.id, kind);
+    const label = summary.state === "detected"
+      ? summary.names.join("、") || "未知"
+      : summary.state === "pending"
+        ? summary.names.length ? `${summary.names.join("、")}（查询中）` : "查询中"
+        : summary.state === "failed"
+          ? "失败"
+          : summary.state === "unavailable"
+            ? "不具备条件"
+            : summary.state === "unrecognized"
+              ? "未知"
+              : "—";
+    const title = summary.state === "detected"
+      ? `识别地区：${summary.names.join("、")}`
+      : summary.state === "pending"
+        ? "地区查询中"
+        : summary.state === "failed"
+          ? "地区查询失败"
+          : summary.state === "unrecognized"
+            ? "检测已完成，但没有识别到地区"
+            : summary.state === "unavailable"
+              ? "不具备地区检测条件"
+              : "尚未检测地区";
+    return textCell(label, `output-table-result-cell is-${summary.state}`, title);
   }
 
   // 当前网段检测只判断 Cloudflare，因此类型列只标记 CF 或非 CF。
@@ -168,11 +105,14 @@ export function createRegionCells(
     else if (state.state === "error") label = "\u5931\u8d25";
     else if (state.state === "unavailable") label = "\u4e0d\u5177\u5907\u6761\u4ef6";
     else if (state.state === "done") {
-      const isCloudflare = state.result?.cdnProvider === "Cloudflare";
-      label = isCloudflare ? "CF" : "\u975eCF";
-      title = isCloudflare
-        ? "Cloudflare"
-        : "\u672a\u68c0\u6d4b\u5230 Cloudflare";
+      if (state.result?.cdnTypeDetected !== true) {
+        label = "未检测";
+        title = "此结果没有执行 CDN 类型检测";
+      } else {
+        const isCloudflare = state.result.cdnProvider === "Cloudflare";
+        label = isCloudflare ? "CF" : "非CF";
+        title = isCloudflare ? "Cloudflare" : "已检测，未识别到 Cloudflare";
+      }
     }
     return textCell(label, `output-table-result-cell is-${state.state}`, title);
   }

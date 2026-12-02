@@ -2,10 +2,11 @@ import { encodeProxyNode } from "../modules/conversion/api.ts";
 import { createConversionRunner, mountConversion } from "../modules/conversion/composition.ts";
 import { mountExport } from "../modules/export/composition.ts";
 import { mountImport } from "../modules/import/composition.ts";
-import { countryNameForCode, UNKNOWN_REGION_CODE, type RegionView } from "../modules/location/api.ts";
+import type { RegionView } from "../modules/location/api.ts";
 import { mountLocation } from "../modules/location/composition.ts";
 import { createNodeCollection } from "../modules/node/api.ts";
 import { prepareNodeMaintenance } from "../modules/node/composition.ts";
+import { prepareRename } from "../modules/rename/composition.ts";
 import { mountOutput } from "../modules/output/composition.ts";
 import { mountSettings } from "../modules/settings/composition.ts";
 import { mountSubscription } from "../modules/subscription/composition.ts";
@@ -17,6 +18,7 @@ function mountApp() {
   const nodes = createNodeCollection();
   // Cleaning reads the legacy bandwidth threshold before testing upgrades its stored schema.
   const mountMaintenance = prepareNodeMaintenance();
+  const mountRename = prepareRename();
   const status = createStatusUi(isRunning);
   const runner = createConversionRunner(
     () => new Worker(new URL("../workers/conversion.worker.ts", import.meta.url), { type: "module" }),
@@ -43,8 +45,13 @@ function mountApp() {
       output.scheduleRender();
       maintenance.refreshButtons();
       regions.queueDetectedIpRegionLookups(id, kind);
+      rename.refresh();
     },
-    onTestStarted: output.scheduleRender,
+    onTestStarted: () => {
+      output.scheduleRender();
+      maintenance.refreshButtons();
+      rename.refresh();
+    },
     onTestProgress: status.updateNodeTestProgress,
   });
   const regions = mountLocation({
@@ -59,16 +66,8 @@ function mountApp() {
   });
   const maintenance = mountMaintenance({
     nodes, testing, isRunning,
-    encode: (node) => {
-      const { uri, status, diagnostics } = encodeProxyNode(node);
-      return { uri, conversionStatus: status, conversionDiagnostics: diagnostics };
-    },
     isRegionLookupRunning: regions.isLookupRunning,
     getFilteredOutputEntries: output.getFilteredOutputEntries,
-    regionName: (id) => {
-      const code = regions.getCountryCode(id);
-      return code && code !== UNKNOWN_REGION_CODE ? countryNameForCode(code) : null;
-    },
     renderOutputFilter: output.render,
     showToast: status.showToast,
   });
@@ -96,9 +95,22 @@ function mountApp() {
       conversion.refreshButton(busy);
       regions.refreshInputs(busy);
       maintenance.refreshButtons();
+      rename.refresh();
       status.setProcessingStatus(busy ? "处理中" : "已完成", busy ? "running" : "done");
     },
     onRunningChange: output.render,
+  });
+
+  const rename = mountRename({
+    nodes, testing, regions,
+    encode: (node) => {
+      const { uri, status: conversionStatus, diagnostics } = encodeProxyNode(node);
+      return { uri, conversionStatus, conversionDiagnostics: diagnostics };
+    },
+    isConversionRunning: isRunning,
+    getFilteredOutputEntries: output.getFilteredOutputEntries,
+    renderOutput: output.render,
+    showToast: status.showToast,
   });
 
   function isRunning(): boolean {
@@ -111,6 +123,7 @@ function mountApp() {
     regions.refreshInputs(isRunning());
     exporter.refreshButtons();
     maintenance.refreshButtons();
+    rename.refresh();
   }
 
   mountSettings(output.showFilterSettings, output.showColumnSettings);

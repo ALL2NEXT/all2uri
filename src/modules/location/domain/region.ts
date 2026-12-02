@@ -1,5 +1,11 @@
 export type RegionLookupMethod = "NODE_NAME" | "LOCAL_GEOIP" | "REMOTE_API";
 
+export interface RegionSummary {
+  state: "not-tested" | "pending" | "unavailable" | "failed" | "unrecognized" | "detected";
+  names: readonly string[];
+  codes: readonly string[];
+}
+
 export const REGION_LOOKUP_OPTIONS: ReadonlyArray<{
   value: RegionLookupMethod;
   title: string;

@@ -17,6 +17,8 @@ TypeScript 命令与参数由 `src/shared/model/native-contracts.ts` 声明。`c
 
 `run_node_test` 的 `kind` 支持 `tcping`、`url204`、`bandwidth`、`entry`、`exit`、`unlock`。旧调用可省略可选字段或传 `null`。成功响应仍省略为 `None` 的检查明细和空采样数组。不可用节点在前端记录为 `unavailable`。原生返回的 `success: false` 仍表示相应执行结果。
 
+成功的 `entry` 和 `exit` 响应包含 `cdnTypeDetected`，明确表示该次结果是否运行了 CDN 类型检测。类型标签仅在值为 `true` 时生成；旧响应或未执行检测的响应不得从空 `cdnProvider` 推断为非 CF。
+
 Rust 订阅、文件和截图命令复用 `CommandError`，包含 `code`、`message`、可空的 `status`。旧版节点测试拒绝仍可为字符串。TypeScript 将两种拒绝转换为 `NativeCommandError` 后交给调用模块。地区查询失败或找不到地区时保留该命令原有的结果形态。
 
 本次新增 `save_diagnostics_file` 修复 JSON 对话框调用后端 TXT 保存而被扩展名检查拒绝的问题。原有九个命令及前端使用中的插件能力继续按既有参数和返回形态调用。文本、工作簿、图片和日志保存均校验绝对路径、扩展名和大小。

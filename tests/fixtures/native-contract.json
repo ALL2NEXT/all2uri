@@ -37,6 +37,7 @@
     "statusCode": 204,
     "entryIps": ["8.8.8.8"],
     "exitIp": "1.1.1.1",
+    "cdnTypeDetected": true,
     "cdnProvider": "Cloudflare",
     "unlock": [{ "id": "chatgpt", "name": "ChatGPT / OpenAI", "state": "unlocked", "detail": "available", "ipRisk": "low", "statusCode": 200 }],
     "error": "sample error"

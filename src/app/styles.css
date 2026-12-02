@@ -13,4 +13,5 @@
 @import "./ui/operation-panel.css";
 @import "../modules/testing/ui/panel.css";
 @import "../modules/testing/ui/settings.css";
+@import "../modules/rename/ui/settings.css";
 @import "../modules/settings/ui/navigation.css";

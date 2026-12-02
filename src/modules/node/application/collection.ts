@@ -19,11 +19,23 @@ export function createNodeCollection() {
       let count = 0;
       const updated = rows.map(row => {
         const name = names.get(row.id);
-        if (!name || name === row.name) return row;
+        if (!name?.trim() || name === row.name) return row;
         const node: ProxyNode = { ...row.node, name };
         const encoded = encode(node);
+        const diagnosticsByKey = new Map(
+          [...row.conversionDiagnostics, ...encoded.conversionDiagnostics].map(item => [
+            [item.sourceId, item.stage, item.code, item.location, item.field, item.message].join("\u0000"),
+            item,
+          ]),
+        );
         count++;
-        return Object.freeze({ ...row, ...encoded, node, name });
+        return Object.freeze({
+          ...row,
+          ...encoded,
+          conversionDiagnostics: [...diagnosticsByKey.values()],
+          node,
+          name,
+        });
       });
       if (count > 0) rows = Object.freeze(updated);
       return count;

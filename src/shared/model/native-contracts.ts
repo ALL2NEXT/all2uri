@@ -56,6 +56,7 @@ export interface NodeTestResponse {
   readonly statusCode?: number;
   readonly entryIps?: readonly string[];
   readonly exitIp?: string;
+  readonly cdnTypeDetected?: boolean;
   readonly cdnProvider?: string;
   readonly unlock?: readonly UnlockServiceResult[];
   readonly error?: string;

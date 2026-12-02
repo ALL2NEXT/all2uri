@@ -35,9 +35,10 @@ test("HTML assembly preserves control IDs and all six test buttons", () => {
   assert.doesNotMatch(html, /<!--#include /);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(ids.length, new Set(ids).size);
-  for (const id of ["convert-button", "qr-image-input", "output-table", "app-settings-dialog", "progress-bar", "export-lossy-log-button"]) {
+  for (const id of ["convert-button", "qr-image-input", "output-table", "app-settings-dialog", "progress-bar", "export-lossy-log-button", "batch-rename-button", "rename-preview", "rename-entry-region", "rename-exit-ip", "rename-route-number"]) {
     assert.ok(ids.includes(id), id);
   }
+  for (const label of ["入口设置", "出口设置", "整条线路设置", "实时预览"]) assert.ok(html.includes(label), label);
   assert.deepEqual([...html.matchAll(/\sdata-node-test-kind="([^"]+)"/g)].map(([, name]) => name),
     ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]);
   assert.throws(() => assembleHtml("<!--#include src/loop.html -->\n", () => "<!--#include src/loop.html -->\n"),

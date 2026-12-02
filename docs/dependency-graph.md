@@ -21,7 +21,7 @@ flowchart LR
 
 ## 重构后 TypeScript
 
-应用和九个业务模块的引用如下。所有业务模块直接使用 `shared`。除 conversion 和 settings 外的业务模块还使用 `core`，`core` 依赖 `shared`。应用也直接使用共享 DOM 工具。这些公共边为图表可读性列在文字中。
+应用和十个业务模块的引用如下。所有业务模块直接使用 `shared`。除 conversion 和 settings 外的业务模块还使用 `core`，`core` 依赖 `shared`。应用也直接使用共享 DOM 工具。这些公共边为图表可读性列在文字中。
 
 ```mermaid
 flowchart LR
@@ -29,6 +29,7 @@ flowchart LR
     app --> conversion["conversion"]
     app --> subscription["subscription"]
     app --> node["node"]
+    app --> rename["rename"]
     app --> testing["testing"]
     app --> location["location"]
     app --> ingest["import"]
@@ -40,6 +41,9 @@ flowchart LR
     conversion --> node
     conversion --> subscription
     node --> testing
+    rename --> node
+    rename --> testing
+    rename --> location
     location --> node
     location --> testing
     exporter --> node
@@ -79,4 +83,4 @@ npm run --silent architecture -- --graph files --json
 npm run --silent architecture -- --graph modules --json
 ```
 
-默认输出 Graphviz DOT。JSON 中的文件边带有原始导入路径、行号和引用类型。基线采集到 46 个 TypeScript 文件和 167 条内部引用。最终采集到 124 个源码或静态 JSON 文件、13 个组、380 条内部引用及 39 条组间引用。最终文件和业务组均无环。
+默认输出 Graphviz DOT。JSON 中的文件边带有原始导入路径、行号和引用类型。基线采集到 46 个 TypeScript 文件和 167 条内部引用。当前采集到 136 个源码或静态 JSON 文件、14 个组、426 条内部引用及 45 条组间引用。当前文件和业务组均无环。

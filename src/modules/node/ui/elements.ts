@@ -13,22 +13,6 @@ export function getNodeElements() {
     cleanDuplicateNodesButton: getElement<HTMLButtonElement>(
       "clean-duplicate-nodes-button",
     ),
-    batchRenameButton: getElement<HTMLButtonElement>("batch-rename-button"),
-    batchRenameRegion: getElement<HTMLInputElement>("batch-rename-region"),
-    batchRenameEntry: getElement<HTMLInputElement>("batch-rename-entry"),
-    batchRenameExit: getElement<HTMLInputElement>("batch-rename-exit"),
-    batchRenameTcping: getElement<HTMLInputElement>("batch-rename-tcping"),
-    batchRenameUrl204: getElement<HTMLInputElement>("batch-rename-url204"),
-    batchRenameAverageSpeed: getElement<HTMLInputElement>(
-      "batch-rename-average-speed",
-    ),
-    batchRenamePeakSpeed: getElement<HTMLInputElement>("batch-rename-peak-speed"),
-    batchRenameUnlockSummary: getElement<HTMLInputElement>(
-      "batch-rename-unlock-summary",
-    ),
-    batchRenameKeepOriginalName: getElement<HTMLInputElement>(
-      "batch-rename-keep-original-name",
-    ),
   };
 }
 

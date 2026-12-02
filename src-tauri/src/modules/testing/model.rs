@@ -93,6 +93,8 @@ pub(crate) struct NodeTestResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) exit_ip: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) cdn_type_detected: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) cdn_provider: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) unlock: Vec<UnlockResult>,
