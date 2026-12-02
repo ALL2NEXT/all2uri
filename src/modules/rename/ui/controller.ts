@@ -1,11 +1,10 @@
 import type { RegionView } from "../../location/api.ts";
 import type { NodeCollection, NodeRow, RenameEncoder } from "../../node/api.ts";
 import type { NodeTestController } from "../../testing/api.ts";
-import { hasEnabledRenameField } from "../domain/preferences.ts";
-import { buildRenameName } from "../domain/engine.ts";
 import { renameNodes } from "../application/rename.ts";
 import type { RenameSettings } from "../domain/model.ts";
 import type { RenameElements } from "./elements.ts";
+import { buildRenamePreview } from "./preview.ts";
 
 export interface RenameControllerOptions {
   dom: RenameElements;
@@ -26,56 +25,44 @@ export function mountRenameController({
   isConversionRunning, getFilteredOutputEntries, renderOutput, showToast,
 }: RenameControllerOptions) {
   let settings = initialSettings;
-  const bindings: Array<[HTMLInputElement, "entry" | "exit" | "route", string]> = [
-    [dom.entryRegion, "entry", "region"],
-    [dom.entryType, "entry", "type"],
-    [dom.entryIp, "entry", "ip"],
-    [dom.entryTcping, "entry", "tcping"],
-    [dom.exitRegion, "exit", "region"],
-    [dom.exitType, "exit", "type"],
-    [dom.exitIp, "exit", "ip"],
-    [dom.exitUnlock, "exit", "unlockSummary"],
-    [dom.routeProtocol, "route", "protocol"],
-    [dom.route204, "route", "url204"],
-    [dom.routeAverageSpeed, "route", "averageSpeed"],
-    [dom.routePeakSpeed, "route", "peakSpeed"],
-    [dom.routeOriginalName, "route", "originalName"],
-    [dom.routeNumber, "route", "number"],
-  ];
 
   function isBusy(): boolean {
     return isConversionRunning() || testing.isRunning() || regions.isLookupRunning();
   }
 
   function updatePreview(): void {
-    const entries = getFilteredOutputEntries();
-    const first = entries[0];
-    const preview = first
-      ? buildRenameName(first, settings, testing, regions, 1)
-      : null;
-    dom.preview.textContent = preview ?? (first ? "当前数据没有可用的命名字段" : "当前筛选范围没有节点");
-    dom.button.disabled = entries.length === 0 || isBusy() || !hasEnabledRenameField(settings);
+    dom.preview.textContent = buildRenamePreview(settings);
   }
 
-  for (const [input, group, key] of bindings) {
-    input.checked = settings[group][key as keyof RenameSettings[typeof group]] as boolean;
-    input.addEventListener("change", () => {
-      settings = {
-        ...settings,
-        [group]: { ...settings[group], [key]: input.checked },
-      } as RenameSettings;
-      saveSettings(settings);
-      updatePreview();
-    });
+  function refresh(): void {
+    dom.button.disabled = getFilteredOutputEntries().length === 0 || isBusy();
+  }
+
+  function updateSettings(next: RenameSettings): void {
+    settings = next;
+    saveSettings(settings);
+    updatePreview();
+  }
+
+  function bindFields<Group extends "entry" | "exit" | "route">(
+    group: Group,
+    inputs: Record<keyof RenameSettings[Group], HTMLInputElement>,
+  ): void {
+    for (const field in inputs) {
+      const input = inputs[field];
+      input.checked = settings[group][field] === true;
+      input.addEventListener("change", () => {
+        updateSettings({
+          ...settings,
+          [group]: { ...settings[group], [field]: input.checked },
+        });
+      });
+    }
   }
 
   function batchRenameCurrentOutput(): void {
     if (isBusy()) {
       showToast("请等待当前转换、地区识别或节点测试完成", true);
-      return;
-    }
-    if (!hasEnabledRenameField(settings)) {
-      showToast("请至少启用一个命名字段", true);
       return;
     }
     const entries = getFilteredOutputEntries();
@@ -87,10 +74,24 @@ export function mountRenameController({
     }
     renderOutput();
     showToast(`批量重命名完成：${renamed}/${entries.length} 个节点`);
-    updatePreview();
   }
 
+  bindFields("entry", { type: dom.entryType, ip: dom.entryIp, tcping: dom.entryTcping });
+  bindFields("exit", { type: dom.exitType, ip: dom.exitIp, unlockSummary: dom.exitUnlock });
+  bindFields("route", {
+    protocol: dom.routeProtocol,
+    url204: dom.route204,
+    averageSpeed: dom.routeAverageSpeed,
+    peakSpeed: dom.routePeakSpeed,
+    originalName: dom.routeOriginalName,
+    number: dom.routeNumber,
+  });
+  dom.simplifyDirectNodes.checked = settings.simplifyDirectNodes;
+  dom.simplifyDirectNodes.addEventListener("change", () => {
+    updateSettings({ ...settings, simplifyDirectNodes: dom.simplifyDirectNodes.checked });
+  });
   dom.button.addEventListener("click", batchRenameCurrentOutput);
   updatePreview();
-  return { refresh: updatePreview };
+  refresh();
+  return { refresh };
 }

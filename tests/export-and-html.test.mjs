@@ -35,10 +35,18 @@ test("HTML assembly preserves control IDs and all six test buttons", () => {
   assert.doesNotMatch(html, /<!--#include /);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(ids.length, new Set(ids).size);
-  for (const id of ["convert-button", "qr-image-input", "output-table", "app-settings-dialog", "progress-bar", "export-lossy-log-button", "batch-rename-button", "rename-preview", "rename-entry-region", "rename-exit-ip", "rename-route-number"]) {
+  for (const id of ["convert-button", "qr-image-input", "output-table", "app-settings-dialog", "progress-bar", "export-lossy-log-button", "batch-rename-button", "rename-preview", "rename-simplify-direct"]) {
     assert.ok(ids.includes(id), id);
   }
-  for (const label of ["入口设置", "出口设置", "整条线路设置", "实时预览"]) assert.ok(html.includes(label), label);
+  for (const label of ["入口标签", "出口标签", "整条线路标签", "实时预览（示例）", "直连节点命名简化"]) {
+    assert.ok(html.includes(label), label);
+  }
+  assert.deepEqual(ids.filter(id => /^rename-(entry|exit|route)-/.test(id)), [
+    "rename-entry-type", "rename-entry-ip", "rename-entry-tcping",
+    "rename-exit-type", "rename-exit-ip", "rename-exit-unlock",
+    "rename-route-protocol", "rename-route-204", "rename-route-average-speed",
+    "rename-route-peak-speed", "rename-route-original-name", "rename-route-number",
+  ]);
   assert.deepEqual([...html.matchAll(/\sdata-node-test-kind="([^"]+)"/g)].map(([, name]) => name),
     ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]);
   assert.throws(() => assembleHtml("<!--#include src/loop.html -->\n", () => "<!--#include src/loop.html -->\n"),

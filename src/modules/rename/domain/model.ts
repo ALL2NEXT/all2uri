@@ -1,12 +1,14 @@
+import type { NodeRow } from "../../node/api.ts";
+
+export type RenameNode = Pick<NodeRow, "id" | "name" | "originalName" | "protocol">;
+
 export interface EntryRenameSettings {
-  region: boolean;
   type: boolean;
   ip: boolean;
   tcping: boolean;
 }
 
 export interface ExitRenameSettings {
-  region: boolean;
   type: boolean;
   ip: boolean;
   unlockSummary: boolean;
@@ -22,6 +24,7 @@ export interface RouteRenameSettings {
 }
 
 export interface RenameSettings {
+  simplifyDirectNodes: boolean;
   entry: EntryRenameSettings;
   exit: ExitRenameSettings;
   route: RouteRenameSettings;

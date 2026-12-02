@@ -4,11 +4,10 @@ export function getRenameElements() {
   return {
     button: getElement<HTMLButtonElement>("batch-rename-button"),
     preview: getElement<HTMLElement>("rename-preview"),
-    entryRegion: getElement<HTMLInputElement>("rename-entry-region"),
+    simplifyDirectNodes: getElement<HTMLInputElement>("rename-simplify-direct"),
     entryType: getElement<HTMLInputElement>("rename-entry-type"),
     entryIp: getElement<HTMLInputElement>("rename-entry-ip"),
     entryTcping: getElement<HTMLInputElement>("rename-entry-tcping"),
-    exitRegion: getElement<HTMLInputElement>("rename-exit-region"),
     exitType: getElement<HTMLInputElement>("rename-exit-type"),
     exitIp: getElement<HTMLInputElement>("rename-exit-ip"),
     exitUnlock: getElement<HTMLInputElement>("rename-exit-unlock"),

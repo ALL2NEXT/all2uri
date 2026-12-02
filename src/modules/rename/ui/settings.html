@@ -1,25 +1,23 @@
             <section class="settings-pane" id="settings-pane-rename" role="region" aria-label="批量重命名" data-settings-pane="rename" tabindex="0" hidden>
               <div class="settings-pane-sections settings-pane-grid rename-settings-grid">
-                <section class="settings-section" id="settings-batch-rename-title" data-settings-content="settings-batch-rename-title" aria-label="入口设置">
-                  <h3 class="rename-section-title">入口设置</h3>
+                <section class="settings-section" id="settings-batch-rename-title" data-settings-content="settings-batch-rename-title" aria-label="入口标签">
+                  <h3 class="rename-section-title">入口标签</h3>
                   <div class="test-service-options" role="group" aria-label="入口命名字段">
-                    <label class="test-service-option"><input id="rename-entry-region" type="checkbox" /><span>入口地区</span></label>
                     <label class="test-service-option"><input id="rename-entry-type" type="checkbox" /><span>入口类型（CF / 非CF）</span></label>
                     <label class="test-service-option"><input id="rename-entry-ip" type="checkbox" /><span>入口 IP</span></label>
                     <label class="test-service-option"><input id="rename-entry-tcping" type="checkbox" /><span>TCPing 延迟</span></label>
                   </div>
                 </section>
-                <section class="settings-section" aria-label="出口设置">
-                  <h3 class="rename-section-title">出口设置</h3>
+                <section class="settings-section" aria-label="出口标签">
+                  <h3 class="rename-section-title">出口标签</h3>
                   <div class="test-service-options" role="group" aria-label="出口命名字段">
-                    <label class="test-service-option"><input id="rename-exit-region" type="checkbox" /><span>出口地区</span></label>
                     <label class="test-service-option"><input id="rename-exit-type" type="checkbox" /><span>出口类型（CF / 非CF）</span></label>
                     <label class="test-service-option"><input id="rename-exit-ip" type="checkbox" /><span>出口 IP</span></label>
                     <label class="test-service-option"><input id="rename-exit-unlock" type="checkbox" /><span>解锁结果摘要</span></label>
                   </div>
                 </section>
-                <section class="settings-section" aria-label="整条线路设置">
-                  <h3 class="rename-section-title">整条线路设置</h3>
+                <section class="settings-section" aria-label="整条线路标签">
+                  <h3 class="rename-section-title">整条线路标签</h3>
                   <div class="test-service-options" role="group" aria-label="整条线路命名字段">
                     <label class="test-service-option"><input id="rename-route-protocol" type="checkbox" /><span>节点协议</span></label>
                     <label class="test-service-option"><input id="rename-route-204" type="checkbox" /><span>204 URL 延迟</span></label>
@@ -29,10 +27,16 @@
                     <label class="test-service-option"><input id="rename-route-number" type="checkbox" /><span>自动编号</span></label>
                   </div>
                 </section>
+                <section class="settings-section" aria-label="命名规则">
+                  <label class="settings-row">
+                    <span>直连节点命名简化</span>
+                    <input id="rename-simplify-direct" class="settings-checkbox" type="checkbox" aria-describedby="rename-simplify-direct-help" />
+                  </label>
+                  <p class="settings-description" id="rename-simplify-direct-help">检测到入口 IP 与出口 IP 一致时，使用出口地区、出口 IP 和已启用的出口及线路标签。</p>
+                </section>
                 <section class="settings-section settings-section-wide" aria-label="命名预览">
-                  <h3 class="rename-section-title">实时预览</h3>
-                  <output class="rename-preview" id="rename-preview" aria-live="polite">当前筛选范围没有节点</output>
-                  <p class="settings-description">预览使用当前筛选范围中的第一个节点及其已有检测结果。</p>
+                  <h3 class="rename-section-title">实时预览（示例）</h3>
+                  <output class="rename-preview" id="rename-preview" aria-live="polite"></output>
                 </section>
               </div>
             </section>

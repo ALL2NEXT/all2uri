@@ -1,5 +1,5 @@
 import { readPreference, writePreference } from "../../../core/storage/preferences.ts";
-import { normalizeLegacyRenameSettings, normalizeRenameSettings, RENAME_SETTINGS_SCHEMA_VERSION } from "../domain/preferences.ts";
+import { normalizeRenameSettings, RENAME_SETTINGS_SCHEMA_VERSION } from "../domain/preferences.ts";
 import type { RenameSettings } from "../domain/model.ts";
 
 const SETTINGS_KEY = "all2uri.batch-rename-settings";
@@ -24,11 +24,9 @@ export function loadRenameSettings(): RenameSettings {
         legacyLinkType = (legacyTesting as Record<string, unknown>).linkType;
       }
     } catch {
-      // A malformed historical test preference must not block defaults or rename migration.
+      // 历史测试设置损坏时，仍可迁移重命名设置。
     }
-    const settings = stored === null && typeof legacyLinkType !== "boolean"
-      ? normalizeRenameSettings(null)
-      : normalizeLegacyRenameSettings(stored, legacyLinkType);
+    const settings = normalizeRenameSettings(stored, legacyLinkType);
     saveRenameSettings(settings);
     return settings;
   } catch {

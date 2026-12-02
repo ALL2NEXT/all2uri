@@ -17,8 +17,3 @@
   font-size: 13px;
   line-height: 1.55;
 }
-
-.rename-preview:empty::before {
-  color: var(--text-secondary);
-  content: "当前没有可预览的名称";
-}

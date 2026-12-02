@@ -117,9 +117,9 @@ test("settings retain legacy keys, values, ordering and independent migration", 
   const rename = loadRenameSettings();
   assert.equal(rename.entry.type, false);
   assert.equal(rename.exit.type, false);
-  assert.equal(rename.exit.region, false);
+  assert.equal("region" in rename.exit, false);
   assert.equal(rename.route.peakSpeed, true);
-  assert.equal(JSON.parse(values.get("all2uri.batch-rename-settings")).schemaVersion, 2);
+  assert.equal(JSON.parse(values.get("all2uri.batch-rename-settings")).schemaVersion, 3);
   const tests = loadTestSettings();
   assert.equal(tests.tcpingTimeoutMs, 2000);
   assert.equal(tests.entryDnsRetries, 2);

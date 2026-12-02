@@ -1,40 +1,50 @@
-import type { NodeTestController } from "../../testing/api.ts";
-import type { RegionView } from "../../location/api.ts";
-import type { NodeRow } from "../../node/api.ts";
-import type { RenameSettings } from "./model.ts";
+import { detectionIps, type NodeTestController } from "../../testing/api.ts";
+import type { RegionSummary, RegionView } from "../../location/api.ts";
+import type { RenameNode, RenameSettings } from "./model.ts";
 import { buildEntryTags } from "./entry.ts";
 import { buildExitTags } from "./exit.ts";
 import { buildRouteTags } from "./route.ts";
+import { successfulTestResult } from "./test-result.ts";
 
 export function buildRenameName(
-  entry: NodeRow,
+  node: RenameNode,
   settings: RenameSettings,
   testing: Pick<NodeTestController, "getResult">,
   regions: Pick<RegionView, "getNodeRegionSummary">,
   sequence: number,
-): string | null {
-  const entryTags = buildEntryTags(
-    entry,
-    settings.entry,
-    testing.getResult,
-    regions.getNodeRegionSummary(entry.id, "entry"),
+): string {
+  const simplify = settings.simplifyDirectNodes && hasMatchingIps(node.id, testing.getResult);
+  const exitSettings = simplify ? { ...settings.exit, ip: true } : settings.exit;
+  const exitSegment = buildSideSegment(
+    regions.getNodeRegionSummary(node.id, "exit"),
+    "未知出口",
+    buildExitTags(node.id, exitSettings, testing.getResult),
   );
-  const exitTags = buildExitTags(
-    entry,
-    settings.exit,
-    testing.getResult,
-    regions.getNodeRegionSummary(entry.id, "exit"),
-  );
-  const routeTags = buildRouteTags(entry, settings.route, testing.getResult, sequence);
+  let link = exitSegment;
+  if (!simplify) {
+    const entrySegment = buildSideSegment(
+      regions.getNodeRegionSummary(node.id, "entry"),
+      "未知入口",
+      buildEntryTags(node.id, settings.entry, testing.getResult),
+    );
+    link = `${entrySegment} → ${exitSegment}`;
+  }
+  const routeSegment = cleanSegment(buildRouteTags(node, settings.route, testing.getResult, sequence));
+  return routeSegment ? `${link} | ${routeSegment}` : link;
+}
 
-  const entrySegment = cleanSegment(entryTags);
-  const exitSegment = cleanSegment(exitTags);
-  const routeSegment = cleanSegment(routeTags);
-  const linkSegment = entrySegment && exitSegment
-    ? `${entrySegment} → ${exitSegment}`
-    : entrySegment || exitSegment;
-  const result = [linkSegment, routeSegment].filter(Boolean).join(" | ");
-  return result || null;
+function hasMatchingIps(id: string, getResult: NodeTestController["getResult"]): boolean {
+  const [exitIp] = detectionIps(successfulTestResult(getResult(id, "exit")), "exit");
+  if (!exitIp) return false;
+  const entryIps = detectionIps(successfulTestResult(getResult(id, "entry")), "entry");
+  return entryIps.includes(exitIp);
+}
+
+function buildSideSegment(region: RegionSummary, fallback: string, tags: readonly string[]): string {
+  const regionName = region.state === "detected" ? cleanSegment(region.names) : "";
+  const label = regionName || fallback;
+  const tagText = cleanSegment(tags);
+  return tagText ? `${label} ${tagText}` : label;
 }
 
 function cleanSegment(tags: readonly string[]): string {
