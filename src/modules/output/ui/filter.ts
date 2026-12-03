@@ -1,6 +1,6 @@
 
 import { bindSettingSwitch, createSettingCheckbox } from "../../../shared/ui/settings-controls.ts";
-import { countryNameForCode, UNKNOWN_REGION_CODE } from "../../location/api.ts";
+import { countryNameForCode, REGION_FILTER_CODES } from "../../location/api.ts";
 import type { NodeRow } from "../../node/api.ts";
 import { OUTPUT_PROTOCOLS } from "../domain/columns.ts";
 import { matchesOutputFilter, type OutputFilter } from "../domain/filter.ts";
@@ -38,19 +38,6 @@ export function createOutputFilter({
       (outputFilter.protocolsEnabled || outputFilter.countriesEnabled);
   }
 
-  function availableOutputRegionCodes(): string[] {
-    return [
-      ...new Set([
-        ...outputFilter.countries,
-        ...getOutputEntries().map((entry) => getCountryCode(entry.id) ?? UNKNOWN_REGION_CODE),
-      ]),
-    ].sort((left, right) => {
-      if (left === UNKNOWN_REGION_CODE) return 1;
-      if (right === UNKNOWN_REGION_CODE) return -1;
-      return countryNameForCode(left).localeCompare(countryNameForCode(right), "zh-CN");
-    });
-  }
-
   function updateSettingsSummaries() {
     dom.outputFilterProtocolSummary.textContent = !outputFilter.protocolsEnabled
       ? "未启用"
@@ -72,6 +59,7 @@ export function createOutputFilter({
     options: readonly { value: Value; label: string }[],
     selection: readonly Value[],
     onChange: (selected: Value[]) => void,
+    searchInput?: HTMLInputElement,
   ) {
     const items = options.map((item) => {
       const { label, input } = createSettingCheckbox(item.label, selection.includes(item.value));
@@ -83,22 +71,30 @@ export function createOutputFilter({
         onChange(items.filter((item) => item.input.checked).map((item) => item.value));
       });
     }
-    container.replaceChildren(...items.map((item) => item.label));
+    const renderVisibleOptions = () => {
+      const query = searchInput?.value.trim().toLocaleLowerCase() ?? "";
+      const visible = query
+        ? items.filter((item) => `${item.label.textContent} ${item.value}`.toLocaleLowerCase().includes(query))
+        : items;
+      const empty = document.createElement("p");
+      empty.className = "settings-description";
+      empty.textContent = "没有匹配的国家或地区。";
+      container.replaceChildren(
+        ...(searchInput ? [searchInput] : []),
+        ...visible.map((item) => item.label),
+        ...(query && visible.length === 0 ? [empty] : []),
+      );
+    };
+    if (searchInput) searchInput.oninput = renderVisibleOptions;
+    renderVisibleOptions();
   }
 
   function renderOutputFilterSettingsOptions() {
     renderOptions(dom.outputFilterProtocolOptions, OUTPUT_PROTOCOLS, outputFilter.protocols,
       (protocols) => updateOutputFilter({ protocols }));
-    const regionCodes = availableOutputRegionCodes();
-    const regions = regionCodes.map((code) => ({ value: code, label: `${countryNameForCode(code)} · ${code}` }));
+    const regions = REGION_FILTER_CODES.map((code) => ({ value: code, label: `${countryNameForCode(code)} · ${code}` }));
     renderOptions(dom.outputFilterRegionOptions, regions, outputFilter.countries,
-      (countries) => updateOutputFilter({ countries }));
-    if (!regionCodes.length) {
-      const empty = document.createElement("p");
-      empty.className = "settings-description";
-      empty.textContent = "完成节点转换后，这里会显示识别到的地区。";
-      dom.outputFilterRegionOptions.append(empty);
-    }
+      (countries) => updateOutputFilter({ countries }), dom.outputFilterRegionSearch);
     updateSettingsSummaries();
   }
 

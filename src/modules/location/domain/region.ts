@@ -96,6 +96,14 @@ export function countryNameForCode(value: string): string {
   return displayNames[0]?.of(code) ?? code;
 }
 
+/** 为结果地区筛选提供固定选项，使节点导入前也能预设筛选条件。 */
+export const REGION_FILTER_CODES: readonly string[] = [
+  ...[...ISO_COUNTRY_CODES].sort((left, right) =>
+    countryNameForCode(left).localeCompare(countryNameForCode(right), "zh-CN"),
+  ),
+  UNKNOWN_REGION_CODE,
+];
+
 export function countryCodeFromNodeName(value: string): string | null {
   const text = value.trim();
   if (!text) return null;

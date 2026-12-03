@@ -30,6 +30,9 @@ export function getOutputElements() {
     outputFilterRegionOptions: getElement<HTMLFieldSetElement>(
       "output-filter-region-options",
     ),
+    outputFilterRegionSearch: getElement<HTMLInputElement>(
+      "output-filter-region-search",
+    ),
     outputFilterRegionSummary: getElement<HTMLSpanElement>(
       "output-filter-region-summary",
     ),
