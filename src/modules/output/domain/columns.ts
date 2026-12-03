@@ -56,8 +56,8 @@ export const OUTPUT_COLUMN_GROUPS: Array<{
   label: string;
 }> = [
   { id: "basic", label: "基础信息" },
-  { id: "link", label: "链路信息" },
   { id: "performance", label: "性能信息" },
+  { id: "link", label: "链路信息" },
   { id: "ipQuality", label: "IP 质量" },
   { id: "unlock", label: "解锁信息" },
 ];
