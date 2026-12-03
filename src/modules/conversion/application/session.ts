@@ -3,7 +3,7 @@ import { MAX_BATCH_INPUT_BYTES } from "../../../shared/model/limits.ts";
 import { failureFrom } from "../../../shared/util/failure.ts";
 import type { NodeRow } from "../../node/api.ts";
 import {
-  describeFetchConcurrency, displayUrl, MIN_REMOTE_BATCH_BYTES, resolveFetchConcurrency,
+  displayUrl, MIN_REMOTE_BATCH_BYTES, resolveFetchConcurrency,
   type RemoteRequestSettings, type SubscriptionFetcher,
 } from "../../subscription/api.ts";
 import type { DetectedImportInput } from "../domain/input/split-input.ts";
@@ -138,9 +138,7 @@ export function createConversionSession({
         return;
       }
     }
-    const fetchConcurrencySetting = remoteSettings?.concurrency;
-    const fetchConcurrency = fetchConcurrencySetting
-      ? resolveFetchConcurrency(fetchConcurrencySetting, remoteUrls.length) : 1;
+    const fetchConcurrency = remoteSettings ? resolveFetchConcurrency(remoteSettings.concurrency, remoteUrls.length) : 0;
 
     cancelRequested = false;
     const runController = new AbortController();
@@ -225,9 +223,9 @@ export function createConversionSession({
     if (skippedRemoteCount > 0) {
       appendLog(`远程订阅拉取已关闭，跳过 ${skippedRemoteCount} 个远程地址。`);
     }
-    if (canFetchRemote && remoteUrls.length > 0 && fetchConcurrencySetting) {
+    if (canFetchRemote && remoteSettings) {
       appendLog(
-        `远程请求并发：${describeFetchConcurrency(fetchConcurrencySetting, remoteUrls.length, fetchConcurrency)}`,
+        `远程请求并发：固定 ${remoteSettings.concurrency} 个，本次实际并发 ${fetchConcurrency} 个`,
       );
     }
     if (

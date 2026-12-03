@@ -5,8 +5,15 @@ const SETTINGS_KEY = "all2uri.subscription-settings";
 
 export function loadSubscriptionSettings(): SubscriptionSettings {
   try {
-    const stored = readPreference(SETTINGS_KEY);
-    return normalizeSubscriptionSettings(stored === null ? null : JSON.parse(stored));
+    const raw = readPreference(SETTINGS_KEY);
+    const stored: unknown = raw === null ? null : JSON.parse(raw);
+    if (stored && typeof stored === "object" && ("concurrencyMode" in stored || "concurrencyValues" in stored)) {
+      const legacy = stored as { concurrency?: unknown; concurrencyValues?: { fixed?: unknown } };
+      const settings = normalizeSubscriptionSettings({ ...stored, concurrency: legacy.concurrency ?? legacy.concurrencyValues?.fixed });
+      saveSubscriptionSettings(settings);
+      return settings;
+    }
+    return normalizeSubscriptionSettings(stored);
   } catch {
     return normalizeSubscriptionSettings(null);
   }

@@ -1,7 +1,7 @@
 import type { NodeTestKind, NodeTestRequest } from "../../../shared/model/native-contracts.ts";
 import { normalizeIntegerSetting } from "../../../shared/model/numeric-setting.ts";
 import type { LinkDetectionSettings } from "./model.ts";
-import { DEFAULT_CUSTOM_DNS_URL, TEST_CONCURRENCY, testConcurrencyRule, type TestSettings } from "./settings.ts";
+import { DEFAULT_CUSTOM_DNS_URL, TEST_CONCURRENCY, type TestSettings } from "./settings.ts";
 
 const parameters: Record<NodeTestKind, (settings: TestSettings) => Partial<NodeTestRequest>> = {
   tcping: s => ({ timeoutMs: s.tcpingTimeoutMs }),
@@ -33,11 +33,8 @@ const parameters: Record<NodeTestKind, (settings: TestSettings) => Partial<NodeT
 };
 
 export function testConcurrency(kind: NodeTestKind, settings: TestSettings, total: number): number {
-  const { mode: modeKey, value: valueKey, limit } = TEST_CONCURRENCY[kind];
-  const mode = settings[modeKey];
-  const value = normalizeIntegerSetting(settings[valueKey], testConcurrencyRule(kind, mode));
-  const target = mode === "percent" ? Math.ceil(total * value / 100) : value;
-  return Math.min(limit, Math.max(1, target));
+  const rule = TEST_CONCURRENCY[kind];
+  return Math.min(total, normalizeIntegerSetting(settings[rule.key], rule));
 }
 
 export function testParameters(kind: NodeTestKind, settings: TestSettings): Partial<NodeTestRequest> {

@@ -94,8 +94,17 @@ function number(page, id, value) {
   return edit(page, `${id}-number`, value);
 }
 
-function mode(page, id, title) {
-  return page.locator(`#${id} .settings-segments`).getByText(title, { exact: true }).click();
+async function assertFixedConcurrency(page, id, value, sliderMax, inputMax = sliderMax) {
+  const row = page.locator(`#${id}`);
+  const slider = row.getByRole("slider");
+  const exact = row.getByRole("spinbutton");
+  assert.equal(await row.getByRole("radiogroup").count(), 0);
+  assert.equal(await slider.inputValue(), String(value));
+  assert.equal(await slider.getAttribute("min"), "1");
+  assert.equal(await slider.getAttribute("max"), String(sliderMax));
+  assert.equal(await slider.getAttribute("aria-valuetext"), `${value} 个`);
+  assert.equal(await exact.inputValue(), String(value));
+  assert.equal(await exact.getAttribute("max"), inputMax === null ? null : String(inputMax));
 }
 
 function read(page, key) {
@@ -121,8 +130,11 @@ async function probe(page, kind) {
   return (await nativeCalls(page, "run_node_test")).findLast(({ request }) => request.kind === kind).request;
 }
 
-test("speed settings commit on release, remember both modes and feed the performance probes", async (t) => {
-  const page = await app(t, { [testKey]: JSON.stringify({ schemaVersion: 7, tcpingTimeoutMs: 735, tcpingConcurrency: 29 }) });
+test("speed settings migrate saved fixed counts, commit on release and feed the performance probes", async (t) => {
+  const page = await app(t, { [testKey]: JSON.stringify({
+    schemaVersion: 8, tcpingTimeoutMs: 735, tcpingConcurrencyMode: "percent", tcpingConcurrency: 29,
+    concurrencyValues: { tcping: { count: 6, percent: 29 } },
+  }) });
   await openSettings(page, "speed-test");
   const slider = page.getByRole("slider", { name: "超时", exact: true });
   assert.equal(await slider.inputValue(), "0.735");
@@ -152,35 +164,30 @@ test("speed settings commit on release, remember both modes and feed the perform
   assert.equal(await slider.inputValue(), "0.753");
 
   const tcpingConcurrency = "node-test-tcping-concurrency";
+  await assertFixedConcurrency(page, tcpingConcurrency, 6, 32);
   await number(page, tcpingConcurrency, 72);
-  const percent = page.locator(`#${tcpingConcurrency}`).getByRole("radio", { name: "百分比" });
-  await percent.press("ArrowRight");
-  assert.equal(await page.locator(`#${tcpingConcurrency}-slider`).getAttribute("max"), "32");
-  await number(page, tcpingConcurrency, 6);
-  await mode(page, tcpingConcurrency, "百分比");
-  assert.equal(await page.locator(`#${tcpingConcurrency}-number`).inputValue(), "72");
+  assert.equal(await page.locator(`#${tcpingConcurrency}-number`).inputValue(), "32");
+  await number(page, tcpingConcurrency, 9);
 
   assert.ok(await page.locator("#node-test-url204-settings").isVisible());
+  await assertFixedConcurrency(page, "node-test-url204-concurrency", 30, 32);
   await edit(page, "node-test-url204", "https://first.example.test/204");
   await edit(page, "node-test-url204-backup", "https://second.example.test/204");
   await number(page, "node-test-url204-warmup-timeout", 2.75);
   await number(page, "node-test-url204-measurement-timeout", 1.125);
-  await mode(page, "node-test-url204-concurrency", "固定数量");
   await number(page, "node-test-url204-concurrency", 12);
 
   assert.ok(await page.locator("#node-test-bandwidth-settings").isVisible());
   await edit(page, "node-test-bandwidth-url", "https://first.example.test/download");
   await number(page, "node-test-bandwidth-duration", 4.125);
   await page.locator("#node-test-bandwidth-streams-slider").press("End");
-  await mode(page, "node-test-bandwidth-concurrency", "固定数量");
-  assert.equal(await page.locator("#node-test-bandwidth-concurrency-slider").getAttribute("max"), "3");
+  await assertFixedConcurrency(page, "node-test-bandwidth-concurrency", 3, 3);
   await number(page, "node-test-bandwidth-concurrency", 2);
 
   await page.reload();
   await openSettings(page, "speed-test");
   assert.equal(await slider.inputValue(), "0.753");
-  await mode(page, tcpingConcurrency, "固定数量");
-  assert.equal(await page.locator(`#${tcpingConcurrency}-number`).inputValue(), "6");
+  assert.equal(await page.locator(`#${tcpingConcurrency}-number`).inputValue(), "9");
   await closeSettings(page);
   await convert(page, node, 1);
   assert.equal((await probe(page, "tcping")).timeoutMs, 753);
@@ -194,6 +201,8 @@ test("speed settings commit on release, remember both modes and feed the perform
   assert.equal(bandwidth.durationMs, 4125);
   assert.equal(bandwidth.bandwidthStreams, 8);
   const settings = await read(page, testKey);
+  assert.ok(!("tcpingConcurrencyMode" in settings));
+  assert.ok(!("concurrencyValues" in settings));
   assert.equal(settings.url204Concurrency, 12);
   assert.equal(settings.bandwidthConcurrency, 2);
 });
@@ -229,7 +238,7 @@ test("link switches preserve dependent values and both kinds of priority list af
   assert.ok(await page.locator("#entry-region-concurrency-number").isDisabled());
   await page.getByRole("switch", { name: "入口地区检测", exact: true }).press("Space");
   await page.getByRole("switch", { name: /入口类型检测/ }).press("Space");
-  await mode(page, "node-test-entry-concurrency", "固定数量");
+  await assertFixedConcurrency(page, "node-test-entry-concurrency", 30, 32);
   await number(page, "node-test-entry-concurrency", 7);
 
   await linkTab(page, "出口检测");
@@ -249,11 +258,11 @@ test("link switches preserve dependent values and both kinds of priority list af
   assert.ok(await page.locator("#exit-region-concurrency-slider").isDisabled());
   await exitRegion.press("Space");
   assert.equal(await page.locator("#exit-region-concurrency-number").inputValue(), "105");
-  await mode(page, "node-test-exit-concurrency", "固定数量");
+  await assertFixedConcurrency(page, "node-test-exit-concurrency", 30, 32);
   await number(page, "node-test-exit-concurrency", 5);
   await linkTab(page, "流媒体与 AI 解锁");
   await page.getByRole("checkbox", { name: "Netflix", exact: true }).uncheck();
-  await mode(page, "node-test-unlock-concurrency", "固定数量");
+  await assertFixedConcurrency(page, "node-test-unlock-concurrency", 30, 32);
   await number(page, "node-test-unlock-concurrency", 8);
   await page.locator("#node-test-unlock-request-concurrency-slider").press("End");
   await number(page, "node-test-service-timeout", 6.437);
@@ -263,8 +272,12 @@ test("link switches preserve dependent values and both kinds of priority list af
   assert.equal(await page.locator("#entry-region-concurrency-slider").getAttribute("max"), "2048");
   assert.equal(await page.locator("#entry-region-concurrency-number").inputValue(), "2048");
   assert.equal(await page.locator("#entry-geoip-database-name").textContent(), "custom-geoip.dat");
+  assert.equal(await page.locator("#node-test-entry-concurrency-number").inputValue(), "7");
   await linkTab(page, "出口检测");
   assert.equal(await sources.first().locator("input").inputValue(), "ipify_dual");
+  assert.equal(await page.locator("#node-test-exit-concurrency-number").inputValue(), "5");
+  await linkTab(page, "流媒体与 AI 解锁");
+  assert.equal(await page.locator("#node-test-unlock-concurrency-number").inputValue(), "8");
   await closeSettings(page);
   await convert(page, node, 1);
   const region = (await nativeCalls(page, "lookup_node_regions"))[0];
@@ -288,22 +301,19 @@ test("link switches preserve dependent values and both kinds of priority list af
   assert.ok(!unlock.unlockServiceIds.includes("netflix"));
 });
 
-test("subscription settings retain custom text and open-ended numbers across reloads and requests", async (t) => {
-  const page = await app(t);
+test("subscription settings migrate the saved fixed count and retain custom text and open-ended numbers", async (t) => {
+  const page = await app(t, { [subscriptionKey]: JSON.stringify({
+    concurrencyMode: "percent", concurrencyValues: { percent: 81, fixed: 23 },
+  }) });
   await openSettings(page, "remote-fetch");
   await page.getByRole("combobox", { name: "User-Agent" }).selectOption("custom");
   await edit(page, "custom-user-agent", "UI-Test/1.0");
   await page.getByRole("switch", { name: "跳过证书验证" }).press("Space");
   await number(page, "remote-timeout-seconds", 540);
   await number(page, "max-redirects", 123);
-  await number(page, "fetch-concurrency", 81);
-  await mode(page, "fetch-concurrency", "固定数量");
+  await assertFixedConcurrency(page, "fetch-concurrency", 23, 32, null);
   await number(page, "fetch-concurrency", 2305);
-  assert.equal(await page.locator("#fetch-concurrency-slider").getAttribute("max"), "2305");
-  assert.equal(await page.locator("#fetch-concurrency-number").getAttribute("max"), null);
-  await mode(page, "fetch-concurrency", "百分比");
-  assert.equal(await page.locator("#fetch-concurrency-slider").getAttribute("max"), "100");
-  assert.equal(await page.locator("#fetch-concurrency-number").inputValue(), "81");
+  await assertFixedConcurrency(page, "fetch-concurrency", 2305, 2305, null);
   await page.getByRole("switch", { name: "远程订阅拉取" }).press("Space");
   assert.ok(await page.locator("#user-agent-select").isDisabled());
   assert.ok(await page.locator("#remote-fetch-options").isHidden());
@@ -318,9 +328,11 @@ test("subscription settings retain custom text and open-ended numbers across rel
   assert.equal(await page.getByRole("switch", { name: "远程订阅拉取" }).isChecked(), false);
   await page.getByRole("switch", { name: "远程订阅拉取" }).press("Space");
   assert.equal(await page.locator("#custom-user-agent").inputValue(), "UI-Test/1.0");
-  await mode(page, "fetch-concurrency", "固定数量");
   assert.equal(await page.locator("#fetch-concurrency-number").inputValue(), "2305");
-  assert.deepEqual((await read(page, subscriptionKey)).concurrencyValues, { percent: 81, fixed: 2305 });
+  const settings = await read(page, subscriptionKey);
+  assert.equal(settings.concurrency, 2305);
+  assert.ok(!("concurrencyMode" in settings));
+  assert.ok(!("concurrencyValues" in settings));
   await closeSettings(page);
   await convert(page, remote, 1);
   const [request] = await nativeCalls(page, "fetch_subscription");
@@ -464,14 +476,12 @@ test("search opens the correct page and tab, locates individual controls and rem
   assert.ok(await page.locator("#settings-pane-ip-link-test").isVisible());
 });
 
-test("concurrency estimates follow the test scheduler and deduplicated subscription request counts", async (t) => {
+test("concurrency estimates and subscription dispatch use fixed counts and deduplicated requests", async (t) => {
   const page = await app(t);
   const nodes = Array.from({ length: 5 }, (_, index) => `trojan://fixture@node${index}.example.test:443#node${index}`);
   await convert(page, nodes.join("\n"), nodes.length);
   await openSettings(page, "speed-test");
   const estimate = page.locator("#node-test-tcping-concurrency-estimate");
-  assert.equal(await estimate.textContent(), "预计并发 2 个 · 调度上限 32 个");
-  await mode(page, "node-test-tcping-concurrency", "固定数量");
   assert.equal(await estimate.textContent(), "预计并发 5 个 · 调度上限 32 个");
   await number(page, "node-test-tcping-concurrency", 3);
   assert.equal(await estimate.textContent(), "预计并发 3 个 · 调度上限 32 个");
@@ -480,9 +490,32 @@ test("concurrency estimates follow the test scheduler and deduplicated subscript
   await page.locator("#subscription-urls").fill("https://example.test/one\nhttps://example.test/one\nhttps://example.test/two");
   await openSettings(page, "remote-fetch");
   const remote = page.locator("#fetch-concurrency-estimate");
-  assert.match(await remote.textContent(), /预计并发 1 个 · 调度上限 2 个/);
-  await mode(page, "fetch-concurrency", "固定数量");
   assert.match(await remote.textContent(), /预计并发 2 个 · 调度上限 2 个/);
+  await number(page, "fetch-concurrency", 1);
+  assert.match(await remote.textContent(), /预计并发 1 个 · 调度上限 2 个/);
+  await closeSettings(page);
+
+  await page.evaluate(() => {
+    const { invoke } = window.__TAURI_INTERNALS__;
+    window.pendingFetches = [];
+    window.__TAURI_INTERNALS__.invoke = async (command, args) => {
+      const response = await invoke(command, args);
+      if (command === "fetch_subscription") {
+        await new Promise(resolve => window.pendingFetches.push(resolve));
+      }
+      return response;
+    };
+  });
+  await page.locator("#convert-button").click();
+  for (const expectedRequests of [1, 2]) {
+    await page.waitForFunction((expected) => window.pendingFetches.length === 1 &&
+      window.nativeCalls.filter(({ command }) => command === "fetch_subscription").length === expected, expectedRequests);
+    await page.evaluate(() => window.pendingFetches.shift()());
+  }
+  await page.waitForFunction(() => !document.querySelector("#convert-button").disabled);
+  assert.deepEqual((await nativeCalls(page, "fetch_subscription")).map(request => request.url), [
+    "https://example.test/one", "https://example.test/two",
+  ]);
 });
 
 test("service categories share a catalog and bulk selection preserves the last enabled probe", async (t) => {

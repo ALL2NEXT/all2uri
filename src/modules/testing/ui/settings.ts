@@ -1,7 +1,7 @@
 
 import { getElement as byId } from "../../../shared/ui/element.ts";
 import { bindSettingSwitch, bindSettingText, mountSegmentedSetting } from "../../../shared/ui/settings-controls.ts";
-import { mountModeNumberSetting, mountNumberSetting, secondsFromMilliseconds } from "../../../shared/ui/settings-number.ts";
+import { mountNumberSetting, secondsFromMilliseconds } from "../../../shared/ui/settings-number.ts";
 import { mountOrderedChecklist } from "../../../shared/ui/settings-order.ts";
 import { createSettingSelectionGroup } from "../../../shared/ui/settings-selection.ts";
 import type { LinkDetectionSettings } from "../domain/model.ts";
@@ -9,7 +9,7 @@ import { testConcurrency, testEnabled } from "../domain/plans.ts";
 import {
   DEFAULT_204_URL, DEFAULT_BANDWIDTH_URL, DEFAULT_CUSTOM_DNS_URL,
   EXIT_IP_SOURCES, TEST_CONCURRENCY, TEST_KINDS, TEST_NUMBER_SETTINGS, UNLOCK_SERVICES, UNLOCK_SERVICE_GROUPS,
-  testConcurrencyRule, type ConcurrencyMode, type EntryDnsMode, type ExitIpFamilyMode,
+  type EntryDnsMode, type ExitIpFamilyMode,
   type IpFamilyMode, type TestSettings,
 } from "../domain/settings.ts";
 
@@ -47,18 +47,11 @@ export function bindTestSettings(initial: TestSettings, onChange: (settings: Tes
   }
 
   const concurrencyControls = TEST_KINDS.map((kind) => {
-    const { mode, value, limit } = TEST_CONCURRENCY[kind];
-    return mountModeNumberSetting<ConcurrencyMode>(byId(`node-test-${kind}-concurrency`), {
-      percent: { value: "percent", title: "百分比", unit: "%", rule: testConcurrencyRule(kind, "percent") },
-      count: { value: "count", title: "固定数量", unit: "个", rule: testConcurrencyRule(kind, "count") },
-    }, settings[mode], settings.concurrencyValues[kind], (nextMode, values) => update({
-      [mode]: nextMode,
-      [value]: values[nextMode],
-      concurrencyValues: { ...settings.concurrencyValues, [kind]: values },
-    }), (previewMode, previewValue) => {
-      const current = { ...settings, [mode]: previewMode, [value]: previewValue };
-      const effective = testEnabled(kind, current) ? Math.min(nodeCount, testConcurrency(kind, current, nodeCount)) : 0;
-      return `预计并发 ${effective} 个 · 调度上限 ${limit} 个`;
+    const rule = TEST_CONCURRENCY[kind];
+    return mountNumberSetting(byId(`node-test-${kind}-concurrency`), rule, settings[rule.key], { unit: "个", precise: true },
+      (value) => update({ [rule.key]: value }), (value) => {
+        const effective = testEnabled(kind, settings) ? testConcurrency(kind, { ...settings, [rule.key]: value }, nodeCount) : 0;
+        return `预计并发 ${effective} 个 · 调度上限 ${rule.max} 个`;
     });
   });
 

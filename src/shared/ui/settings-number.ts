@@ -1,14 +1,10 @@
 import { normalizeIntegerSetting, type IntegerSetting } from "../model/numeric-setting.ts";
-import { createSegmentedControl, type SegmentOption } from "./settings-controls.ts";
 
-interface NumberDisplay {
+interface NumberPresentation {
   unit: string;
   sliderMin?: number;
   sliderMax?: number;
   sliderStep?: number;
-}
-
-interface NumberPresentation extends NumberDisplay {
   scale?: number;
   precise?: boolean;
   inputStep?: number;
@@ -23,7 +19,7 @@ export function mountNumberSetting(
   initial: number,
   presentation: NumberPresentation,
   onChange: (value: number) => void,
-  onPreview?: (value: number) => void,
+  describeEstimate?: (value: number) => string,
 ) {
   const label = row.querySelector("label");
   if (!label) throw new Error(`缺少设置标签 #${row.id}`);
@@ -63,18 +59,31 @@ export function mountNumberSetting(
   amount.append(readout, unit);
   control.append(track, amount);
   row.append(control);
+  const estimate = describeEstimate ? document.createElement("p") : null;
+  if (estimate) {
+    estimate.id = `${row.id}-estimate`;
+    estimate.className = "settings-concurrency-estimate";
+    row.classList.add("settings-row-with-estimate");
+    row.append(estimate);
+    slider.setAttribute("aria-describedby", estimate.id);
+  }
 
   const scale = presentation.scale ?? 1;
   const inputStep = presentation.inputStep ?? 1;
-  let currentRule = rule;
-  let display: NumberDisplay = presentation;
+  const sliderStep = presentation.sliderStep ?? inputStep;
   let committed = normalizeIntegerSetting(initial, rule);
+  let previewValue = committed;
   let sliderMinimum = rule.min;
   let sliderMaximum = rule.max ?? initial;
-  let sliderStep = inputStep;
 
   function describe(value: number) {
-    return `${value / scale}${display.unit === "%" ? "" : " "}${display.unit}`;
+    return `${value / scale} ${presentation.unit}`;
+  }
+
+  function refreshEstimate() {
+    if (!estimate || !describeEstimate) return;
+    const text = describeEstimate(previewValue);
+    if (estimate.textContent !== text) estimate.textContent = text;
   }
 
   const presetButtons = (presentation.presets ?? []).map((value) => {
@@ -103,12 +112,13 @@ export function mountNumberSetting(
     }
     slider.setAttribute("aria-valuetext", describe(value));
     for (const preset of presetButtons) preset.button.setAttribute("aria-pressed", String(preset.value === value));
-    onPreview?.(value);
+    previewValue = value;
+    refreshEstimate();
   }
 
   function positionSlider(value: number) {
-    sliderMinimum = Math.max(currentRule.min, Math.min(display.sliderMin ?? currentRule.min, value));
-    sliderMaximum = Math.min(currentRule.max ?? Infinity, Math.max(display.sliderMax ?? currentRule.max ?? value, value));
+    sliderMinimum = Math.max(rule.min, Math.min(presentation.sliderMin ?? rule.min, value));
+    sliderMaximum = Math.min(rule.max ?? Infinity, Math.max(presentation.sliderMax ?? rule.max ?? value, value));
     slider.min = String(sliderMinimum / scale);
     slider.max = String(sliderMaximum / scale);
     slider.value = String(value / scale);
@@ -116,28 +126,8 @@ export function mountNumberSetting(
     maximumLabel.textContent = describe(sliderMaximum);
   }
 
-  function configure(nextRule: IntegerSetting, value: number, options: NumberDisplay) {
-    currentRule = nextRule;
-    display = options;
-    committed = normalizeIntegerSetting(value, nextRule);
-    sliderStep = options.sliderStep ?? inputStep;
-    // 步长不同的滑块保留精确位置，只在用户拖动或按键调节时按滑块步长取值。
-    slider.step = sliderStep === inputStep ? String(inputStep / scale) : "any";
-    unit.textContent = options.unit;
-    if (numeric) {
-      numeric.min = String(nextRule.min / scale);
-      if (nextRule.max === undefined) numeric.removeAttribute("max");
-      else numeric.max = String(nextRule.max / scale);
-      numeric.step = String(inputStep / scale);
-      numeric.inputMode = scale === 1 ? "numeric" : "decimal";
-    }
-    for (const preset of presetButtons) preset.button.textContent = describe(preset.value);
-    positionSlider(committed);
-    showValue(committed);
-  }
-
   function commit(value: number) {
-    const next = normalizeIntegerSetting(value, { ...currentRule, defaultValue: committed });
+    const next = normalizeIntegerSetting(value, { ...rule, defaultValue: committed });
     positionSlider(next);
     showValue(next);
     if (next === committed) return;
@@ -175,7 +165,7 @@ export function mountNumberSetting(
   numeric?.addEventListener("input", () => {
     const value = numeric.valueAsNumber * scale;
     if (!Number.isFinite(value)) return;
-    const normalized = normalizeIntegerSetting(value, currentRule);
+    const normalized = normalizeIntegerSetting(value, rule);
     positionSlider(normalized);
     showValue(normalized, true);
   });
@@ -184,56 +174,25 @@ export function mountNumberSetting(
     if (event.key === "Enter" && !event.isComposing) commit(numeric.valueAsNumber * scale);
   });
 
-  configure(rule, committed, presentation);
+  // 步长不同的滑块保留精确位置，只在用户拖动或按键调节时按滑块步长取值。
+  slider.step = sliderStep === inputStep ? String(inputStep / scale) : "any";
+  unit.textContent = presentation.unit;
+  if (numeric) {
+    numeric.min = String(rule.min / scale);
+    if (rule.max !== undefined) numeric.max = String(rule.max / scale);
+    numeric.step = String(inputStep / scale);
+    numeric.inputMode = scale === 1 ? "numeric" : "decimal";
+  }
+  for (const preset of presetButtons) preset.button.textContent = describe(preset.value);
+  positionSlider(committed);
+  showValue(committed);
 
   return {
-    configure,
+    refreshEstimate,
     setDisabled(disabled: boolean) {
       slider.disabled = disabled;
       if (numeric) numeric.disabled = disabled;
       for (const { button } of presetButtons) button.disabled = disabled;
     },
   };
-}
-
-interface NumberMode<Mode extends string> extends SegmentOption<Mode>, NumberDisplay {
-  rule: IntegerSetting;
-}
-
-export function mountModeNumberSetting<Mode extends string>(
-  row: HTMLElement,
-  options: Readonly<Record<Mode, NumberMode<Mode>>>,
-  initialMode: Mode,
-  initialValues: Readonly<Record<Mode, number>>,
-  onChange: (mode: Mode, values: Record<Mode, number>) => void,
-  describeEstimate: (mode: Mode, value: number) => string,
-) {
-  let mode = initialMode;
-  let values = { ...initialValues };
-  let previewValue = values[mode];
-  const estimate = document.createElement("p");
-  estimate.id = `${row.id}-estimate`;
-  estimate.className = "settings-concurrency-estimate";
-  function refreshEstimate() {
-    const text = describeEstimate(mode, previewValue);
-    if (estimate.textContent !== text) estimate.textContent = text;
-  }
-  const number = mountNumberSetting(row, options[mode].rule, values[mode], { ...options[mode], precise: true }, (value) => {
-    values = { ...values, [mode]: value };
-    onChange(mode, values);
-  }, (value) => {
-    previewValue = value;
-    refreshEstimate();
-  });
-  const label = row.querySelector("label")!;
-  const buttonGroup = createSegmentedControl(`${row.id}-mode`, Object.values<NumberMode<Mode>>(options), mode, (next) => {
-    mode = next;
-    number.configure(options[mode].rule, values[mode], options[mode]);
-    onChange(mode, values);
-  }, { name: `${label.textContent}模式` });
-  row.classList.add("settings-row-with-mode");
-  label.after(buttonGroup);
-  row.append(estimate);
-  row.querySelector(".settings-slider")?.setAttribute("aria-describedby", estimate.id);
-  return { refreshEstimate };
 }

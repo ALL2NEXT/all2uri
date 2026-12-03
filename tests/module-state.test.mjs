@@ -8,15 +8,27 @@ import { loadCleaningSettings } from "../src/modules/node/data/settings.ts";
 import { loadRenameSettings } from "../src/modules/rename/data/settings.ts";
 import { createTestScheduler } from "../src/modules/testing/application/scheduler.ts";
 import { loadSettings as loadTestSettings } from "../src/modules/testing/data/settings.ts";
+import { testConcurrency } from "../src/modules/testing/domain/plans.ts";
 import { normalizeTestSettings, SETTINGS_SCHEMA_VERSION } from "../src/modules/testing/domain/settings.ts";
 import { createRegionLookup } from "../src/modules/location/application/service.ts";
 import { loadRegionSettings, migrateRegionSettings } from "../src/modules/location/data/settings.ts";
 import { loadOutputColumnVisibility, loadOutputColumnWidths, loadOutputFilter } from "../src/modules/output/data/preferences.ts";
 import { createSubscriptionFetcher } from "../src/modules/subscription/application/fetcher.ts";
+import { loadSubscriptionSettings } from "../src/modules/subscription/data/settings.ts";
 import { resolveFetchConcurrency } from "../src/modules/subscription/api.ts";
 
 const rawUri = "trojan://test@example.com:443#node";
 const rowsFrom = input => conversionRows(convertText(input, "test", { deduplicate: false }));
+
+function preferencesFor(t, entries = {}) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const values = new Map(Object.entries(entries));
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true, value: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) },
+  });
+  t.after(() => original ? Object.defineProperty(globalThis, "localStorage", original) : delete globalThis.localStorage);
+  return values;
+}
 
 test("node collection keeps selection-scoped changes and encodes a rename from ProxyNode", () => {
   const rows = rowsFrom(`${rawUri}\n${rawUri}\n${rawUri.replace("example.com", "other.example")}`);
@@ -50,32 +62,55 @@ test("cleanup distinguishes unavailable tests, failed probes, thresholds and ser
   assert.equal(caseFor("unlock", { state: "done", result: { success: true, unlock: [{ state: "blocked" }] } }), false);
 });
 
-test("test scheduler limits parallel work and keeps unavailable separate from failure", async () => {
+test("test scheduler refills fixed workers and keeps unavailable separate from failure", { timeout: 3000 }, async () => {
   const rows = rowsFrom(Array.from({ length: 8 }, (_, i) => rawUri.replace("example.com", `example-${i}.test`)).join("\n"));
   const unavailable = { ...rows[0], id: "no-port", node: { ...rows[0].node, port: 0 } };
   let active = 0;
   let peak = 0;
+  const firstRequest = Promise.withResolvers();
+  const thirdStarted = Promise.withResolvers();
   const scheduler = createTestScheduler(async request => {
     assert.equal(request.kind, "tcping");
     assert.equal(request.timeoutMs, 2000);
     peak = Math.max(peak, ++active);
-    await new Promise(resolve => setImmediate(resolve));
+    if (request.server === "example-0.test") await firstRequest.promise;
+    else {
+      if (request.server === "example-2.test") thirdStarted.resolve();
+      await new Promise(resolve => setImmediate(resolve));
+    }
     active--;
     return { success: request.server !== "example-7.test", latencyMs: 31 };
   });
   const seen = [];
-  const result = await scheduler.run("tcping", [unavailable, ...rows], normalizeTestSettings({
-    schemaVersion: 7, tcpingConcurrencyMode: "count", tcpingConcurrency: 2,
-  }), {
+  const run = scheduler.run("tcping", [unavailable, ...rows], normalizeTestSettings({ tcpingConcurrency: 2 }), {
     onStarted() { assert.ok(scheduler.isRunning()); },
     onProgress(done) { seen.push(done); },
   });
+  await thirdStarted.promise;
+  assert.equal(scheduler.getResult(rows[0].id, "tcping").state, "running");
+  firstRequest.resolve();
+  const result = await run;
   assert.equal(peak, 2);
   assert.deepEqual(result, { succeeded: 7, failed: 1, unavailable: 1 });
   assert.deepEqual(seen, Array.from({ length: 10 }, (_, i) => i));
   assert.equal(scheduler.getResult("no-port", "tcping").state, "unavailable");
   assert.equal(scheduler.getResult(rows[7].id, "tcping").state, "error");
   assert.equal(scheduler.isRunning(), false);
+});
+
+test("fixed concurrency respects each probe limit and the number of pending tasks", () => {
+  const settings = normalizeTestSettings(null);
+  for (const kind of ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]) {
+    const limit = kind === "bandwidth" ? 3 : 32;
+    const defaultCount = kind === "bandwidth" ? 3 : 30;
+    assert.equal(testConcurrency(kind, settings, 90), defaultCount);
+    assert.equal(testConcurrency(kind, { ...settings, [`${kind}Concurrency`]: 80 }, 90), limit);
+    assert.equal(testConcurrency(kind, settings, 2), 2);
+    assert.equal(testConcurrency(kind, settings, 0), 0);
+  }
+  assert.equal(resolveFetchConcurrency(10, 3), 3);
+  assert.equal(resolveFetchConcurrency(45, 100), 45);
+  assert.equal(resolveFetchConcurrency(10, 0), 0);
 });
 
 test("resetting results during a test suppresses late writes for a reused row ID", async () => {
@@ -93,8 +128,7 @@ test("resetting results during a test suppresses late writes for a reused row ID
 });
 
 test("settings retain legacy keys, values, ordering and independent migration", t => {
-  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
-  const values = new Map(Object.entries({
+  const values = preferencesFor(t, {
     "all2uri.node-test-settings": JSON.stringify({ tcpingTimeoutMs: 1000, bandwidthAutoDeleteThresholdMbps: 3, entryDnsRetries: 2 }),
     "all2uri.batch-rename-settings": JSON.stringify({ linkType: false, peakSpeed: true }),
     "all2uri.region-lookup-methods": JSON.stringify(["NODE_NAME", "REMOTE_API"]),
@@ -106,11 +140,7 @@ test("settings retain legacy keys, values, ordering and independent migration", 
     "all2uri.output-filter": JSON.stringify({ protocols: ["trojan", "trojan", "invalid"], countries: ["jp", "JP"] }),
     "all2uri.output-table-column-widths.v2": JSON.stringify({ name: 318, port: 2, invalid: -1 }),
     "all2uri.output-table-column-visibility.v1": JSON.stringify({ port: false, invalid: 3 }),
-  }));
-  Object.defineProperty(globalThis, "localStorage", {
-    configurable: true, value: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) },
   });
-  t.after(() => original ? Object.defineProperty(globalThis, "localStorage", original) : delete globalThis.localStorage);
   assert.deepEqual(loadCleaningSettings(), {
     tcpingFailureThresholdMs: 1000, url204FailureThresholdMs: 1000, bandwidthFailureThresholdMbps: 3,
   });
@@ -139,6 +169,69 @@ test("settings retain legacy keys, values, ordering and independent migration", 
   });
   assert.deepEqual(loadOutputColumnWidths(), { name: 318, port: 36 });
   assert.deepEqual(loadOutputColumnVisibility(), { port: false });
+});
+
+test("test settings migrate remembered or active fixed counts and discard obsolete concurrency fields", t => {
+  const values = preferencesFor(t);
+  const key = "all2uri.node-test-settings";
+  const stored = {
+    schemaVersion: 8,
+    tcpingTimeoutMs: 735,
+    tcpingConcurrencyMode: "percent", tcpingConcurrency: 81,
+    url204ConcurrencyMode: "count", url204Concurrency: 9,
+    bandwidthConcurrencyMode: "percent", bandwidthConcurrency: 45,
+    entryConcurrencyMode: "percent", entryConcurrency: 2,
+    exitConcurrencyMode: "count", exitConcurrency: "invalid",
+    unlockConcurrencyMode: "count", unlockConcurrency: 41,
+    concurrencyValues: {
+      tcping: { count: 6, percent: 81 },
+      url204: { count: 2, percent: 30 },
+      bandwidth: { percent: 45 },
+      exit: { count: 11, percent: 50 },
+    },
+  };
+  values.set(key, JSON.stringify(stored));
+  const migrated = loadTestSettings();
+  assert.deepEqual([
+    migrated.tcpingConcurrency, migrated.url204Concurrency, migrated.bandwidthConcurrency,
+    migrated.entryConcurrency, migrated.exitConcurrency, migrated.unlockConcurrency,
+  ], [6, 9, 3, 30, 11, 32]);
+  assert.equal(migrated.tcpingTimeoutMs, 735);
+  const saved = JSON.parse(values.get(key));
+  assert.equal(saved.schemaVersion, SETTINGS_SCHEMA_VERSION);
+  assert.ok(Object.keys(saved).every(field => !field.endsWith("ConcurrencyMode") && field !== "concurrencyValues"));
+  assert.deepEqual(loadTestSettings(), migrated);
+
+  values.set(key, JSON.stringify({ schemaVersion: 1, linkTypeConcurrencyMode: "count", linkTypeConcurrency: 3,
+    unlockConcurrencyMode: "count", unlockConcurrency: 3 }));
+  const oldLink = loadTestSettings();
+  assert.deepEqual([oldLink.entryConcurrency, oldLink.exitConcurrency, oldLink.unlockConcurrency], [3, 3, 3]);
+
+  values.set(key, JSON.stringify({ concurrency: 7 }));
+  const oldGlobal = loadTestSettings();
+  assert.deepEqual([
+    oldGlobal.tcpingConcurrency, oldGlobal.url204Concurrency, oldGlobal.bandwidthConcurrency,
+    oldGlobal.entryConcurrency, oldGlobal.exitConcurrency, oldGlobal.unlockConcurrency,
+  ], [7, 7, 3, 7, 7, 7]);
+});
+
+test("subscription settings migrate the fixed count or default and retain the open numeric range", t => {
+  const values = preferencesFor(t);
+  const key = "all2uri.subscription-settings";
+  const legacy = { enabled: false, userAgentPreset: "custom", customUserAgent: "Fixture/1.0", timeoutSeconds: 75,
+    concurrencyMode: "percent", concurrencyValues: { percent: 42, fixed: 2305 } };
+  values.set(key, JSON.stringify(legacy));
+  const settings = loadSubscriptionSettings();
+  assert.equal(settings.concurrency, 2305);
+  assert.equal(settings.enabled, false);
+  assert.equal(settings.timeoutSeconds, 75);
+  assert.equal(settings.customUserAgent, "Fixture/1.0");
+  assert.ok(!("concurrencyMode" in JSON.parse(values.get(key))));
+  assert.ok(!("concurrencyValues" in JSON.parse(values.get(key))));
+  assert.deepEqual(loadSubscriptionSettings(), settings);
+
+  values.set(key, JSON.stringify({ ...legacy, concurrencyValues: { percent: 42 } }));
+  assert.equal(loadSubscriptionSettings().concurrency, 10);
 });
 
 test("region resolution prioritizes the configured source and sends only IDs and hosts", async () => {
@@ -279,15 +372,15 @@ test("subscription fallback uses one active request ID per attempt and aborts th
     shouldRetryContent: async content => content === "unknown",
     appendLog() {},
   });
-  const config = { userAgent: null, concurrency: { mode: "percent", value: 10 }, maxRedirects: 5, timeoutSeconds: 10, skipCertificateVerification: true };
+  const config = { userAgent: null, concurrency: 10, maxRedirects: 5, timeoutSeconds: 10, skipCertificateVerification: true };
   const fetcher = create(args => args.userAgent ? rawUri : "unknown");
   const controller = new AbortController();
-  assert.equal(resolveFetchConcurrency(config.concurrency, 11), 2);
   const result = await fetcher.fetchSubscriptionWithFallback("https://example.com", config, "remote-1", "batch", controller.signal);
   assert.equal(result.content, rawUri);
   assert.deepEqual(calls.map(call => call.requestId), ["batch:1", "batch:2"]);
   assert.equal(calls[1].userAgent, "sing-box/1.15.0");
   assert.equal(calls[0].skipCertificateVerification, true);
+  assert.ok(!("concurrency" in calls[0]));
   let deliver;
   const waiting = create(() => new Promise(resolve => { deliver = resolve; }));
   const processing = waiting.fetchSubscriptionWithFallback("https://example.com", { ...config, userAgent: "custom" }, "remote-2", "abort", controller.signal);

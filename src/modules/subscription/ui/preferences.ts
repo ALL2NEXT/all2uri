@@ -1,8 +1,8 @@
 
 import { bindSettingSwitch, bindSettingText } from "../../../shared/ui/settings-controls.ts";
-import { mountModeNumberSetting, mountNumberSetting } from "../../../shared/ui/settings-number.ts";
+import { mountNumberSetting } from "../../../shared/ui/settings-number.ts";
 import { failureFrom } from "../../../shared/util/failure.ts";
-import { FETCH_CONCURRENCY_RULES, REDIRECT_LIMIT, REMOTE_TIMEOUT_SECONDS, resolveFetchConcurrency, type FetchConcurrencyMode } from "../domain/policy.ts";
+import { FETCH_CONCURRENCY_RULE, REDIRECT_LIMIT, REMOTE_TIMEOUT_SECONDS, resolveFetchConcurrency } from "../domain/policy.ts";
 import { remoteRequestSettings, type SubscriptionSettings } from "../domain/preferences.ts";
 import type { SubscriptionElements } from "./elements.ts";
 
@@ -39,15 +39,11 @@ export function mountSubscriptionPreferences(
     { unit: "次", precise: true, sliderMax: 12 }, (maxRedirects) => update({ maxRedirects }));
   mountNumberSetting(dom.remoteTimeoutSeconds, REMOTE_TIMEOUT_SECONDS, settings.timeoutSeconds,
     { unit: "秒", precise: true, sliderMax: 30, presets: [5, 10, 20] }, (timeoutSeconds) => update({ timeoutSeconds }));
-  const concurrency = mountModeNumberSetting<FetchConcurrencyMode>(dom.fetchConcurrency, {
-    percent: { value: "percent", title: "百分比", unit: "%", rule: FETCH_CONCURRENCY_RULES.percent },
-    fixed: { value: "fixed", title: "固定数量", unit: "个", rule: FETCH_CONCURRENCY_RULES.fixed, sliderMax: 32 },
-  }, settings.concurrencyMode, settings.concurrencyValues, (concurrencyMode, concurrencyValues) => {
-    update({ concurrencyMode, concurrencyValues });
-  }, (mode, value) => {
-    const effective = Math.min(requestCount, resolveFetchConcurrency({ mode, value }, requestCount));
-    return `预计并发 ${effective} 个 · 调度上限 ${requestCount} 个（本批请求数）`;
-  });
+  const concurrency = mountNumberSetting(dom.fetchConcurrency, FETCH_CONCURRENCY_RULE, settings.concurrency,
+    { unit: "个", precise: true, sliderMax: 32 }, (value) => update({ concurrency: value }), (value) => {
+      const effective = resolveFetchConcurrency(value, requestCount);
+      return `预计并发 ${effective} 个 · 调度上限 ${requestCount} 个（本批请求数）`;
+    });
 
   return {
     isEnabled: () => settings.enabled,

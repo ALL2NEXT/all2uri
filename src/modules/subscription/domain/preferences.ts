@@ -1,8 +1,8 @@
 import { normalizeIntegerSetting } from "../../../shared/model/numeric-setting.ts";
 import { ConversionError } from "../../../shared/util/failure.ts";
 import {
-  FETCH_CONCURRENCY_RULES, REDIRECT_LIMIT, REMOTE_TIMEOUT_SECONDS, USER_AGENT_PRESETS,
-  type FetchConcurrencyMode, type RemoteRequestSettings,
+  FETCH_CONCURRENCY_RULE, REDIRECT_LIMIT, REMOTE_TIMEOUT_SECONDS, USER_AGENT_PRESETS,
+  type RemoteRequestSettings,
 } from "./policy.ts";
 
 export interface SubscriptionSettings {
@@ -12,8 +12,7 @@ export interface SubscriptionSettings {
   skipCertificateVerification: boolean;
   maxRedirects: number;
   timeoutSeconds: number;
-  concurrencyMode: FetchConcurrencyMode;
-  concurrencyValues: Record<FetchConcurrencyMode, number>;
+  concurrency: number;
 }
 
 export function normalizeSubscriptionSettings(value: unknown): SubscriptionSettings {
@@ -26,16 +25,12 @@ export function normalizeSubscriptionSettings(value: unknown): SubscriptionSetti
     skipCertificateVerification: stored.skipCertificateVerification !== false,
     maxRedirects: normalizeIntegerSetting(stored.maxRedirects, REDIRECT_LIMIT),
     timeoutSeconds: normalizeIntegerSetting(stored.timeoutSeconds, REMOTE_TIMEOUT_SECONDS),
-    concurrencyMode: stored.concurrencyMode === "fixed" ? "fixed" : "percent",
-    concurrencyValues: {
-      fixed: normalizeIntegerSetting(stored.concurrencyValues?.fixed, FETCH_CONCURRENCY_RULES.fixed),
-      percent: normalizeIntegerSetting(stored.concurrencyValues?.percent, FETCH_CONCURRENCY_RULES.percent),
-    },
+    concurrency: normalizeIntegerSetting(stored.concurrency, FETCH_CONCURRENCY_RULE),
   };
 }
 
 export function remoteRequestSettings(settings: SubscriptionSettings): RemoteRequestSettings {
-  const { userAgentPreset, customUserAgent, concurrencyMode, concurrencyValues,
+  const { userAgentPreset, customUserAgent, concurrency,
     maxRedirects, timeoutSeconds, skipCertificateVerification } = settings;
   let userAgent = USER_AGENT_PRESETS[userAgentPreset] ?? null;
   if (userAgentPreset === "custom") {
@@ -44,8 +39,5 @@ export function remoteRequestSettings(settings: SubscriptionSettings): RemoteReq
       throw new ConversionError("invalid_user_agent", userAgent ? "User-Agent 不能包含换行。" : "自定义 User-Agent 不能为空。");
     }
   }
-  return {
-    userAgent, maxRedirects, timeoutSeconds, skipCertificateVerification,
-    concurrency: { mode: concurrencyMode, value: concurrencyValues[concurrencyMode] },
-  };
+  return { userAgent, maxRedirects, timeoutSeconds, skipCertificateVerification, concurrency };
 }

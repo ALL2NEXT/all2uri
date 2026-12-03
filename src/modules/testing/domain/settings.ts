@@ -2,38 +2,31 @@ import type { NodeTestKind } from "../../../shared/model/native-contracts.ts";
 import { normalizeIntegerSetting, type IntegerSetting } from "../../../shared/model/numeric-setting.ts";
 import type { LinkDetectionSettings, UnlockServiceDefinition } from "./model.ts";
 
-export type ConcurrencyMode = "count" | "percent";
-type ConcurrencyValues = Record<ConcurrencyMode, number>;
 export type EntryDnsMode = "system" | "cloudflare" | "google" | "custom";
 export type IpFamilyMode = "all" | "ipv4" | "ipv6";
 export type ExitIpFamilyMode = "auto" | "ipv4" | "ipv6";
 
 export interface TestSettings extends LinkDetectionSettings {
   tcpingTimeoutMs: number;
-  tcpingConcurrencyMode: ConcurrencyMode;
   tcpingConcurrency: number;
 
   url204: string;
   url204Backup: string;
   url204WarmupTimeoutMs: number;
   url204MeasurementTimeoutMs: number;
-  url204ConcurrencyMode: ConcurrencyMode;
   url204Concurrency: number;
 
   bandwidthUrl: string;
   bandwidthDurationMs: number;
   bandwidthStreams: number;
-  bandwidthConcurrencyMode: ConcurrencyMode;
   bandwidthConcurrency: number;
 
-  entryConcurrencyMode: ConcurrencyMode;
   entryConcurrency: number;
   entryDnsMode: EntryDnsMode;
   entryDnsUrl: string;
   entryIpFamily: IpFamilyMode;
   entryDnsTimeoutMs: number;
   entryDnsRetries: number;
-  exitConcurrencyMode: ConcurrencyMode;
   exitConcurrency: number;
   exitIpFamily: ExitIpFamilyMode;
   exitIpSources: string[];
@@ -41,12 +34,10 @@ export interface TestSettings extends LinkDetectionSettings {
   exitIpTimeoutMs: number;
   exitIpRetries: number;
 
-  unlockConcurrencyMode: ConcurrencyMode;
   unlockConcurrency: number;
   unlockRequestConcurrency: number;
   unlockServiceTimeoutMs: number;
   unlockTestIds: string[];
-  concurrencyValues: Record<NodeTestKind, ConcurrencyValues>;
 }
 
 export const DEFAULT_204_URL = "https://www.google.com/generate_204";
@@ -55,20 +46,15 @@ export const DEFAULT_BANDWIDTH_URL = "https://speed.cloudflare.com/__down?bytes=
 export const DEFAULT_CUSTOM_DNS_URL = "https://cloudflare-dns.com/dns-query";
 
 export const TEST_CONCURRENCY = {
-  tcping: { mode: "tcpingConcurrencyMode", value: "tcpingConcurrency", limit: 32, percent: 30, count: 30 },
-  url204: { mode: "url204ConcurrencyMode", value: "url204Concurrency", limit: 32, percent: 30, count: 30 },
-  bandwidth: { mode: "bandwidthConcurrencyMode", value: "bandwidthConcurrency", limit: 3, percent: 10, count: 3 },
-  entry: { mode: "entryConcurrencyMode", value: "entryConcurrency", limit: 32, percent: 30, count: 30 },
-  exit: { mode: "exitConcurrencyMode", value: "exitConcurrency", limit: 32, percent: 30, count: 30 },
-  unlock: { mode: "unlockConcurrencyMode", value: "unlockConcurrency", limit: 32, percent: 30, count: 30 },
-} as const;
+  tcping: { key: "tcpingConcurrency", min: 1, max: 32, defaultValue: 30 },
+  url204: { key: "url204Concurrency", min: 1, max: 32, defaultValue: 30 },
+  bandwidth: { key: "bandwidthConcurrency", min: 1, max: 3, defaultValue: 3 },
+  entry: { key: "entryConcurrency", min: 1, max: 32, defaultValue: 30 },
+  exit: { key: "exitConcurrency", min: 1, max: 32, defaultValue: 30 },
+  unlock: { key: "unlockConcurrency", min: 1, max: 32, defaultValue: 30 },
+} as const satisfies Record<NodeTestKind, IntegerSetting & { key: keyof TestSettings }>;
 
 export const TEST_KINDS = Object.keys(TEST_CONCURRENCY) as NodeTestKind[];
-
-export function testConcurrencyRule(kind: NodeTestKind, mode: ConcurrencyMode): IntegerSetting {
-  const setting = TEST_CONCURRENCY[kind];
-  return { min: 1, max: mode === "percent" ? 100 : setting.limit, defaultValue: setting[mode] };
-}
 
 export const TEST_NUMBER_SETTINGS = {
   tcpingTimeoutMs: { min: 500, max: 120_000, defaultValue: 2_000 },
@@ -122,7 +108,7 @@ const LEGACY_DEFAULT_UNLOCK_IDS = [
   "youtube", "tiktok", "spotify", "wikipedia",
 ];
 export const DEFAULT_UNLOCK_IDS = UNLOCK_SERVICES.map(item => item.id);
-export const SETTINGS_SCHEMA_VERSION = 8;
+export const SETTINGS_SCHEMA_VERSION = 9;
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" ? value as Record<string, unknown> : {};
@@ -135,48 +121,12 @@ function normalizeSelection(value: unknown, available: readonly string[]): strin
   return selected.length ? selected : [...available];
 }
 
-type ConcurrencyFields = Pick<TestSettings, (typeof TEST_CONCURRENCY)[NodeTestKind]["mode" | "value"]>;
-
-function normalizeConcurrency(parsed: Record<string, unknown>) {
-  const fields = {} as ConcurrencyFields;
-  const values = {} as TestSettings["concurrencyValues"];
-  const saved = asRecord(parsed.concurrencyValues);
-  for (const kind of TEST_KINDS) {
-    const setting = TEST_CONCURRENCY[kind];
-    const link = kind === "entry" || kind === "exit";
-    const legacyMode = link ? parsed.linkTypeConcurrencyMode : undefined;
-    const legacyValue = link ? parsed.linkTypeConcurrency : kind !== "unlock" ? parsed.concurrency : undefined;
-    const mode = (parsed[setting.mode] ?? legacyMode) === "count" ? "count" : "percent";
-    // 当前模式优先从原有字段恢复，另一种模式从独立记录恢复。
-    const active = parsed[setting.value] ?? legacyValue;
-    const remembered = asRecord(saved[kind]);
-    values[kind] = {
-      count: normalizeIntegerSetting((mode === "count" ? active : undefined) ?? remembered.count, testConcurrencyRule(kind, "count")),
-      percent: normalizeIntegerSetting((mode === "percent" ? active : undefined) ?? remembered.percent, testConcurrencyRule(kind, "percent")),
-    };
-    fields[setting.mode] = mode;
-    fields[setting.value] = values[kind][mode];
-  }
-  return { ...fields, concurrencyValues: values };
-}
-
 export function normalizeTestSettings(value: unknown): TestSettings {
   const parsed = { ...asRecord(value) };
   const version = typeof parsed.schemaVersion === "number" ? parsed.schemaVersion : 1;
   if (version < 2) {
     // 仅迁移与旧默认值相同的字段，保留用户主动修改过的参数。
     if (parsed.tcpingTimeoutMs === 1_000) parsed.tcpingTimeoutMs = TEST_NUMBER_SETTINGS.tcpingTimeoutMs.defaultValue;
-    if (parsed.bandwidthConcurrencyMode === "percent" && parsed.bandwidthConcurrency === 3) {
-      parsed.bandwidthConcurrency = TEST_CONCURRENCY.bandwidth.percent;
-    }
-    if (parsed.linkTypeConcurrencyMode === "count" && parsed.linkTypeConcurrency === 3) {
-      parsed.linkTypeConcurrencyMode = "percent";
-      parsed.linkTypeConcurrency = TEST_CONCURRENCY.entry.percent;
-    }
-    if (parsed.unlockConcurrencyMode === "count" && parsed.unlockConcurrency === 3) {
-      parsed.unlockConcurrencyMode = "percent";
-      parsed.unlockConcurrency = TEST_CONCURRENCY.unlock.percent;
-    }
     if (parsed.unlockServiceTimeoutMs === 12_000) parsed.unlockServiceTimeoutMs = TEST_NUMBER_SETTINGS.unlockServiceTimeoutMs.defaultValue;
   }
 
@@ -191,8 +141,17 @@ export function normalizeTestSettings(value: unknown): TestSettings {
 
   const number = (key: keyof typeof TEST_NUMBER_SETTINGS, legacy?: unknown) =>
     normalizeIntegerSetting(parsed[key] ?? legacy, TEST_NUMBER_SETTINGS[key]);
+  const concurrency = (kind: NodeTestKind) => {
+    const rule = TEST_CONCURRENCY[kind];
+    return normalizeIntegerSetting(parsed[rule.key], rule);
+  };
   return {
-    ...normalizeConcurrency(parsed),
+    tcpingConcurrency: concurrency("tcping"),
+    url204Concurrency: concurrency("url204"),
+    bandwidthConcurrency: concurrency("bandwidth"),
+    entryConcurrency: concurrency("entry"),
+    exitConcurrency: concurrency("exit"),
+    unlockConcurrency: concurrency("unlock"),
     tcpingTimeoutMs: number("tcpingTimeoutMs", parsed.timeoutMs),
     url204: typeof parsed.url204 === "string" && parsed.url204.trim() ? parsed.url204.trim() : DEFAULT_204_URL,
     url204Backup: typeof parsed.url204Backup === "string" ? parsed.url204Backup.trim() : DEFAULT_204_BACKUP_URL,
