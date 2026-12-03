@@ -1,34 +1,19 @@
+
 import { getElement } from "../../../shared/ui/element.ts";
 
-export function getLocationElements() {
+function getRegionElements(side: "entry" | "exit") {
   return {
-    entryRegionMethods: getElement<HTMLDivElement>("entry-region-methods"),
-    entryRegionConcurrency: getElement<HTMLInputElement>(
-      "entry-region-concurrency",
-    ),
-    entryGeoIpDatabaseName: getElement<HTMLSpanElement>(
-      "entry-geoip-database-name",
-    ),
-    chooseEntryGeoIpDatabaseButton: getElement<HTMLButtonElement>(
-      "choose-entry-geoip-database",
-    ),
-    clearEntryGeoIpDatabaseButton: getElement<HTMLButtonElement>(
-      "clear-entry-geoip-database",
-    ),
-    exitRegionMethods: getElement<HTMLDivElement>("exit-region-methods"),
-    exitRegionConcurrency: getElement<HTMLInputElement>(
-      "exit-region-concurrency",
-    ),
-    exitGeoIpDatabaseName: getElement<HTMLSpanElement>(
-      "exit-geoip-database-name",
-    ),
-    chooseExitGeoIpDatabaseButton: getElement<HTMLButtonElement>(
-      "choose-exit-geoip-database",
-    ),
-    clearExitGeoIpDatabaseButton: getElement<HTMLButtonElement>(
-      "clear-exit-geoip-database",
-    ),
+    methods: getElement<HTMLUListElement>(`${side}-region-methods`),
+    concurrency: getElement(`${side}-region-concurrency`),
+    databaseOptions: getElement<HTMLFieldSetElement>(`${side}-geoip-database-options`),
+    databaseName: getElement(`${side}-geoip-database-name`),
+    chooseDatabase: getElement<HTMLButtonElement>(`choose-${side}-geoip-database`),
+    clearDatabase: getElement<HTMLButtonElement>(`clear-${side}-geoip-database`),
   };
+}
+
+export function getLocationElements() {
+  return { entry: getRegionElements("entry"), exit: getRegionElements("exit") };
 }
 
 export type LocationElements = ReturnType<typeof getLocationElements>;

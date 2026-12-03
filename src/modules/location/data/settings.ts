@@ -1,5 +1,6 @@
-import { MIN_REGION_LOOKUP_CONCURRENCY, type RegionSettings } from "../domain/preferences.ts";
+import { REGION_LOOKUP_CONCURRENCY, type RegionSettings } from "../domain/preferences.ts";
 import { readPreference, writePreference } from "../../../core/storage/preferences.ts";
+import { normalizeIntegerSetting } from "../../../shared/model/numeric-setting.ts";
 import { DEFAULT_REGION_LOOKUP_METHODS, REGION_LOOKUP_OPTIONS, type RegionLookupMethod } from "../domain/region.ts";
 
 const ENTRY_REGION_METHODS_STORAGE_KEY = "all2uri.entry-region-methods";
@@ -21,7 +22,6 @@ const LEGACY_DETECTED_IP_REGION_CONCURRENCY_STORAGE_KEY =
 const LEGACY_DETECTED_IP_GEOIP_DATABASE_PATH_STORAGE_KEY =
   "all2uri.detected-ip-geoip-database-path";
 
-const DEFAULT_REGION_LOOKUP_CONCURRENCY = 8;
 const DEFAULT_EXIT_REGION_METHODS: RegionLookupMethod[] = [
   "LOCAL_GEOIP",
   "REMOTE_API",
@@ -112,12 +112,9 @@ function storedRegionConcurrency(storageKey: string): number | null {
   try {
     const raw = readPreference(storageKey);
     if (raw === null) return null;
-    const value = Number(raw);
-    return Number.isInteger(value) && value >= MIN_REGION_LOOKUP_CONCURRENCY
-      ? value
-      : DEFAULT_REGION_LOOKUP_CONCURRENCY;
+    return normalizeIntegerSetting(raw, REGION_LOOKUP_CONCURRENCY);
   } catch {
-    return DEFAULT_REGION_LOOKUP_CONCURRENCY;
+    return REGION_LOOKUP_CONCURRENCY.defaultValue;
   }
 }
 
@@ -128,7 +125,7 @@ function loadEntryRegionConcurrency(): number {
       LEGACY_DETECTED_IP_REGION_CONCURRENCY_STORAGE_KEY,
     ) ??
     storedRegionConcurrency(LEGACY_REGION_LOOKUP_CONCURRENCY_STORAGE_KEY) ??
-    DEFAULT_REGION_LOOKUP_CONCURRENCY
+    REGION_LOOKUP_CONCURRENCY.defaultValue
   );
 }
 
@@ -138,7 +135,7 @@ function loadExitRegionConcurrency(): number {
     storedRegionConcurrency(
       LEGACY_DETECTED_IP_REGION_CONCURRENCY_STORAGE_KEY,
     ) ??
-    DEFAULT_REGION_LOOKUP_CONCURRENCY
+    REGION_LOOKUP_CONCURRENCY.defaultValue
   );
 }
 

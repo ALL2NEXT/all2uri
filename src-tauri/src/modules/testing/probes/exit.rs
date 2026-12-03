@@ -36,7 +36,7 @@ fn ordered_exit_ip_sources(
         .filter(|source| family == "auto" || source.2 == "dual" || source.2 == family)
         .copied()
         .collect();
-    if family == "auto" {
+    if family == "auto" && source_ids.is_empty() {
         sources.sort_by_key(|source| {
             if source.0 == preferred_id {
                 0
@@ -91,17 +91,19 @@ pub(in crate::modules::testing) async fn test_exit(
     let source_ids = request.exit_ip_sources.as_deref().unwrap_or(&[]);
     let retries = request.exit_ip_retries.unwrap_or(0);
     let detect_cdn_type = request.detect_cdn_type.unwrap_or(true);
-    let prefer_ipv6 = resolve_entries(&request.server, request.port, None, "all", 5_000, 0)
-        .await
-        .ok()
-        .map(|entries| {
-            !entries.is_empty()
-                && entries
-                    .iter()
-                    .filter_map(|value| value.parse::<IpAddr>().ok())
-                    .all(|address| address.is_ipv6())
-        })
-        .unwrap_or(false);
+    let prefer_ipv6 = if family == "auto" && source_ids.is_empty() {
+        resolve_entries(&request.server, request.port, None, "all", 5_000, 0)
+            .await
+            .is_ok_and(|entries| {
+                !entries.is_empty()
+                    && entries
+                        .iter()
+                        .filter_map(|value| value.parse::<IpAddr>().ok())
+                        .all(|address| address.is_ipv6())
+            })
+    } else {
+        false
+    };
     let sources = ordered_exit_ip_sources(source_ids, family, prefer_ipv6);
     if sources.is_empty() {
         return NodeTestResponse::error("没有启用与所选 IP 地址族匹配的出口查询源");
@@ -126,5 +128,34 @@ pub(in crate::modules::testing) async fn test_exit(
         cdn_type_detected: Some(detect_cdn_type),
         cdn_provider: provider,
         ..NodeTestResponse::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn configured_source_order_is_kept_and_respects_the_selected_family() {
+        let ids = ["ipify_dual", "ipify_ipv4", "ipify_ipv6"].map(str::to_string);
+        let ordered_ids = |family| {
+            ordered_exit_ip_sources(&ids, family, true)
+                .into_iter()
+                .map(|source| source.0)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            ordered_ids("auto"),
+            ["ipify_dual", "ipify_ipv4", "ipify_ipv6"]
+        );
+        assert_eq!(ordered_ids("ipv6"), ["ipify_dual", "ipify_ipv6"]);
+        assert_eq!(
+            ordered_exit_ip_sources(&[], "auto", true)[0].0,
+            "ipify_ipv6"
+        );
+        assert_eq!(
+            ordered_exit_ip_sources(&[], "auto", false)[0].0,
+            "ipify_ipv4"
+        );
     }
 }

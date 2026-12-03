@@ -1,58 +1,35 @@
-            <section class="settings-pane" id="settings-pane-remote-fetch" role="region" aria-label="远程订阅获取设置" data-settings-pane="remote-fetch" tabindex="0" hidden>
-              <div class="settings-pane-sections settings-pane-grid">
-                <section class="settings-section settings-section-wide" id="settings-remote-fetch-title" data-settings-content="settings-remote-fetch-title" aria-label="远程订阅获取设置">
-                  <label class="settings-row">
-                    <span>远程订阅拉取</span>
-                    <input class="settings-checkbox" id="remote-subscription-fetch-enabled" type="checkbox" checked />
-                  </label>
-                  <label class="settings-row">
-                    <span>User-Agent</span>
-                    <select id="user-agent-select" class="settings-control settings-select">
-                      <option value="auto">自动识别（推荐）</option>
-                      <option value="nekobox">NekoBox / Clash Meta</option>
-                      <option value="sing-box">sing-box</option>
-                      <option value="clash">Clash Meta</option>
-                      <option value="v2rayn">v2rayN</option>
-                      <option value="custom">自定义</option>
-                    </select>
-                  </label>
-                  <input
-                    id="custom-user-agent"
-                    class="settings-control settings-text"
-                    type="text"
-                    spellcheck="false"
-                    autocomplete="off"
-                    placeholder="例如：MyClient/1.0"
-                    hidden
-                  />
-                  <label class="settings-row">
-                    <span>跳过证书验证</span>
-                    <input class="settings-checkbox" id="skip-certificate-verification" type="checkbox" checked />
-                  </label>
-                  <label class="settings-row">
-                    <span>最大重定向</span>
-                    <span class="settings-value">
-                      <input id="max-redirects" class="settings-control settings-number" type="number" min="0" step="1" value="5" inputmode="numeric" />
-                      <span>次</span>
-                    </span>
-                  </label>
-                  <label class="settings-row">
-                    <span>远程订阅超时</span>
-                    <span class="settings-value">
-                      <input id="remote-timeout-seconds" class="settings-control settings-number" type="number" min="1" step="1" value="10" inputmode="numeric" />
-                      <span>秒</span>
-                    </span>
-                  </label>
-                  <label class="settings-row">
-                    <span>并发请求</span>
-                    <span class="settings-value">
-                      <input id="fetch-concurrency" class="settings-control settings-number" type="number" min="1" step="1" value="10" inputmode="numeric" />
-                      <select id="fetch-concurrency-mode" class="settings-control settings-concurrency-mode" aria-label="并发单位">
-                        <option value="fixed">个</option>
-                        <option value="percent" selected>%</option>
-                      </select>
-                    </span>
-                  </label>
-                </section>
-              </div>
-            </section>
+
+<section class="settings-pane" id="settings-pane-remote-fetch" role="region" aria-label="远程订阅获取设置" data-settings-pane="remote-fetch" tabindex="0" hidden>
+  <div class="settings-pane-sections">
+    <fieldset class="settings-fieldset" id="settings-remote-fetch-title" data-settings-content="settings-remote-fetch-title" aria-label="远程订阅获取设置">
+      <label class="settings-row settings-switch-row">
+        <span>远程订阅拉取</span>
+        <input class="settings-switch" id="remote-subscription-fetch-enabled" type="checkbox" role="switch" aria-controls="remote-fetch-options" />
+      </label>
+      <fieldset class="settings-fieldset" id="remote-fetch-options" aria-label="远程订阅参数">
+        <label class="settings-row">
+          <span>User-Agent</span>
+          <select id="user-agent-select" class="settings-control settings-select">
+            <option value="auto">自动识别（推荐）</option>
+            <option value="nekobox">NekoBox / Clash Meta</option>
+            <option value="sing-box">sing-box</option>
+            <option value="clash">Clash Meta</option>
+            <option value="v2rayn">v2rayN</option>
+            <option value="custom">自定义</option>
+          </select>
+        </label>
+        <label class="settings-row" id="custom-user-agent-row" hidden>
+          <span>自定义 User-Agent</span>
+          <input id="custom-user-agent" class="settings-control settings-text" type="text" spellcheck="false" autocomplete="off" placeholder="例如：MyClient/1.0" />
+        </label>
+        <label class="settings-row">
+          <span>跳过证书验证</span>
+          <input class="settings-switch" id="skip-certificate-verification" type="checkbox" role="switch" />
+        </label>
+        <div class="settings-row" id="max-redirects"><label>最大重定向</label></div>
+        <div class="settings-row" id="remote-timeout-seconds"><label>远程订阅超时</label></div>
+        <div class="settings-row" id="fetch-concurrency"><label>并发请求</label></div>
+      </fieldset>
+    </fieldset>
+  </div>
+</section>

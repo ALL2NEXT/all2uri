@@ -1,35 +1,27 @@
-            <section class="settings-pane" id="settings-pane-filter" role="region" aria-label="结果筛选" data-settings-pane="filter" tabindex="0" hidden>
-              <div class="settings-pane-sections settings-pane-grid">
-                <section class="settings-section settings-section-wide" id="settings-filter-title" data-settings-content="settings-filter-title" aria-label="结果筛选">
-                  <div class="settings-filter-groups">
-                    <section class="output-rule-section settings-filter-group" aria-labelledby="output-filter-protocol-title">
-                      <div class="output-rule-section-heading">
-                        <div class="output-filter-section-title">
-                          <h3 id="output-filter-protocol-title">协议类型</h3>
-                          <label class="output-filter-toggle">
-                            <input id="output-filter-protocol-enabled" type="checkbox" aria-label="启用协议类型筛选" />
-                            <span>启用</span>
-                          </label>
-                        </div>
-                        <span id="output-filter-protocol-summary">未启用</span>
-                      </div>
-                      <div class="output-rule-options" id="output-filter-protocol-options"></div>
-                    </section>
-                    <section class="output-rule-section settings-filter-group" aria-labelledby="output-filter-region-title">
-                      <div class="output-rule-section-heading">
-                        <div class="output-filter-section-title">
-                          <h3 id="output-filter-region-title">地区</h3>
-                          <label class="output-filter-toggle">
-                            <input id="output-filter-region-enabled" type="checkbox" aria-label="启用地区筛选" />
-                            <span>启用</span>
-                          </label>
-                        </div>
-                        <span id="output-filter-region-summary">未启用</span>
-                      </div>
-                      <div class="output-rule-options" id="output-filter-region-options"></div>
-                    </section>
-                  </div>
-                </section>
 
-              </div>
-            </section>
+<section class="settings-pane" id="settings-pane-filter" role="region" aria-label="结果筛选" data-settings-pane="filter" tabindex="0" hidden>
+  <div class="settings-pane-sections">
+    <section id="settings-filter-title" data-settings-content="settings-filter-title" aria-label="结果筛选">
+      <div class="settings-group">
+        <label class="settings-row settings-switch-row">
+          <span id="output-filter-protocol-title">启用协议类型筛选</span>
+          <span class="settings-summary" id="output-filter-protocol-summary"></span>
+          <input class="settings-switch" id="output-filter-protocol-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-protocol-title" aria-controls="output-filter-protocol-options" />
+        </label>
+        <fieldset class="settings-fieldset settings-options" id="output-filter-protocol-options" aria-label="协议类型"></fieldset>
+      </div>
+      <div class="settings-group">
+        <label class="settings-row settings-switch-row">
+          <span id="output-filter-region-title">启用地区筛选</span>
+          <span class="settings-summary" id="output-filter-region-summary"></span>
+          <input class="settings-switch" id="output-filter-region-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-region-title" aria-controls="output-filter-region-options" />
+        </label>
+        <fieldset class="settings-fieldset settings-options" id="output-filter-region-options" aria-label="地区"></fieldset>
+      </div>
+      <div class="settings-apply-actions">
+        <span class="settings-feedback" id="output-filter-feedback" role="status"></span>
+        <button class="primary-button" id="output-filter-settings-apply" type="button">应用筛选</button>
+      </div>
+    </section>
+  </div>
+</section>

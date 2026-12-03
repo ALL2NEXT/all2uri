@@ -1,6 +1,7 @@
 import type { RegionLookupMethod } from "./region.ts";
+import type { IntegerSetting } from "../../../shared/model/numeric-setting.ts";
 
-export const MIN_REGION_LOOKUP_CONCURRENCY = 1;
+export const REGION_LOOKUP_CONCURRENCY = { min: 1, defaultValue: 8 } satisfies IntegerSetting;
 
 export interface RegionSettings {
   entryMethods: RegionLookupMethod[];

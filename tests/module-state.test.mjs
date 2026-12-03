@@ -8,7 +8,7 @@ import { loadCleaningSettings } from "../src/modules/node/data/settings.ts";
 import { loadRenameSettings } from "../src/modules/rename/data/settings.ts";
 import { createTestScheduler } from "../src/modules/testing/application/scheduler.ts";
 import { loadSettings as loadTestSettings } from "../src/modules/testing/data/settings.ts";
-import { normalizeTestSettings } from "../src/modules/testing/domain/settings.ts";
+import { normalizeTestSettings, SETTINGS_SCHEMA_VERSION } from "../src/modules/testing/domain/settings.ts";
 import { createRegionLookup } from "../src/modules/location/application/service.ts";
 import { loadRegionSettings, migrateRegionSettings } from "../src/modules/location/data/settings.ts";
 import { loadOutputColumnVisibility, loadOutputColumnWidths, loadOutputFilter } from "../src/modules/output/data/preferences.ts";
@@ -123,7 +123,8 @@ test("settings retain legacy keys, values, ordering and independent migration", 
   const tests = loadTestSettings();
   assert.equal(tests.tcpingTimeoutMs, 2000);
   assert.equal(tests.entryDnsRetries, 2);
-  assert.equal(JSON.parse(values.get("all2uri.node-test-settings")).schemaVersion, 7);
+  assert.equal(JSON.parse(values.get("all2uri.node-test-settings")).schemaVersion, SETTINGS_SCHEMA_VERSION);
+  assert.equal(loadCleaningSettings().bandwidthFailureThresholdMbps, 3);
   const location = loadRegionSettings();
   assert.deepEqual(location.entryMethods, ["NODE_NAME", "LOCAL_GEOIP", "REMOTE_API"]);
   assert.deepEqual(location.exitMethods, ["LOCAL_GEOIP", "REMOTE_API"]);

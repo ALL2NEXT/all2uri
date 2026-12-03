@@ -1,19 +1,17 @@
+
 import { getElement } from "../../../shared/ui/element.ts";
 
 export function getSubscriptionElements() {
   return {
+    settingsGroup: getElement<HTMLFieldSetElement>("settings-remote-fetch-title"),
     userAgentSelect: getElement<HTMLSelectElement>("user-agent-select"),
     customUserAgent: getElement<HTMLInputElement>("custom-user-agent"),
-    remoteSubscriptionFetchEnabled: getElement<HTMLInputElement>(
-      "remote-subscription-fetch-enabled",
-    ),
-    fetchConcurrency: getElement<HTMLInputElement>("fetch-concurrency"),
-    fetchConcurrencyMode: getElement<HTMLSelectElement>("fetch-concurrency-mode"),
-    maxRedirects: getElement<HTMLInputElement>("max-redirects"),
-    remoteTimeoutSeconds: getElement<HTMLInputElement>("remote-timeout-seconds"),
-    skipCertificateVerification: getElement<HTMLInputElement>(
-      "skip-certificate-verification",
-    ),
+    customUserAgentRow: getElement("custom-user-agent-row"),
+    remoteSubscriptionFetchEnabled: getElement<HTMLInputElement>("remote-subscription-fetch-enabled"),
+    fetchConcurrency: getElement("fetch-concurrency"),
+    maxRedirects: getElement("max-redirects"),
+    remoteTimeoutSeconds: getElement("remote-timeout-seconds"),
+    skipCertificateVerification: getElement<HTMLInputElement>("skip-certificate-verification"),
   };
 }
 

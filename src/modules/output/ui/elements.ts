@@ -17,10 +17,12 @@ export function getOutputElements() {
     outputFilterApplyButton: getElement<HTMLButtonElement>(
       "output-filter-apply-button",
     ),
+    outputFilterSettingsApply: getElement<HTMLButtonElement>("output-filter-settings-apply"),
+    outputFilterFeedback: getElement("output-filter-feedback"),
     outputFilterProtocolEnabled: getElement<HTMLInputElement>(
       "output-filter-protocol-enabled",
     ),
-    outputFilterProtocolOptions: getElement<HTMLDivElement>(
+    outputFilterProtocolOptions: getElement<HTMLFieldSetElement>(
       "output-filter-protocol-options",
     ),
     outputFilterProtocolSummary: getElement<HTMLSpanElement>(
@@ -29,7 +31,7 @@ export function getOutputElements() {
     outputFilterRegionEnabled: getElement<HTMLInputElement>(
       "output-filter-region-enabled",
     ),
-    outputFilterRegionOptions: getElement<HTMLDivElement>(
+    outputFilterRegionOptions: getElement<HTMLFieldSetElement>(
       "output-filter-region-options",
     ),
     outputFilterRegionSummary: getElement<HTMLSpanElement>(

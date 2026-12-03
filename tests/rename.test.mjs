@@ -261,6 +261,7 @@ test("the fixed preview updates without nodes and the toolbar encodes only actua
   const preview = { textContent: "" };
   const button = new EventTarget();
   const simplifyDirectNodes = new EventTarget();
+  simplifyDirectNodes.getAttribute = () => null;
   const nodes = createNodeCollection();
   const saved = [];
   let renders = 0;

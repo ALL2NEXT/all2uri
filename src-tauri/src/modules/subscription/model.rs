@@ -1,8 +1,8 @@
 use crate::shared::CommandError;
 use serde::Serialize;
 
-pub(super) const DEFAULT_MAX_REDIRECTS: usize = 10;
-const DEFAULT_REMOTE_TIMEOUT_SECONDS: u64 = 30;
+pub(super) const DEFAULT_MAX_REDIRECTS: usize = 5;
+const DEFAULT_REMOTE_TIMEOUT_SECONDS: u64 = 10;
 const MIN_REMOTE_TIMEOUT_SECONDS: u64 = 1;
 
 #[derive(Debug, Serialize)]

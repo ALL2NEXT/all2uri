@@ -2,9 +2,9 @@ import { getElement } from "../../../shared/ui/element.ts";
 
 export function getNodeElements() {
   return {
-    cleanTcpingThreshold: getElement<HTMLInputElement>("clean-tcping-threshold"),
-    cleanUrl204Threshold: getElement<HTMLInputElement>("clean-url204-threshold"),
-    cleanBandwidthThreshold: getElement<HTMLInputElement>(
+    cleanTcpingThreshold: getElement("clean-tcping-threshold"),
+    cleanUrl204Threshold: getElement("clean-url204-threshold"),
+    cleanBandwidthThreshold: getElement(
       "clean-bandwidth-threshold",
     ),
     cleanFailedNodesButton: getElement<HTMLButtonElement>(

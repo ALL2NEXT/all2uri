@@ -1,31 +1,14 @@
-            <section class="settings-pane" id="settings-pane-cleaning" role="region" aria-label="清洗" data-settings-pane="cleaning" tabindex="0" hidden>
-              <div class="settings-pane-sections settings-pane-grid">
-                <section class="settings-section" id="settings-clean-failed-title" data-settings-content="settings-clean-failed-title" aria-label="删除测试不合格节点">
-                  <label class="settings-row">
-                    <span>TCPing 不合格阈值</span>
-                    <span class="settings-value">
-                      <input id="clean-tcping-threshold" class="settings-control settings-number" type="number" min="1" max="120000" step="100" value="1000" inputmode="numeric" />
-                      <span>ms</span>
-                    </span>
-                  </label>
-                  <label class="settings-row">
-                    <span>204 URL 不合格阈值</span>
-                    <span class="settings-value">
-                      <input id="clean-url204-threshold" class="settings-control settings-number" type="number" min="1" max="120000" step="100" value="1000" inputmode="numeric" />
-                      <span>ms</span>
-                    </span>
-                  </label>
-                  <label class="settings-row">
-                    <span>带宽低速阈值</span>
-                    <span class="settings-value">
-                      <input id="clean-bandwidth-threshold" class="settings-control settings-number" type="number" min="1" max="10000" step="1" value="1" inputmode="numeric" />
-                      <span>Mbps</span>
-                    </span>
-                  </label>
-                  <p class="settings-description">“删除测试不合格节点”只检查当前筛选结果里的已测试节点：TCPing 或 204 URL 测试失败、延迟超过阈值，或带宽低于阈值时视为不合格。未测试或不具备测试条件的节点，以及单项解锁未通过的节点不会删除。</p>
-                </section>
-                <section class="settings-section" id="settings-clean-duplicates-title" data-settings-content="settings-clean-duplicates-title" aria-label="删除重复节点">
-                  <p class="settings-description">控制面板中的“删除重复节点”处理当前筛选结果里的全部节点，包括没有可导出 URI 的节点；按协议、服务器、端口和连接参数判断重复，每组保留第一条。不会自动去重。</p>
-                </section>
-              </div>
-            </section>
+
+<section class="settings-pane" id="settings-pane-cleaning" role="region" aria-label="清洗" data-settings-pane="cleaning" tabindex="0" hidden>
+  <div class="settings-pane-sections">
+    <section id="settings-clean-failed-title" data-settings-content="settings-clean-failed-title" aria-label="删除测试不合格节点">
+      <div class="settings-row" id="clean-tcping-threshold"><label>TCPing 不合格阈值</label></div>
+      <div class="settings-row" id="clean-url204-threshold"><label>204 URL 不合格阈值</label></div>
+      <div class="settings-row" id="clean-bandwidth-threshold"><label>带宽低速阈值</label></div>
+      <p class="settings-description">“删除测试不合格节点”只检查当前筛选结果里的已测试节点：TCPing 或 204 URL 测试失败、延迟超过阈值，或带宽低于阈值时视为不合格。未测试或不具备测试条件的节点，以及单项解锁未通过的节点不会删除。</p>
+    </section>
+    <section id="settings-clean-duplicates-title" data-settings-content="settings-clean-duplicates-title" aria-label="删除重复节点">
+      <p class="settings-description">控制面板中的“删除重复节点”处理当前筛选结果里的全部节点，包括没有可导出 URI 的节点；按协议、服务器、端口和连接参数判断重复，每组保留第一条。不会自动去重。</p>
+    </section>
+  </div>
+</section>

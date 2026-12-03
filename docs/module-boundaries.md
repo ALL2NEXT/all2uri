@@ -22,10 +22,10 @@
 | --- | --- |
 | node | `all2uri.cleaning-settings`。兼容 `all2uri.node-test-settings` 中历史带宽清洗阈值 |
 | rename | `all2uri.batch-rename-settings`，schema 3。迁移 schema 2 与旧平铺字段，保留可选标签设置并移除地区开关 |
-| testing | `all2uri.node-test-settings`，当前 schema 7。迁移旧超时、并发及解锁服务列表 |
+| testing | `all2uri.node-test-settings`，当前 schema 8。保留超时的毫秒字段及原有并发字段，额外记住两种并发模式的值 |
 | location | `all2uri.entry-region-methods`、`all2uri.exit-region-methods`、`all2uri.entry-region-concurrency`、`all2uri.exit-region-concurrency`、`all2uri.entry-geoip-database-path`、`all2uri.exit-geoip-database-path`。历史键为 `all2uri.region-lookup-methods`、`all2uri.region-lookup-concurrency`、`all2uri.geoip-database-path` 及 `all2uri.detected-ip-region-methods`、`all2uri.detected-ip-region-concurrency`、`all2uri.detected-ip-geoip-database-path` |
 | output | `all2uri.output-filter`、`all2uri.output-table-column-widths.v2`、`all2uri.output-table-column-visibility.v1` |
-| subscription | 当前表单。TypeScript 和 Rust 在构建时使用同一份 `shared/model/subscription-user-agents.json` |
+| subscription | `all2uri.subscription-settings`。TypeScript 和 Rust 在构建时使用同一份 `shared/model/subscription-user-agents.json` |
 
 节点集合提供只读快照及显式的替换、删除、通用名称更新。批量命名由 rename 模块读取 node、testing 和 location 的公开 API，按入口、出口、整条线路分段生成名称。启用直连简化后，只对入口与出口检测均成功且出口 IP 匹配任一入口 IP 的节点使用出口段，保留已选的整条线路标签。节点测试结果按行 ID 和测试类型存放，结果清空后旧任务的写入失效。location 提供给输出表格和 rename 共用的入口/出口地区摘要及 IP 查询状态，查询代次防止旧结果覆盖生效配置。界面交互、进度和原生响应通过各模块端口连接。
 
@@ -48,3 +48,5 @@
 规则报出发起文件、目标、规则与原因。违反规则时退出码非零。`npm run architecture:test` 覆盖允许行为与拒绝场景。`composition.ts` 是组装入口规则的固定组成部分。检查器未配置逐边白名单。
 
 检查限定于 TypeScript 工程可解析的源文件和语法。间接运行时调用、通过参数注入的回调、反射、复杂条件类型及匿名结构中的所有业务语义需要评审和测试。CSS 层叠及 HTML 片段另由构建和回归测试验证。Rust 依赖通过精确的模块可见性、编译和 Clippy 验证，文档中的 Rust 图根据代码引用核对。
+
+`npm run test:settings` 构建前端并在无头 Microsoft Edge 中验证设置导航、交互、保存、恢复及发往业务模块的请求。设置 `ALL2URI_BROWSER_CHANNEL=chrome` 可使用已安装的 Google Chrome。

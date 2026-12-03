@@ -6,7 +6,7 @@ all2uri 是 Windows Tauri 2 应用。WebView 运行 TypeScript、原生 DOM 和 
 | --- | --- | --- |
 | `app` | 初始化、注入依赖、连接转换结果与地区和表格刷新、进度与工作区布局 | 页面进度、提示及工作区比例 |
 | `modules/conversion` | 输入分流、预处理、格式识别、`ProxyNode`、校验、URI、诊断、Worker 客户端 | 当前转换批次、来源进度、取消信号 |
-| `modules/subscription` | 请求参数、有效并发、请求 ID、取消、User-Agent 内容回退 | 当前表单和每次请求的回退状态 |
+| `modules/subscription` | 请求参数、有效并发、请求 ID、取消、User-Agent 内容回退 | 持久化偏好和每次请求的回退状态 |
 | `modules/node` | 节点语义身份、行 ID、集合、通用名称更新和手动清洗 | 唯一的节点行集合与清洗配置 |
 | `modules/rename` | 重命名设置迁移、数据聚合、入口/出口/线路标签生成、三段名称组合和当前筛选范围内的重命名 | 重命名字段设置；节点集合仍由 node 持有 |
 | `modules/testing` | 六类测试计划和可用性、并行任务、结果读接口、测试设置 | 各节点各测试的状态与结果 |

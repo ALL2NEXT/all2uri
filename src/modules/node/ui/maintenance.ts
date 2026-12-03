@@ -1,9 +1,10 @@
 import type { NodeTestController } from "../../testing/api.ts";
+import { mountNumberSetting } from "../../../shared/ui/settings-number.ts";
 import type { NodeCollection } from "../application/collection.ts";
 import { duplicateRowIds, hasFailedTestResult } from "../domain/maintenance.ts";
 import type { CleaningSettings, NodeRow } from "../domain/model.ts";
 import type { NodeElements } from "./elements.ts";
-import { DEFAULT_CLEANING_SETTINGS, normalizeCleaningThreshold } from "../domain/preferences.ts";
+import { CLEANING_THRESHOLD_SETTINGS } from "../domain/preferences.ts";
 
 export interface NodeMaintenanceOptions {
   dom: NodeElements;
@@ -25,25 +26,14 @@ export function mountNodeMaintenance(
   },
 ) {
   let cleaningSettings = initialCleaning;
-  const cleaningThresholdBindings: Array<
-    [HTMLInputElement, keyof CleaningSettings, number]
-  > = [
-    [dom.cleanTcpingThreshold, "tcpingFailureThresholdMs", 120_000],
-    [dom.cleanUrl204Threshold, "url204FailureThresholdMs", 120_000],
-    [dom.cleanBandwidthThreshold, "bandwidthFailureThresholdMbps", 10_000],
-  ];
-  for (const [input, key, maximum] of cleaningThresholdBindings) {
-    input.value = String(cleaningSettings[key]);
-    input.addEventListener("change", () => {
-      cleaningSettings = {
-        ...cleaningSettings,
-        [key]: normalizeCleaningThreshold(
-          input.value,
-          DEFAULT_CLEANING_SETTINGS[key],
-          maximum,
-        ),
-      };
-      input.value = String(cleaningSettings[key]);
+  const thresholds = [
+    [dom.cleanTcpingThreshold, "tcpingFailureThresholdMs", "ms"],
+    [dom.cleanUrl204Threshold, "url204FailureThresholdMs", "ms"],
+    [dom.cleanBandwidthThreshold, "bandwidthFailureThresholdMbps", "Mbps"],
+  ] as const;
+  for (const [row, key, unit] of thresholds) {
+    mountNumberSetting(row, CLEANING_THRESHOLD_SETTINGS[key], cleaningSettings[key], { unit, precise: true }, (value) => {
+      cleaningSettings = { ...cleaningSettings, [key]: value };
       saveCleaningSettings(cleaningSettings);
     });
   }

@@ -1,32 +1,49 @@
 /* 设置窗口采用 Windows 10 式的分类首页和二级导航布局。 */
-.output-rule-dialog.settings-dialog {
+.settings-dialog {
   width: min(1240px, calc(100vw - 48px));
   max-width: 1240px;
   height: min(820px, calc(100vh - 48px));
   max-height: calc(100vh - 48px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
   background: #fff;
-  border-color: #d6d6d6;
+  border: 1px solid #d6d6d6;
   border-radius: 2px;
   box-shadow: 0 12px 38px rgba(0, 0, 0, 0.2);
 }
 
+.settings-dialog::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
 .settings-dialog-content {
+  position: relative;
   display: flex;
+  flex-direction: column;
   height: 100%;
   max-height: calc(100vh - 50px);
   background: #fff;
 }
 
-.settings-dialog .settings-dialog-close {
+.settings-dialog-close {
+  position: absolute;
   top: 7px;
   right: 7px;
+  z-index: 3;
+  display: grid;
   width: 36px;
   height: 32px;
+  place-items: center;
   color: #3d3d3d;
   font-size: 18px;
+  line-height: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
 }
 
-.settings-dialog .settings-dialog-close:hover {
+.settings-dialog-close:hover {
   color: #111;
   background: #e5e5e5;
 }
@@ -37,15 +54,6 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-}
-
-.settings-home[hidden],
-.settings-detail[hidden],
-.settings-home-card[hidden],
-.settings-home-empty[hidden],
-.settings-subnav[hidden],
-.settings-subnav-button[hidden] {
-  display: none !important;
 }
 
 .settings-home {
@@ -290,58 +298,14 @@
   scroll-behavior: smooth;
 }
 
-.settings-content [data-settings-content][hidden] {
-  display: none !important;
-}
-
 .settings-pane {
   padding: 34px 44px 42px 38px;
 }
 
 .settings-pane-sections {
+  display: grid;
   width: min(780px, 100%);
   gap: 28px;
-}
-
-.settings-pane-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.settings-pane-grid > .settings-section:not(.settings-section-wide) {
-  display: block;
-}
-
-.settings-pane-grid > .settings-section:not(.settings-section-wide) > .settings-row {
-  flex: initial;
-}
-
-.settings-section-wide {
-  grid-column: auto;
-}
-
-.settings-section {
-  min-width: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  scroll-margin-top: 28px;
-}
-
-.settings-row {
-  min-height: 48px;
-  padding: 7px 0;
-  border-color: #e6e6e6;
-}
-
-.test-settings-group,
-.link-detection-category {
-  scroll-margin-top: 24px;
-}
-
-.settings-control {
-  border-radius: 0;
 }
 
 .settings-home .visually-hidden,
@@ -379,7 +343,7 @@
 }
 
 @media (max-width: 640px) {
-  .output-rule-dialog.settings-dialog {
+  .settings-dialog {
     width: calc(100vw - 16px);
     height: calc(100vh - 16px);
     max-height: calc(100vh - 16px);

@@ -1,6 +1,7 @@
 import type { RegionView } from "../../location/api.ts";
 import type { NodeCollection, NodeRow, RenameEncoder } from "../../node/api.ts";
 import type { NodeTestController } from "../../testing/api.ts";
+import { bindSettingSwitch } from "../../../shared/ui/settings-controls.ts";
 import { renameNodes } from "../application/rename.ts";
 import type { RenameSettings } from "../domain/model.ts";
 import type { RenameElements } from "./elements.ts";
@@ -86,9 +87,8 @@ export function mountRenameController({
     originalName: dom.routeOriginalName,
     number: dom.routeNumber,
   });
-  dom.simplifyDirectNodes.checked = settings.simplifyDirectNodes;
-  dom.simplifyDirectNodes.addEventListener("change", () => {
-    updateSettings({ ...settings, simplifyDirectNodes: dom.simplifyDirectNodes.checked });
+  bindSettingSwitch(dom.simplifyDirectNodes, settings.simplifyDirectNodes, (simplifyDirectNodes) => {
+    updateSettings({ ...settings, simplifyDirectNodes });
   });
   dom.button.addEventListener("click", batchRenameCurrentOutput);
   updatePreview();

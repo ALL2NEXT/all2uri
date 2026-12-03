@@ -1,175 +1,82 @@
-            <section class="settings-pane" id="settings-pane-ip-link-test" role="region" aria-label="IP 与链路测试" data-settings-pane="ip-link-test" tabindex="0" hidden>
-              <div class="settings-pane-sections">
-                <div class="settings-section">
-                  <section class="test-settings-group" id="node-test-entry-settings" data-settings-content="node-test-entry-settings" aria-label="入口检测">
-                      <section class="test-settings-group link-detection-category">
-                        <h6 class="link-detection-category-heading"><span class="link-detection-category-name">IP 检测</span><input id="node-test-entry-ip-enabled" class="settings-toggle" type="checkbox" checked aria-label="启用入口 IP 检测" /></h6>
-                        <label class="settings-row">
-                          <span>DNS 查询方式</span>
-                          <select id="node-test-entry-dns-mode" class="settings-control settings-select">
-                            <option value="system">系统 DNS</option>
-                            <option value="cloudflare">Cloudflare DoH</option>
-                            <option value="google">Google DoH</option>
-                            <option value="custom">自定义 DoH</option>
-                          </select>
-                        </label>
-                        <label class="settings-row settings-row-wide" id="node-test-entry-dns-url-row" hidden>
-                          <span>自定义 DoH 地址</span>
-                          <span class="settings-value settings-value-wide">
-                            <input id="node-test-entry-dns-url" class="settings-control settings-text" type="url" spellcheck="false" value="https://cloudflare-dns.com/dns-query" />
-                          </span>
-                        </label>
-                        <label class="settings-row">
-                          <span>入口 IP 地址族</span>
-                          <select id="node-test-entry-ip-family" class="settings-control settings-select">
-                            <option value="all">全部地址</option>
-                            <option value="ipv4">仅 IPv4</option>
-                            <option value="ipv6">仅 IPv6</option>
-                          </select>
-                        </label>
-                        <label class="settings-row">
-                          <span>DNS 查询超时</span>
-                          <span class="settings-value">
-                            <input id="node-test-entry-dns-timeout" class="settings-control settings-number" type="number" min="1000" max="30000" step="500" value="5000" inputmode="numeric" />
-                            <span>ms</span>
-                          </span>
-                        </label>
-                        <label class="settings-row">
-                          <span>失败重试</span>
-                          <span class="settings-value">
-                            <input id="node-test-entry-dns-retries" class="settings-control settings-number" type="number" min="0" max="5" step="1" value="0" inputmode="numeric" />
-                            <span>次</span>
-                          </span>
-                        </label>
-                        <label class="settings-row">
-                          <span>入口并发</span>
-                          <span class="settings-value settings-value-concurrency">
-                            <input id="node-test-entry-concurrency" class="settings-control settings-number" type="number" min="1" max="100" step="1" value="30" inputmode="numeric" />
-                            <select id="node-test-entry-concurrency-mode" class="settings-control settings-concurrency-mode" aria-label="入口检测并发单位">
-                              <option value="percent" selected>%</option>
-                              <option value="count">个</option>
-                            </select>
-                          </span>
-                        </label>
-                      </section>
-                      <section class="test-settings-group link-detection-category">
-                        <h6 class="link-detection-category-heading"><span class="link-detection-category-name">地区检测</span><input id="node-test-entry-region-enabled" class="settings-toggle" type="checkbox" checked aria-label="启用入口地区检测" /></h6>
-                        <div class="region-lookup-methods" id="entry-region-methods" role="group" aria-label="入口地区查询方式"></div>
-                        <label class="settings-row">
-                          <span>地区查询并发</span>
-                          <span class="settings-value">
-                            <input id="entry-region-concurrency" class="settings-control settings-number" type="number" min="1" step="1" value="8" inputmode="numeric" />
-                            <span>个</span>
-                          </span>
-                        </label>
-                        <div class="settings-row settings-database-row">
-                          <span>本地 GeoIP 数据库</span>
-                          <div class="settings-inline-actions">
-                            <span class="region-database-name" id="entry-geoip-database-name">内置 geoip.dat</span>
-                            <button class="settings-button" id="choose-entry-geoip-database" type="button">选择</button>
-                            <button class="settings-button" id="clear-entry-geoip-database" type="button" disabled>恢复</button>
-                          </div>
-                        </div>
-                      </section>
-                      <section class="test-settings-group link-detection-category">
-                        <h6 class="link-detection-category-heading"><span class="link-detection-category-name">类型检测</span><input id="node-test-entry-type-enabled" class="settings-toggle" type="checkbox" checked aria-label="启用入口类型检测" /></h6>
-                        <div class="settings-row"><span>识别范围</span><span>CF / 非 CF</span></div>
-                      </section>
 
-                  </section>
-                  <section class="test-settings-group" id="node-test-exit-settings" data-settings-content="node-test-exit-settings" aria-label="出口检测">
-                      <section class="test-settings-group link-detection-category">
-                        <h6 class="link-detection-category-heading"><span class="link-detection-category-name">IP 检测</span><input id="node-test-exit-ip-enabled" class="settings-toggle" type="checkbox" checked aria-label="启用出口 IP 检测" /></h6>
-                        <label class="settings-row">
-                          <span>出口 IP 地址族</span>
-                          <select id="node-test-exit-ip-family" class="settings-control settings-select">
-                            <option value="auto">自动匹配节点地址</option>
-                            <option value="ipv4">仅 IPv4</option>
-                            <option value="ipv6">仅 IPv6</option>
-                          </select>
-                        </label>
-                        <div class="settings-row settings-row-wide">
-                          <span>IP 查询源与优先级</span>
-                          <div id="node-test-exit-ip-sources" class="exit-ip-sources" role="group" aria-label="出口 IP 查询源"></div>
-                        </div>
-                        <label class="settings-row">
-                          <span>单源查询超时</span>
-                          <span class="settings-value">
-                            <input id="node-test-exit-ip-timeout" class="settings-control settings-number" type="number" min="1000" max="30000" step="500" value="10000" inputmode="numeric" />
-                            <span>ms</span>
-                          </span>
-                        </label>
-                        <label class="settings-row">
-                          <span>单源失败重试</span>
-                          <span class="settings-value">
-                            <input id="node-test-exit-ip-retries" class="settings-control settings-number" type="number" min="0" max="5" step="1" value="0" inputmode="numeric" />
-                            <span>次</span>
-                          </span>
-                        </label>
-                        <label class="settings-row">
-                          <span>出口并发</span>
-                          <span class="settings-value settings-value-concurrency">
-                            <input id="node-test-exit-concurrency" class="settings-control settings-number" type="number" min="1" max="100" step="1" value="30" inputmode="numeric" />
-                            <select id="node-test-exit-concurrency-mode" class="settings-control settings-concurrency-mode" aria-label="出口检测并发单位">
-                              <option value="percent" selected>%</option>
-                              <option value="count">个</option>
-                            </select>
-                          </span>
-                        </label>
-                      </section>
-                      <section class="test-settings-group link-detection-category">
-                        <h6 class="link-detection-category-heading"><span class="link-detection-category-name">地区检测</span><input id="node-test-exit-region-enabled" class="settings-toggle" type="checkbox" checked aria-label="启用出口地区检测" /></h6>
-                        <div class="region-lookup-methods" id="exit-region-methods" role="group" aria-label="出口地区查询方式"></div>
-                        <label class="settings-row">
-                          <span>地区查询并发</span>
-                          <span class="settings-value">
-                            <input id="exit-region-concurrency" class="settings-control settings-number" type="number" min="1" step="1" value="8" inputmode="numeric" />
-                            <span>个</span>
-                          </span>
-                        </label>
-                        <div class="settings-row settings-database-row">
-                          <span>本地 GeoIP 数据库</span>
-                          <div class="settings-inline-actions">
-                            <span class="region-database-name" id="exit-geoip-database-name">内置 geoip.dat</span>
-                            <button class="settings-button" id="choose-exit-geoip-database" type="button">选择</button>
-                            <button class="settings-button" id="clear-exit-geoip-database" type="button" disabled>恢复</button>
-                          </div>
-                        </div>
-                      </section>
-                      <section class="test-settings-group link-detection-category">
-                        <h6 class="link-detection-category-heading"><span class="link-detection-category-name">类型检测</span><input id="node-test-exit-type-enabled" class="settings-toggle" type="checkbox" checked aria-label="启用出口类型检测" /></h6>
-                        <div class="settings-row"><span>识别范围</span><span>CF / 非 CF</span></div>
-                      </section>
-                  </section>
+<section class="settings-pane" id="settings-pane-ip-link-test" role="region" aria-label="IP 与链路测试" data-settings-pane="ip-link-test" tabindex="0" hidden>
+  <div class="settings-pane-sections">
+    <section id="node-test-entry-settings" data-settings-content="node-test-entry-settings" aria-label="入口检测">
+      <div class="settings-group">
+        <label class="settings-row settings-switch-row">
+          <span>入口 IP 检测</span>
+          <input id="node-test-entry-ip-enabled" class="settings-switch" type="checkbox" role="switch" aria-controls="node-test-entry-ip-options" />
+        </label>
+        <fieldset class="settings-fieldset" id="node-test-entry-ip-options" aria-label="入口 IP 检测参数">
+          <div class="settings-row" id="node-test-entry-dns-mode"><label>DNS 查询方式</label></div>
+          <label class="settings-row" id="node-test-entry-dns-url-row" hidden>
+            <span>自定义 DoH 地址</span>
+            <input id="node-test-entry-dns-url" class="settings-control settings-text" type="url" spellcheck="false" />
+          </label>
+          <div class="settings-row" id="node-test-entry-ip-family"><label>入口 IP 地址族</label></div>
+          <div class="settings-row" id="node-test-entry-dns-timeout"><label>DNS 查询超时</label></div>
+          <div class="settings-row" id="node-test-entry-dns-retries"><label>失败重试</label></div>
+        </fieldset>
+      </div>
+      <div class="settings-group">
+        <label class="settings-row settings-switch-row">
+          <span>入口地区检测</span>
+          <input id="node-test-entry-region-enabled" class="settings-switch" type="checkbox" role="switch" aria-controls="entry-region-options" />
+        </label>
+<!--#include src/modules/location/ui/settings-entry.html -->
+      </div>
+      <div class="settings-group">
+        <label class="settings-row settings-switch-row">
+          <span>入口类型检测（CF / 非 CF）</span>
+          <input id="node-test-entry-type-enabled" class="settings-switch" type="checkbox" role="switch" />
+        </label>
+        <fieldset class="settings-fieldset" id="node-test-entry-scheduling" aria-label="入口检测调度">
+          <div class="settings-row" id="node-test-entry-concurrency"><label>入口检测并发</label></div>
+        </fieldset>
+      </div>
+    </section>
 
-                  <section class="test-settings-group" id="node-test-unlock-settings" data-settings-content="node-test-unlock-settings" aria-label="流媒体与 AI 解锁">
-                    <label class="settings-row">
-                      <span>节点并发</span>
-                      <span class="settings-value settings-value-concurrency">
-                        <input id="node-test-unlock-concurrency" class="settings-control settings-number" type="number" min="1" max="512" step="1" value="30" inputmode="numeric" />
-                        <select id="node-test-unlock-concurrency-mode" class="settings-control settings-concurrency-mode" aria-label="??????????">
-                          <option value="percent" selected>%</option>
-                          <option value="count">个</option>
-                        </select>
-                      </span>
-                    </label>
-                    <label class="settings-row">
-                      <span>服务请求并发</span>
-                      <span class="settings-value">
-                        <input id="node-test-unlock-request-concurrency" class="settings-control settings-number" type="number" min="1" max="12" step="1" value="4" inputmode="numeric" />
-                        <span>个</span>
-                      </span>
-                    </label>
-                    <label class="settings-row">
-                      <span>服务请求超时</span>
-                      <span class="settings-value">
-                        <input id="node-test-service-timeout" class="settings-control settings-number" type="number" min="1000" max="120000" step="1000" value="3000" inputmode="numeric" />
-                        <span>ms</span>
-                      </span>
-                    </label>
-                    <div class="test-service-options" id="node-test-unlock-services"></div>
-                  </section>
-                </div>
+    <section id="node-test-exit-settings" data-settings-content="node-test-exit-settings" aria-label="出口检测">
+      <div class="settings-group">
+        <label class="settings-row settings-switch-row">
+          <span>出口 IP 检测</span>
+          <input id="node-test-exit-ip-enabled" class="settings-switch" type="checkbox" role="switch" aria-controls="node-test-exit-ip-options" />
+        </label>
+        <fieldset class="settings-fieldset" id="node-test-exit-ip-options" aria-label="出口 IP 检测参数">
+          <div class="settings-row" id="node-test-exit-ip-family"><label>出口 IP 地址族</label></div>
+          <div class="settings-row settings-row-list">
+            <span id="node-test-exit-ip-sources-label">IP 查询源与优先级</span>
+            <ul id="node-test-exit-ip-sources" class="settings-ordered-list" aria-labelledby="node-test-exit-ip-sources-label" aria-describedby="node-test-exit-ip-order-help"></ul>
+            <p class="settings-description" id="node-test-exit-ip-order-help"></p>
+          </div>
+          <div class="settings-row" id="node-test-exit-ip-timeout"><label>单源查询超时</label></div>
+          <div class="settings-row" id="node-test-exit-ip-retries"><label>单源失败重试</label></div>
+        </fieldset>
+      </div>
+      <div class="settings-group">
+        <label class="settings-row settings-switch-row">
+          <span>出口地区检测</span>
+          <input id="node-test-exit-region-enabled" class="settings-switch" type="checkbox" role="switch" aria-controls="exit-region-options" />
+        </label>
+<!--#include src/modules/location/ui/settings-exit.html -->
+      </div>
+      <div class="settings-group">
+        <label class="settings-row settings-switch-row">
+          <span>出口类型检测（CF / 非 CF）</span>
+          <input id="node-test-exit-type-enabled" class="settings-switch" type="checkbox" role="switch" />
+        </label>
+        <fieldset class="settings-fieldset" id="node-test-exit-scheduling" aria-label="出口检测调度">
+          <div class="settings-row" id="node-test-exit-concurrency"><label>出口检测并发</label></div>
+        </fieldset>
+      </div>
+    </section>
 
-              </div>
-            </section>
+    <section id="node-test-unlock-settings" data-settings-content="node-test-unlock-settings" aria-label="流媒体与 AI 解锁">
+      <div class="settings-row" id="node-test-unlock-concurrency"><label>节点并发</label></div>
+      <div class="settings-row" id="node-test-unlock-request-concurrency"><label>服务请求并发</label></div>
+      <div class="settings-row" id="node-test-service-timeout"><label>服务请求超时</label></div>
+      <div class="settings-options" id="node-test-unlock-services" role="group" aria-label="解锁检测服务"></div>
+      <p class="settings-feedback" id="node-test-unlock-feedback" role="status"></p>
+    </section>
+  </div>
+</section>

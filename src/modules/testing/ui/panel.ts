@@ -25,12 +25,12 @@ export function initNodeTestUi(
   const scheduler = createTestScheduler(execute);
   const setStatus = (text: string) => { status.textContent = text; };
   let settings = initial;
-  const { readSettings } = bindTestSettings(initial, next => {
+  bindTestSettings(initial, next => {
     settings = next;
     saveSettings(settings);
     refreshButtons(options.getEntries().length > 0);
     options.onResultsChanged();
-  }, setStatus);
+  });
 
   function refreshButtons(enabled: boolean): void {
     for (const button of buttons) {
@@ -41,11 +41,9 @@ export function initNodeTestUi(
 
   async function run(kind: NodeTestKind): Promise<void> {
     const entries = options.getEntries();
-    settings = readSettings();
     const label = kindLabel(kind);
     const result = await scheduler.run(kind, entries, settings, {
       onStarted() {
-        saveSettings(settings);
         options.onTestStarted(kind);
         refreshButtons(true);
         setStatus("");

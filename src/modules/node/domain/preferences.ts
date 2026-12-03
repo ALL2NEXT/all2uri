@@ -1,17 +1,17 @@
+
+import { normalizeIntegerSetting, type IntegerSetting } from "../../../shared/model/numeric-setting.ts";
 import type { CleaningSettings } from "./model.ts";
 
-export const DEFAULT_CLEANING_SETTINGS: CleaningSettings = {
-  tcpingFailureThresholdMs: 1_000,
-  url204FailureThresholdMs: 1_000,
-  bandwidthFailureThresholdMbps: 1,
-};
+export const CLEANING_THRESHOLD_SETTINGS = {
+  tcpingFailureThresholdMs: { min: 1, max: 120_000, defaultValue: 1_000 },
+  url204FailureThresholdMs: { min: 1, max: 120_000, defaultValue: 1_000 },
+  bandwidthFailureThresholdMbps: { min: 1, max: 10_000, defaultValue: 1 },
+} satisfies Record<keyof CleaningSettings, IntegerSetting>;
 
-export function normalizeCleaningThreshold(
-  value: unknown,
-  fallback: number,
-  maximum: number,
-): number {
-  const parsed = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(parsed)) return fallback;
-  return Math.min(maximum, Math.max(1, Math.round(parsed)));
+export function normalizeCleaningSettings(input: Partial<Record<keyof CleaningSettings, unknown>> = {}): CleaningSettings {
+  return {
+    tcpingFailureThresholdMs: normalizeIntegerSetting(input.tcpingFailureThresholdMs, CLEANING_THRESHOLD_SETTINGS.tcpingFailureThresholdMs),
+    url204FailureThresholdMs: normalizeIntegerSetting(input.url204FailureThresholdMs, CLEANING_THRESHOLD_SETTINGS.url204FailureThresholdMs),
+    bandwidthFailureThresholdMbps: normalizeIntegerSetting(input.bandwidthFailureThresholdMbps, CLEANING_THRESHOLD_SETTINGS.bandwidthFailureThresholdMbps),
+  };
 }

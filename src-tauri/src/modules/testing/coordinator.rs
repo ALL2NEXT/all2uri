@@ -13,6 +13,7 @@ use crate::infrastructure::engine::{CoreKind, CoreProcess};
 
 const DEFAULT_TEST_TIMEOUT_MS: u64 = 10_000;
 const DEFAULT_TCPING_TIMEOUT_MS: u64 = 2_000;
+const DEFAULT_ENTRY_DNS_TIMEOUT_MS: u64 = 5_000;
 const DEFAULT_204_WARMUP_TIMEOUT_MS: u64 = 4_000;
 const DEFAULT_204_MEASUREMENT_TIMEOUT_MS: u64 = 1_000;
 const DEFAULT_UNLOCK_SERVICE_TIMEOUT_MS: u64 = 3_000;
@@ -26,16 +27,17 @@ pub(super) async fn run_test(
     mut request: NodeTestRequest,
 ) -> Result<NodeTestResponse, String> {
     // 缺少前端参数时，后端回退值也与设置页默认值保持一致。
-    let default_timeout_ms = match request.kind.as_str() {
-        "tcping" => DEFAULT_TCPING_TIMEOUT_MS,
-        "url204" => DEFAULT_204_MEASUREMENT_TIMEOUT_MS,
-        "unlock" => DEFAULT_UNLOCK_SERVICE_TIMEOUT_MS,
-        _ => DEFAULT_TEST_TIMEOUT_MS,
+    let (default_timeout_ms, min_timeout_ms) = match request.kind.as_str() {
+        "tcping" => (DEFAULT_TCPING_TIMEOUT_MS, 500),
+        "entry" => (DEFAULT_ENTRY_DNS_TIMEOUT_MS, 1_000),
+        "url204" => (DEFAULT_204_MEASUREMENT_TIMEOUT_MS, 1_000),
+        "unlock" => (DEFAULT_UNLOCK_SERVICE_TIMEOUT_MS, 1_000),
+        _ => (DEFAULT_TEST_TIMEOUT_MS, 1_000),
     };
     let timeout_ms = request
         .timeout_ms
         .unwrap_or(default_timeout_ms)
-        .clamp(1_000, 120_000);
+        .clamp(min_timeout_ms, 120_000);
     if request.kind == "tcping" {
         return Ok(tcping(&request.server, request.port, timeout_ms).await);
     }

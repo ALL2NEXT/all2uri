@@ -1,3 +1,6 @@
+import { normalizeIntegerSetting, type IntegerSetting } from "../../../shared/model/numeric-setting.ts";
+import userAgents from "../../../shared/model/subscription-user-agents.json" with { type: "json" };
+
 export type FetchConcurrencyMode = "fixed" | "percent";
 
 export interface FetchConcurrencySetting {
@@ -13,8 +16,12 @@ export interface RemoteRequestSettings {
   skipCertificateVerification: boolean;
 }
 
-export const MIN_FETCH_CONCURRENCY = 1;
-export const MIN_REMOTE_TIMEOUT_SECONDS = 1;
+export const FETCH_CONCURRENCY_RULES = {
+  percent: { min: 1, max: 100, defaultValue: 10 },
+  fixed: { min: 1, defaultValue: 10 },
+} satisfies Record<FetchConcurrencyMode, IntegerSetting>;
+export const REDIRECT_LIMIT = { min: 0, defaultValue: 5 } satisfies IntegerSetting;
+export const REMOTE_TIMEOUT_SECONDS = { min: 1, defaultValue: 10 } satisfies IntegerSetting;
 export const MIN_REMOTE_BATCH_BYTES = 1024 * 1024;
 export const USER_AGENT_PRESETS: Readonly<Record<string, string>> = Object.fromEntries(userAgents);
 
@@ -33,13 +40,9 @@ export function resolveFetchConcurrency(
   setting: FetchConcurrencySetting,
   totalRequests: number,
 ): number {
-  if (setting.mode === "fixed")
-    return Math.min(setting.value, Math.max(1, totalRequests));
-  const requested = Math.max(
-    1,
-    Math.ceil((totalRequests * setting.value) / 100),
-  );
-  return Math.min(requested, Math.max(1, totalRequests));
+  const value = normalizeIntegerSetting(setting.value, FETCH_CONCURRENCY_RULES[setting.mode]);
+  const requested = setting.mode === "fixed" ? value : Math.ceil((totalRequests * value) / 100);
+  return Math.min(Math.max(1, requested), Math.max(1, totalRequests));
 }
 
 export function describeFetchConcurrency(
@@ -52,4 +55,3 @@ export function describeFetchConcurrency(
   }
   return `固定 ${setting.value} 个，本次实际并发 ${effective} 个`;
 }
-import userAgents from "../../../shared/model/subscription-user-agents.json" with { type: "json" };
