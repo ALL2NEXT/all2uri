@@ -11,17 +11,19 @@ interface OutputFilterDependencies {
   getOutputEntries: () => readonly NodeRow[];
   getCountryCode: (id: string) => string | null;
   initial: OutputFilter;
+  initialEnabled: boolean;
   saveOutputFilter: (filter: OutputFilter) => void;
+  saveEnabled: (enabled: boolean) => void;
   renderOutputFilter: () => void;
-  showToast: (message: string, isError?: boolean) => void;
 }
 
 export function createOutputFilter({
-  dom, getOutputEntries, getCountryCode, initial, saveOutputFilter, renderOutputFilter, showToast,
+  dom, getOutputEntries, getCountryCode, initial, initialEnabled, saveOutputFilter, saveEnabled, renderOutputFilter,
 }: OutputFilterDependencies) {
   let outputFilter = initial;
-  const draft = { ...initial };
+  let filterEnabled = initialEnabled;
   function getFilteredOutputEntries(): NodeRow[] {
+    if (!filterEnabled) return [...getOutputEntries()];
     return getOutputEntries().filter(entry => matchesOutputFilter(entry.protocol, getCountryCode(entry.id), outputFilter));
   }
 
@@ -32,14 +34,14 @@ export function createOutputFilter({
   }
 
   function isOutputFilterActive(): boolean {
-    return outputFilter.protocolsEnabled || outputFilter.countriesEnabled;
+    return filterEnabled &&
+      (outputFilter.protocolsEnabled || outputFilter.countriesEnabled);
   }
 
   function availableOutputRegionCodes(): string[] {
     return [
       ...new Set([
         ...outputFilter.countries,
-        ...draft.countries,
         ...getOutputEntries().map((entry) => getCountryCode(entry.id) ?? UNKNOWN_REGION_CODE),
       ]),
     ].sort((left, right) => {
@@ -50,18 +52,19 @@ export function createOutputFilter({
   }
 
   function updateSettingsSummaries() {
-    dom.outputFilterProtocolSummary.textContent = !draft.protocolsEnabled
+    dom.outputFilterProtocolSummary.textContent = !outputFilter.protocolsEnabled
       ? "未启用"
-      : draft.protocols.length ? `已选 ${draft.protocols.length} 种协议` : "未选择协议";
-    dom.outputFilterRegionSummary.textContent = !draft.countriesEnabled
+      : outputFilter.protocols.length ? `已选 ${outputFilter.protocols.length} 种协议` : "未选择协议";
+    dom.outputFilterRegionSummary.textContent = !outputFilter.countriesEnabled
       ? "未启用"
-      : draft.countries.length ? `已选 ${draft.countries.length} 个地区` : "未选择地区";
+      : outputFilter.countries.length ? `已选 ${outputFilter.countries.length} 个地区` : "未选择地区";
   }
 
-  function updateDraft(patch: Partial<OutputFilter>) {
-    Object.assign(draft, patch);
+  function updateOutputFilter(patch: Partial<OutputFilter>) {
+    outputFilter = { ...outputFilter, ...patch };
+    saveOutputFilter(outputFilter);
     updateSettingsSummaries();
-    dom.outputFilterFeedback.textContent = "";
+    renderOutputFilter();
   }
 
   function renderOptions<Value extends string>(
@@ -84,43 +87,38 @@ export function createOutputFilter({
   }
 
   function renderOutputFilterSettingsOptions() {
-    renderOptions(dom.outputFilterProtocolOptions, OUTPUT_PROTOCOLS, draft.protocols,
-      (protocols) => updateDraft({ protocols }));
+    renderOptions(dom.outputFilterProtocolOptions, OUTPUT_PROTOCOLS, outputFilter.protocols,
+      (protocols) => updateOutputFilter({ protocols }));
     const regionCodes = availableOutputRegionCodes();
     const regions = regionCodes.map((code) => ({ value: code, label: `${countryNameForCode(code)} · ${code}` }));
-    renderOptions(dom.outputFilterRegionOptions, regions, draft.countries, (countries) => updateDraft({ countries }));
+    renderOptions(dom.outputFilterRegionOptions, regions, outputFilter.countries,
+      (countries) => updateOutputFilter({ countries }));
     if (!regionCodes.length) {
       const empty = document.createElement("p");
       empty.className = "settings-description";
       empty.textContent = "完成节点转换后，这里会显示识别到的地区。";
       dom.outputFilterRegionOptions.append(empty);
     }
-    dom.outputFilterFeedback.textContent = "";
     updateSettingsSummaries();
   }
 
-  function applyOutputFilter() {
-    outputFilter = { ...draft };
-    saveOutputFilter(outputFilter);
-    renderOutputFilter();
-    dom.outputFilterFeedback.textContent = "筛选已应用";
-    showToast("筛选已应用");
-  }
-
   function bindEvents() {
-    dom.outputFilterApplyButton.addEventListener("click", applyOutputFilter);
-    dom.outputFilterSettingsApply.addEventListener("click", applyOutputFilter);
-    bindSettingSwitch(dom.outputFilterProtocolEnabled, draft.protocolsEnabled,
-      (protocolsEnabled) => updateDraft({ protocolsEnabled }));
-    bindSettingSwitch(dom.outputFilterRegionEnabled, draft.countriesEnabled,
-      (countriesEnabled) => updateDraft({ countriesEnabled }));
+    bindSettingSwitch(dom.outputFilterEnabled, filterEnabled, (enabled) => {
+      filterEnabled = enabled;
+      saveEnabled(enabled);
+      renderOutputFilter();
+    });
+    bindSettingSwitch(dom.outputFilterProtocolEnabled, outputFilter.protocolsEnabled,
+      (protocolsEnabled) => updateOutputFilter({ protocolsEnabled }));
+    bindSettingSwitch(dom.outputFilterRegionEnabled, outputFilter.countriesEnabled,
+      (countriesEnabled) => updateOutputFilter({ countriesEnabled }));
   }
 
   return {
     getFilteredOutputEntries,
     getFilteredOutputUris,
     isOutputFilterActive,
-    isCountryFilterEnabled: () => outputFilter.countriesEnabled,
+    isCountryFilterEnabled: () => filterEnabled && outputFilter.countriesEnabled,
     renderOutputFilterSettingsOptions,
     updateSettingsSummaries,
     bindEvents,

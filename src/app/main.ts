@@ -37,7 +37,6 @@ function mountApp() {
     getTesting: () => testing,
     getRegions: (): RegionView => regions,
     onRendered: refreshResultControls,
-    showToast: status.showToast,
   });
   const testing: ReturnType<typeof mountTesting> = mountTesting({
     getEntries: output.getFilteredOutputEntries,

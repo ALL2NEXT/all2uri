@@ -1,7 +1,13 @@
 <section class="settings-page-group" data-settings-group aria-labelledby="settings-filter-title">
       <h3 class="settings-group-title" id="settings-filter-title" data-settings-search>结果筛选</h3>
 
-      <p class="settings-description">修改筛选规则后，选择「应用筛选」更新结果表。</p>
+      <p class="settings-description">筛选条件更改后会立即生效，并自动保存。</p>
+
+      <label class="settings-row settings-switch-row">
+        <span id="output-filter-enabled-title">启用结果筛选</span>
+        <span class="settings-summary">关闭时显示全部节点</span>
+        <input class="settings-switch" id="output-filter-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-enabled-title" />
+      </label>
 
       <div class="settings-filter-group">
         <label class="settings-row settings-switch-row">
@@ -19,9 +25,5 @@
           <input class="settings-switch" id="output-filter-region-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-region-title" aria-controls="output-filter-region-options" />
         </label>
         <fieldset class="settings-fieldset settings-options" id="output-filter-region-options" aria-label="地区" data-settings-collapse></fieldset>
-      </div>
-      <div class="settings-apply-actions">
-        <span class="settings-feedback" id="output-filter-feedback" role="status"></span>
-        <button class="primary-button compact" id="output-filter-settings-apply" type="button">应用筛选</button>
       </div>
     </section>

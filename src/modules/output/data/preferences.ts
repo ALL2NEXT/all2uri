@@ -5,8 +5,11 @@ import { OUTPUT_COLUMN_MIN_WIDTH, OUTPUT_PROTOCOLS } from "../domain/columns.ts"
 import type { OutputFilter } from "../domain/filter.ts";
 
 const OUTPUT_FILTER_STORAGE_KEY = "all2uri.output-filter";
+const OUTPUT_FILTER_ENABLED_STORAGE_KEY = "all2uri.output-filter-enabled.v1";
 const OUTPUT_COLUMN_WIDTHS_STORAGE_KEY =
   "all2uri.output-table-column-widths.v2";
+const OUTPUT_COLUMN_AUTO_FIT_STORAGE_KEY =
+  "all2uri.output-table-auto-fit-enabled.v1";
 const OUTPUT_COLUMN_VISIBILITY_STORAGE_KEY =
   "all2uri.output-table-column-visibility.v1";
 const OUTPUT_COLUMN_GROUP_VISIBILITY_STORAGE_KEY =
@@ -68,6 +71,19 @@ export function saveOutputFilter(filter: OutputFilter) {
   );
 }
 
+export function loadOutputFilterEnabled(): boolean {
+  try {
+    const stored = readPreference(OUTPUT_FILTER_ENABLED_STORAGE_KEY);
+    return stored === null ? true : stored === "true";
+  } catch {
+    return true;
+  }
+}
+
+export function saveOutputFilterEnabled(enabled: boolean) {
+  writePreference(OUTPUT_FILTER_ENABLED_STORAGE_KEY, String(enabled));
+}
+
 export function loadOutputColumnWidths(): Record<string, number> {
   try {
     const storedWidths = readPreference(
@@ -106,6 +122,19 @@ export function saveOutputColumnWidths(widths: Record<string, number>) {
     OUTPUT_COLUMN_WIDTHS_STORAGE_KEY,
     JSON.stringify(widths),
   );
+}
+
+export function loadOutputColumnAutoFitEnabled(): boolean {
+  try {
+    const stored = readPreference(OUTPUT_COLUMN_AUTO_FIT_STORAGE_KEY);
+    return stored === null ? true : stored === "true";
+  } catch {
+    return true;
+  }
+}
+
+export function saveOutputColumnAutoFitEnabled(enabled: boolean) {
+  writePreference(OUTPUT_COLUMN_AUTO_FIT_STORAGE_KEY, String(enabled));
 }
 
 export function loadOutputColumnVisibility(): Record<string, boolean> {

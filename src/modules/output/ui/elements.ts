@@ -5,8 +5,8 @@ export function getOutputElements() {
     outputColumnVisibilityGroups: Array.from(
       document.querySelectorAll<HTMLDivElement>("[data-output-column-group]"),
     ),
-    outputColumnAutoFitButton: getElement<HTMLButtonElement>(
-      "output-column-auto-fit-button",
+    outputColumnAutoFitEnabled: getElement<HTMLInputElement>(
+      "output-column-auto-fit-enabled",
     ),
     outputTableWrap: getElement<HTMLDivElement>("output-table-wrap"),
     outputTable: getElement<HTMLTableElement>("output-table"),
@@ -14,14 +14,10 @@ export function getOutputElements() {
     outputTableHead: getElement<HTMLTableSectionElement>("output-table-head"),
     outputTableBody: getElement<HTMLTableSectionElement>("output-table-body"),
     outputTableFoot: getElement<HTMLTableSectionElement>("output-table-foot"),
-    outputFilterApplyButton: getElement<HTMLButtonElement>(
-      "output-filter-apply-button",
-    ),
-    outputFilterSettingsApply: getElement<HTMLButtonElement>("output-filter-settings-apply"),
-    outputFilterFeedback: getElement("output-filter-feedback"),
     outputFilterProtocolEnabled: getElement<HTMLInputElement>(
       "output-filter-protocol-enabled",
     ),
+    outputFilterEnabled: getElement<HTMLInputElement>("output-filter-enabled"),
     outputFilterProtocolOptions: getElement<HTMLFieldSetElement>(
       "output-filter-protocol-options",
     ),

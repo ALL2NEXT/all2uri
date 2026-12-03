@@ -2,11 +2,14 @@ import type { OutputElements } from "./elements.ts";
 import type { NodeRow } from "../../node/api.ts";
 import type { OutputTableColumn } from "./column.ts";
 import { OUTPUT_COLUMN_MIN_WIDTH } from "../domain/columns.ts";
+import { bindSettingSwitch } from "../../../shared/ui/settings-controls.ts";
 
 interface OutputLayoutDependencies {
   dom: OutputElements;
   initialWidths: Record<string, number>;
   saveOutputColumnWidths: (widths: Record<string, number>) => void;
+  initialAutoFitEnabled: boolean;
+  saveAutoFitEnabled: (enabled: boolean) => void;
   getRenderedOutputColumns: () => OutputTableColumn[];
   getFilteredOutputEntries: () => readonly NodeRow[];
   renderOutputTableRow: (
@@ -18,7 +21,7 @@ interface OutputLayoutDependencies {
 }
 
 export function createOutputLayout({
-  dom, initialWidths, saveOutputColumnWidths,
+  dom, initialWidths, saveOutputColumnWidths, initialAutoFitEnabled, saveAutoFitEnabled,
   getRenderedOutputColumns,
   getFilteredOutputEntries,
   renderOutputTableRow,
@@ -34,6 +37,8 @@ export function createOutputLayout({
   }
 
   const outputColumnWidths = { ...initialWidths };
+  let autoFitEnabled = initialAutoFitEnabled;
+  let autoFitTimer: number | null = null;
   let outputColumnResizeState: OutputColumnResizeState | null = null;
   function applyOutputColumnWidths() {
     const columns = Array.from(
@@ -83,6 +88,9 @@ export function createOutputLayout({
 
   // 参考 v2rayN 的 Auto 列宽行为，用隐藏表格测量当前筛选结果并保存自适应宽度。
   function autoFitOutputColumnWidths() {
+    const entries = getFilteredOutputEntries();
+    if (!entries.length) return;
+
     const wrapper = document.createElement("div");
     wrapper.className = "output-table-wrap output-table-autofit-staging";
     wrapper.setAttribute("aria-hidden", "true");
@@ -112,7 +120,6 @@ export function createOutputLayout({
     const body = table.tBodies[0];
     if (!body) return;
     const rows = document.createDocumentFragment();
-    const entries = getFilteredOutputEntries();
     for (let index = 0; index < entries.length; index += 1) {
       rows.append(renderOutputTableRow(entries[index]!, index));
     }
@@ -159,6 +166,28 @@ export function createOutputLayout({
 
     applyOutputColumnWidths();
     saveOutputColumnWidths(outputColumnWidths);
+  }
+
+  function scheduleAutoFitOutputColumnWidths() {
+    if (!autoFitEnabled) return;
+    if (autoFitTimer !== null) window.clearTimeout(autoFitTimer);
+    autoFitTimer = window.setTimeout(() => {
+      autoFitTimer = null;
+      if (autoFitEnabled) autoFitOutputColumnWidths();
+    }, 200);
+  }
+
+  function bindAutoFitSetting() {
+    bindSettingSwitch(dom.outputColumnAutoFitEnabled, autoFitEnabled, (enabled) => {
+      autoFitEnabled = enabled;
+      saveAutoFitEnabled(enabled);
+      if (enabled) {
+        scheduleAutoFitOutputColumnWidths();
+      } else if (autoFitTimer !== null) {
+        window.clearTimeout(autoFitTimer);
+        autoFitTimer = null;
+      }
+    });
   }
 
   function bindOutputTableColumnResizers() {
@@ -237,6 +266,7 @@ export function createOutputLayout({
     });
 
     applyOutputColumnWidths();
+    bindAutoFitSetting();
     dom.outputTableWrap.addEventListener("scroll", handleOutputTableScroll, {
       passive: true,
     });
@@ -247,6 +277,9 @@ export function createOutputLayout({
   }
 
 
-  dom.outputColumnAutoFitButton.addEventListener("click", autoFitOutputColumnWidths);
-  return { bindOutputTableColumnResizers, applyOutputColumnWidths };
+  return {
+    bindOutputTableColumnResizers,
+    applyOutputColumnWidths,
+    scheduleAutoFitOutputColumnWidths,
+  };
 }
