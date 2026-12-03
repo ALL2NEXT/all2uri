@@ -10,17 +10,13 @@ export function getNodeElements() {
     cleanRegionsOptions: getElement<HTMLFieldSetElement>("clean-region-options"),
     cleanRegionsSearch: getElement<HTMLInputElement>("clean-region-search"),
     cleanRegionsSummary: getElement<HTMLSpanElement>("clean-regions-summary"),
-    cleanByListButton: getElement<HTMLButtonElement>("clean-by-list-button"),
+    cleanNodesButton: getElement<HTMLButtonElement>("clean-nodes-button"),
+    cleanFailedEnabled: getElement<HTMLInputElement>("clean-failed-enabled"),
+    cleanDuplicatesEnabled: getElement<HTMLInputElement>("clean-duplicates-enabled"),
     cleanTcpingThreshold: getElement("clean-tcping-threshold"),
     cleanUrl204Threshold: getElement("clean-url204-threshold"),
     cleanBandwidthThreshold: getElement(
       "clean-bandwidth-threshold",
-    ),
-    cleanFailedNodesButton: getElement<HTMLButtonElement>(
-      "clean-failed-nodes-button",
-    ),
-    cleanDuplicateNodesButton: getElement<HTMLButtonElement>(
-      "clean-duplicate-nodes-button",
     ),
   };
 }

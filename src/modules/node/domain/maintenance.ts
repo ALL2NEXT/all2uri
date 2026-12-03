@@ -49,10 +49,14 @@ export function duplicateRowIds(rows: readonly NodeRow[]): string[] {
   return duplicates;
 }
 
-/** 验证手动名单清洗是否配置了至少一个完整条件。 */
+/** 验证清洗已启用至少一项规则，并检查已启用的名单条件是否完整。 */
 export function cleaningRulesError(rules: NodeCleaningRules): string | null {
-  if (!rules.protocolsEnabled && !rules.regionsEnabled)
-    return "请先启用协议名单或地区名单";
+  if (
+    !rules.protocolsEnabled &&
+    !rules.regionsEnabled &&
+    !rules.failedTestsEnabled &&
+    !rules.duplicatesEnabled
+  ) return "请先在节点清洗设置中启用至少一项规则";
   if (rules.protocolsEnabled && !rules.protocols.length)
     return "协议名单已启用，请至少选择一个协议";
   if (rules.regionsEnabled && !rules.regions.length)

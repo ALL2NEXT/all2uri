@@ -1,7 +1,7 @@
 <section class="settings-pane" id="settings-pane-cleaning" data-settings-pane="cleaning" aria-labelledby="settings-cleaning-title" hidden>
   <header class="settings-page-header">
     <h2 id="settings-cleaning-title" data-settings-search>节点清洗</h2>
-    <p>配置控制面板中的手动清洗操作。协议和地区名单只在点击“按名单清洗节点”时执行。</p>
+    <p>启用需要执行的清洗规则后，在控制面板点击“清洗节点”统一执行。</p>
   </header>
 
   <div class="settings-page-groups">
@@ -37,9 +37,24 @@
       <h3 class="settings-group-title" id="settings-clean-failed-title" data-settings-search>删除测试不合格节点</h3>
 
       <p class="settings-description">测试失败、延迟超过阈值或带宽低于阈值的节点视为不合格。未测试、不具备测试条件或单项解锁未通过的节点会保留。</p>
+      <label class="settings-row settings-switch-row">
+        <span id="clean-failed-enabled-title">启用测试不合格清洗</span>
+        <span class="settings-summary">清洗按钮执行</span>
+        <input class="settings-switch" id="clean-failed-enabled" type="checkbox" role="switch" aria-labelledby="clean-failed-enabled-title" />
+      </label>
       <div class="settings-row" id="clean-tcping-threshold"><label>TCPing 不合格阈值</label></div>
       <div class="settings-row" id="clean-url204-threshold"><label>204 URL 不合格阈值</label></div>
       <div class="settings-row" id="clean-bandwidth-threshold"><label>带宽低速阈值</label></div>
+    </section>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-duplicate-title">
+      <h3 class="settings-group-title" id="settings-clean-duplicate-title" data-settings-search>删除重复节点</h3>
+      <p class="settings-description">启用后，清洗按钮会按节点内容识别重复项，并保留每组第一条。</p>
+      <label class="settings-row settings-switch-row">
+        <span id="clean-duplicates-enabled-title">启用重复节点清洗</span>
+        <span class="settings-summary">清洗按钮执行</span>
+        <input class="settings-switch" id="clean-duplicates-enabled" type="checkbox" role="switch" aria-labelledby="clean-duplicates-enabled-title" />
+      </label>
     </section>
 
   </div>

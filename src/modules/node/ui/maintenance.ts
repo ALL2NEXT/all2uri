@@ -132,26 +132,22 @@ export function mountNodeMaintenance(
     (protocolsEnabled) => updateRules({ protocolsEnabled }));
   bindSettingSwitch(dom.cleanRegionsEnabled, cleaningRules.regionsEnabled,
     (regionsEnabled) => updateRules({ regionsEnabled }));
+  bindSettingSwitch(dom.cleanFailedEnabled, cleaningRules.failedTestsEnabled,
+    (failedTestsEnabled) => updateRules({ failedTestsEnabled }));
+  bindSettingSwitch(dom.cleanDuplicatesEnabled, cleaningRules.duplicatesEnabled,
+    (duplicatesEnabled) => updateRules({ duplicatesEnabled }));
   updateRuleSummaries();
 
   function cleaningIsBlocked(): boolean {
     return isRunning() || isRegionLookupRunning() || testing.isRunning();
   }
 
-  function removeOutputEntries(ids: string[]): void {
-    if (!ids.length) return;
-    nodes.remove(ids);
-    renderOutput();
-  }
-
   function refreshButtons(): void {
     const disabled = getOutputEntries().length === 0 || cleaningIsBlocked();
-    dom.cleanByListButton.disabled = disabled;
-    dom.cleanFailedNodesButton.disabled = disabled;
-    dom.cleanDuplicateNodesButton.disabled = disabled;
+    dom.cleanNodesButton.disabled = disabled;
   }
 
-  function deleteNodesByList(): void {
+  function cleanNodes(): void {
     if (cleaningIsBlocked()) {
       showToast("请等待当前转换、地区识别或节点测试完成", true);
       return;
@@ -161,47 +157,43 @@ export function mountNodeMaintenance(
       showToast(error, true);
       return;
     }
-    const ids = cleaningListRowIds(getOutputEntries(), getCountryCode, cleaningRules);
-    if (ids.length === 0) {
-      showToast("没有符合名单条件、需要清洗的节点");
+
+    const deletedIds = new Set<string>();
+    const details: string[] = [];
+    let remaining = [...getOutputEntries()];
+
+    if (cleaningRules.protocolsEnabled || cleaningRules.regionsEnabled) {
+      const ids = cleaningListRowIds(remaining, getCountryCode, cleaningRules);
+      ids.forEach((id) => deletedIds.add(id));
+      remaining = remaining.filter((entry) => !deletedIds.has(entry.id));
+      details.push(`${cleaningRules.mode === "whitelist" ? "白名单" : "黑名单"} ${ids.length} 个`);
+    }
+
+    if (cleaningRules.failedTestsEnabled) {
+      const ids = remaining
+        .filter((entry) => hasFailedTestResult(entry.id, testing.getResult, cleaningSettings))
+        .map((entry) => entry.id);
+      ids.forEach((id) => deletedIds.add(id));
+      remaining = remaining.filter((entry) => !deletedIds.has(entry.id));
+      details.push(`测试不合格 ${ids.length} 个`);
+    }
+
+    if (cleaningRules.duplicatesEnabled) {
+      const ids = duplicateRowIds(remaining);
+      ids.forEach((id) => deletedIds.add(id));
+      details.push(`重复节点 ${ids.length} 个`);
+    }
+
+    if (deletedIds.size === 0) {
+      showToast(`清洗完成，没有节点需要删除（${details.join("，")}）`);
       return;
     }
-    removeOutputEntries(ids);
-    showToast(`已按${cleaningRules.mode === "whitelist" ? "白名单" : "黑名单"}清洗 ${ids.length} 个节点`);
+
+    nodes.remove([...deletedIds]);
+    renderOutput();
+    showToast(`清洗完成：${details.join("，")}；共删除 ${deletedIds.size} 个节点`);
   }
 
-  function deleteFailedTestNodes(): void {
-    if (cleaningIsBlocked()) {
-      showToast("请等待当前转换、地区识别或节点测试完成", true);
-      return;
-    }
-    const failedIds = getOutputEntries()
-      .filter((entry) => hasFailedTestResult(entry.id, testing.getResult, cleaningSettings))
-      .map((entry) => entry.id);
-    if (failedIds.length === 0) {
-      showToast("没有测试不合格节点");
-      return;
-    }
-    removeOutputEntries(failedIds);
-    showToast(`已删除 ${failedIds.length} 个测试不合格节点`);
-  }
-
-  function deleteDuplicateOutputNodes(): void {
-    if (cleaningIsBlocked()) {
-      showToast("请等待当前转换、地区识别或节点测试完成", true);
-      return;
-    }
-    const duplicateIds = duplicateRowIds(getOutputEntries());
-    if (duplicateIds.length === 0) {
-      showToast("没有重复节点");
-      return;
-    }
-    removeOutputEntries(duplicateIds);
-    showToast(`已删除 ${duplicateIds.length} 个重复节点`);
-  }
-
-  dom.cleanByListButton.addEventListener("click", deleteNodesByList);
-  dom.cleanFailedNodesButton.addEventListener("click", deleteFailedTestNodes);
-  dom.cleanDuplicateNodesButton.addEventListener("click", deleteDuplicateOutputNodes);
+  dom.cleanNodesButton.addEventListener("click", cleanNodes);
   return { refreshButtons };
 }

@@ -41,5 +41,7 @@ export function normalizeNodeCleaningRules(
     protocols,
     regionsEnabled: input.regionsEnabled === true,
     regions,
+    failedTestsEnabled: input.failedTestsEnabled === true,
+    duplicatesEnabled: input.duplicatesEnabled === true,
   };
 }

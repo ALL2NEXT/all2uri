@@ -28,6 +28,8 @@ export interface NodeCleaningRules {
   protocols: ProxyProtocol[];
   regionsEnabled: boolean;
   regions: string[];
+  failedTestsEnabled: boolean;
+  duplicatesEnabled: boolean;
 }
 
 export function createNodeRow(
