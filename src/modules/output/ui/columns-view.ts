@@ -2,6 +2,7 @@ import type { NodeRow } from "../../node/api.ts";
 import type { NodeTestController, UnlockServiceDefinition } from "../../testing/api.ts";
 import type { RegionView } from "../../location/api.ts";
 import { OUTPUT_COLUMN_DEFAULT_WIDTHS, OUTPUT_PROTOCOLS } from "../domain/columns.ts";
+import { getProtocolLayers } from "../domain/protocol-layers.ts";
 import { textCell, type OutputTableColumn } from "./column.ts";
 import { createRegionCells } from "./region-cells.ts";
 import { createTestCells } from "./test-cells.ts";
@@ -51,13 +52,27 @@ export function createColumnProjection(
       ),
       makeColumn(
         "protocol",
-        "类型",
+        "协议",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.protocol,
         (entry) =>
           textCell(
             getProtocolLabel(entry.protocol),
             "output-table-protocol-cell",
           ),
+        "is-centered",
+      ),
+      makeColumn(
+        "securityLayer",
+        "安全层",
+        OUTPUT_COLUMN_DEFAULT_WIDTHS.securityLayer,
+        (entry) => textCell(getProtocolLayers(entry.node).security ?? "—", "is-centered"),
+        "is-centered",
+      ),
+      makeColumn(
+        "transport",
+        "传输方式",
+        OUTPUT_COLUMN_DEFAULT_WIDTHS.transport,
+        (entry) => textCell(getProtocolLayers(entry.node).transport ?? "—", "is-centered"),
         "is-centered",
       ),
       makeColumn(
