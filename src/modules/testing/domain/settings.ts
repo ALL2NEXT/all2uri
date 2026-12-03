@@ -114,6 +114,9 @@ export const UNLOCK_SERVICES: UnlockServiceDefinition[] = [
   { id: "spotify", name: "Spotify", category: "other" },
   { id: "wikipedia", name: "Wikipedia", category: "other" },
 ];
+export const UNLOCK_SERVICE_GROUPS = [
+  ["network", "网络状态"], ["ai", "AI 服务"], ["streaming", "流媒体"], ["other", "其他服务"],
+].map(([id, title]) => ({ id, title, services: UNLOCK_SERVICES.filter((service) => service.category === id) }));
 const LEGACY_DEFAULT_UNLOCK_IDS = [
   "google_cn", "chatgpt", "claude", "gemini", "netflix", "disney", "max", "prime",
   "youtube", "tiktok", "spotify", "wikipedia",

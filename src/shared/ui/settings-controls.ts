@@ -8,7 +8,10 @@ export function bindSettingSwitch(
   const target = input.getAttribute("aria-controls");
   const fieldset = target ? getElement<HTMLFieldSetElement>(target) : null;
   const syncDependent = () => {
-    if (fieldset) fieldset.disabled = !input.checked;
+    if (fieldset) {
+      fieldset.disabled = !input.checked;
+      if (fieldset.hasAttribute("data-settings-collapse")) fieldset.hidden = !input.checked;
+    }
   };
   input.checked = initial;
   syncDependent();

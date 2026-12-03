@@ -1,14 +1,24 @@
+<section class="settings-pane" id="settings-pane-cleaning" data-settings-pane="cleaning" aria-labelledby="settings-cleaning-title" hidden>
+  <header class="settings-page-header">
+    <h2 id="settings-cleaning-title" data-settings-search>节点清洗</h2>
+    <p>配置控制面板中的清洗操作。清洗仅处理当前筛选范围内的节点。</p>
+  </header>
 
-<section class="settings-pane" id="settings-pane-cleaning" role="region" aria-label="清洗" data-settings-pane="cleaning" tabindex="0" hidden>
-  <div class="settings-pane-sections">
-    <section id="settings-clean-failed-title" data-settings-content="settings-clean-failed-title" aria-label="删除测试不合格节点">
+  <div class="settings-page-groups">
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-failed-title">
+      <h3 class="settings-group-title" id="settings-clean-failed-title" data-settings-search>删除测试不合格节点</h3>
+
+      <p class="settings-description">测试失败、延迟超过阈值或带宽低于阈值的节点视为不合格。未测试、不具备测试条件或单项解锁未通过的节点会保留。</p>
       <div class="settings-row" id="clean-tcping-threshold"><label>TCPing 不合格阈值</label></div>
       <div class="settings-row" id="clean-url204-threshold"><label>204 URL 不合格阈值</label></div>
       <div class="settings-row" id="clean-bandwidth-threshold"><label>带宽低速阈值</label></div>
-      <p class="settings-description">“删除测试不合格节点”只检查当前筛选结果里的已测试节点：TCPing 或 204 URL 测试失败、延迟超过阈值，或带宽低于阈值时视为不合格。未测试或不具备测试条件的节点，以及单项解锁未通过的节点不会删除。</p>
     </section>
-    <section id="settings-clean-duplicates-title" data-settings-content="settings-clean-duplicates-title" aria-label="删除重复节点">
-      <p class="settings-description">控制面板中的“删除重复节点”处理当前筛选结果里的全部节点，包括没有可导出 URI 的节点；按协议、服务器、端口和连接参数判断重复，每组保留第一条。不会自动去重。</p>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-duplicates-title">
+      <h3 class="settings-group-title" id="settings-clean-duplicates-title" data-settings-search>删除重复节点</h3>
+
+      <p class="settings-description">按协议、服务器、端口和连接参数识别重复节点，每组保留第一条。点击控制面板中的「删除重复节点」时执行，包含无可导出 URI 的节点。</p>
     </section>
   </div>
 </section>

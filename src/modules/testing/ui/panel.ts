@@ -25,18 +25,19 @@ export function initNodeTestUi(
   const scheduler = createTestScheduler(execute);
   const setStatus = (text: string) => { status.textContent = text; };
   let settings = initial;
-  bindTestSettings(initial, next => {
+  const refreshEstimates = bindTestSettings(initial, next => {
     settings = next;
     saveSettings(settings);
-    refreshButtons(options.getEntries().length > 0);
+    refreshButtons();
     options.onResultsChanged();
   });
 
-  function refreshButtons(enabled: boolean): void {
+  function refreshButtons(total = options.getEntries().length): void {
     for (const button of buttons) {
-      button.disabled = !enabled || scheduler.isRunning() ||
+      button.disabled = total === 0 || scheduler.isRunning() ||
         !testEnabled(button.dataset.nodeTestKind ?? "", settings);
     }
+    refreshEstimates(total);
   }
 
   async function run(kind: NodeTestKind): Promise<void> {
@@ -45,7 +46,7 @@ export function initNodeTestUi(
     const result = await scheduler.run(kind, entries, settings, {
       onStarted() {
         options.onTestStarted(kind);
-        refreshButtons(true);
+        refreshButtons(entries.length);
         setStatus("");
       },
       onProgress(done, entryId) {
@@ -54,7 +55,7 @@ export function initNodeTestUi(
       },
     });
     if (!result) return;
-    refreshButtons(options.getEntries().length > 0);
+    refreshButtons();
     options.onTestProgress(entries.length, entries.length, `${label} 测试完成`);
     setStatus(`测试完成：成功 ${result.succeeded}，失败 ${result.failed}，不具备条件 ${result.unavailable}`);
     options.onResultsChanged();
@@ -64,7 +65,7 @@ export function initNodeTestUi(
     const kind = button.dataset.nodeTestKind as NodeTestKind | undefined;
     if (kind && TEST_KINDS.includes(kind)) button.addEventListener("click", () => void run(kind));
   }
-  refreshButtons(options.getEntries().length > 0);
+  refreshButtons();
 
   return {
     getResult: scheduler.getResult,

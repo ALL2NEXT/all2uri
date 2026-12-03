@@ -1,109 +1,139 @@
 import type { SettingsElements } from "./elements.ts";
+import { findSettings, visibleSearchTarget } from "./search.ts";
 
 export function createSettingsNavigation(
   dom: SettingsElements,
-  renderColumnVisibilityOptions: () => void,
+  storedCategory: string | null,
+  rememberCategory: (category: string) => void,
+  onCategoryOpen: (category: string) => void,
 ) {
-  function filterSettingsHome() {
-    const query = dom.settingsHomeSearch.value.trim().toLocaleLowerCase();
-    let visibleCount = 0;
-    for (const card of dom.settingsTabs) {
-      const matches =
-        card.textContent?.toLocaleLowerCase().includes(query) ?? false;
-      card.hidden = !matches;
-      if (matches) visibleCount += 1;
-    }
-    dom.settingsHomeEmpty.hidden = visibleCount > 0;
+  const firstCategory = dom.categories[0].dataset.settingsCategory!;
+  let category = dom.categories.some((button) => button.dataset.settingsCategory === storedCategory)
+    ? storedCategory!
+    : firstCategory;
+  let highlight: HTMLElement | null = null;
+
+  function clearHighlight() {
+    highlight?.classList.remove("settings-search-target");
+    highlight = null;
   }
 
-  function filterSettingsSubnav() {
-    const query = dom.settingsDetailSearch.value.trim().toLocaleLowerCase();
-    for (const button of dom.settingsSubnavButtons) {
-      const parent = button.closest<HTMLElement>("[data-settings-subnav]");
-      const matches =
-        parent !== null &&
-        !parent.hidden &&
-        (button.textContent?.toLocaleLowerCase().includes(query) ?? false);
-      button.hidden = !matches;
-    }
-  }
-
-  function showSettingsContent(category: string, button: HTMLButtonElement) {
-    const pane = dom.settingsPanes.find(
-      (candidate) => candidate.dataset.settingsPane === category,
-    );
+  function showCategory(next: string, remember = true) {
+    const pane = dom.panes.find((element) => element.dataset.settingsPane === next);
     if (!pane) return;
-    const selectedContent = button.dataset.settingsAnchor;
-    for (const content of pane.querySelectorAll<HTMLElement>(
-      "[data-settings-content]",
-    )) {
-      content.hidden = content.dataset.settingsContent !== selectedContent;
+    if (remember && next !== category) rememberCategory(next);
+    category = next;
+    clearHighlight();
+    dom.search.value = "";
+    dom.searchResults.hidden = true;
+    for (const candidate of dom.panes) candidate.hidden = candidate !== pane;
+    for (const button of dom.categories) {
+      if (button.dataset.settingsCategory === category) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
     }
-    dom.settingsContent.scrollTop = 0;
+    dom.content.scrollTop = 0;
+    onCategoryOpen(category);
   }
 
-  function selectSettingsCategory(category: string) {
-    if (
-      !dom.settingsPanes.some((pane) => pane.dataset.settingsPane === category)
-    )
+  function showTab(tab: HTMLButtonElement) {
+    const panelId = tab.getAttribute("aria-controls");
+    if (!panelId) return;
+    clearHighlight();
+    for (const option of dom.tabs) {
+      const selected = option === tab;
+      option.setAttribute("aria-selected", String(selected));
+      option.tabIndex = selected ? 0 : -1;
+      const panel = document.getElementById(option.getAttribute("aria-controls") ?? "");
+      if (panel) panel.hidden = !selected;
+    }
+    dom.content.scrollTop = 0;
+  }
+
+  function locate(target: HTMLElement) {
+    const panel = target.closest<HTMLElement>('[role="tabpanel"]');
+    const tab = dom.tabs.find((button) => button.getAttribute("aria-controls") === panel?.id);
+    if (tab) showTab(tab);
+
+    highlight = visibleSearchTarget(target, dom.dialog);
+    highlight.classList.add("settings-search-target");
+    highlight.scrollIntoView({ block: "nearest" });
+    const control = highlight instanceof HTMLLabelElement && !highlight.control?.matches(":disabled")
+      ? highlight.control
+      : highlight.querySelector<HTMLElement>("input:not([type=radio]):enabled, select:enabled, button:enabled, input[type=radio]:checked:enabled");
+    if (control) control.focus({ preventScroll: true });
+    else {
+      highlight.tabIndex = -1;
+      highlight.focus({ preventScroll: true });
+    }
+  }
+
+  function showSearchResults() {
+    const query = dom.search.value.trim();
+    if (!query) {
+      showCategory(category, false);
       return;
-    dom.settingsHome.hidden = true;
-    dom.settingsDetail.hidden = false;
-    for (const tab of dom.settingsTabs) {
-      const selected = tab.dataset.settingsTab === category;
-      tab.setAttribute("aria-pressed", String(selected));
     }
-    for (const pane of dom.settingsPanes)
-      pane.hidden = pane.dataset.settingsPane !== category;
-    for (const subnav of dom.settingsSubnavs)
-      subnav.hidden = subnav.dataset.settingsSubnav !== category;
-    dom.settingsDetailSearch.value = "";
-    filterSettingsSubnav();
-    if (category === "list") renderColumnVisibilityOptions();
-    dom.settingsContent.scrollTop = 0;
 
-    const firstButton = dom.settingsSubnavButtons.find(
-      (button) =>
-        button.closest<HTMLElement>("[data-settings-subnav]")?.dataset
-          .settingsSubnav === category,
-    );
-    for (const button of dom.settingsSubnavButtons)
-      button.removeAttribute("aria-current");
-    if (!firstButton) return;
-    firstButton.setAttribute("aria-current", "location");
-    showSettingsContent(category, firstButton);
-    firstButton.focus({ preventScroll: true });
+    clearHighlight();
+    const entries = findSettings(dom.panes, query);
+    for (const pane of dom.panes) pane.hidden = true;
+    dom.searchStatus.textContent = entries.length ? `找到 ${entries.length} 项` : "没有匹配的设置项。";
+    dom.searchList.replaceChildren(...entries.map(({ title, path, target, category }) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      const label = document.createElement("span");
+      label.textContent = title;
+      const location = document.createElement("small");
+      location.textContent = path;
+      button.append(label, location);
+      button.addEventListener("click", () => {
+        showCategory(category);
+        locate(target);
+      });
+      item.append(button);
+      return item;
+    }));
+    dom.searchResults.hidden = false;
+    dom.content.scrollTop = 0;
   }
 
-  function showSettingsHome() {
-    dom.settingsHome.hidden = false;
-    dom.settingsDetail.hidden = true;
-    dom.settingsHomeSearch.value = "";
-    dom.settingsDetailSearch.value = "";
-    filterSettingsHome();
-    for (const tab of dom.settingsTabs)
-      tab.setAttribute("aria-pressed", "false");
-    for (const button of dom.settingsSubnavButtons)
-      button.removeAttribute("aria-current");
+  for (const button of dom.categories) {
+    button.addEventListener("click", () => showCategory(button.dataset.settingsCategory ?? firstCategory));
   }
-
-  function navigateSettingsAnchor(button: HTMLButtonElement) {
-    const target = document.getElementById(button.dataset.settingsAnchor ?? "");
-    if (!target) return;
-    for (const candidate of dom.settingsSubnavButtons)
-      candidate.removeAttribute("aria-current");
-    button.setAttribute("aria-current", "location");
-
-    const category = button.closest<HTMLElement>("[data-settings-subnav]")
-      ?.dataset.settingsSubnav;
-    if (category) showSettingsContent(category, button);
+  for (const [index, tab] of dom.tabs.entries()) {
+    tab.addEventListener("click", () => showTab(tab));
+    tab.addEventListener("keydown", (event) => {
+      const last = dom.tabs.length - 1;
+      let next;
+      switch (event.key) {
+        case "ArrowLeft": next = index === 0 ? last : index - 1; break;
+        case "ArrowRight": next = index === last ? 0 : index + 1; break;
+        case "Home": next = 0; break;
+        case "End": next = last; break;
+        default: return;
+      }
+      event.preventDefault();
+      showTab(dom.tabs[next]);
+      dom.tabs[next].focus();
+    });
   }
+  dom.search.addEventListener("input", showSearchResults);
+  dom.search.addEventListener("keydown", (event) => {
+    if (event.isComposing || !dom.search.value.trim()) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      showCategory(category, false);
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      dom.searchList.querySelector("button")?.focus();
+    }
+  });
+  dom.searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!dom.searchResults.hidden) dom.searchList.querySelector("button")?.click();
+  });
 
-  return {
-    selectSettingsCategory,
-    showSettingsHome,
-    filterSettingsHome,
-    filterSettingsSubnav,
-    navigateSettingsAnchor,
-  };
+  return { restoreCategory: () => showCategory(category, false) };
 }

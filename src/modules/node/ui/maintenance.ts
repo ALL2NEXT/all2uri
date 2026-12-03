@@ -27,12 +27,12 @@ export function mountNodeMaintenance(
 ) {
   let cleaningSettings = initialCleaning;
   const thresholds = [
-    [dom.cleanTcpingThreshold, "tcpingFailureThresholdMs", "ms"],
-    [dom.cleanUrl204Threshold, "url204FailureThresholdMs", "ms"],
-    [dom.cleanBandwidthThreshold, "bandwidthFailureThresholdMbps", "Mbps"],
+    [dom.cleanTcpingThreshold, "tcpingFailureThresholdMs", { unit: "ms", sliderMin: 100, sliderMax: 5_000, sliderStep: 100 }],
+    [dom.cleanUrl204Threshold, "url204FailureThresholdMs", { unit: "ms", sliderMin: 100, sliderMax: 5_000, sliderStep: 100 }],
+    [dom.cleanBandwidthThreshold, "bandwidthFailureThresholdMbps", { unit: "Mbps", sliderMax: 20 }],
   ] as const;
-  for (const [row, key, unit] of thresholds) {
-    mountNumberSetting(row, CLEANING_THRESHOLD_SETTINGS[key], cleaningSettings[key], { unit, precise: true }, (value) => {
+  for (const [row, key, presentation] of thresholds) {
+    mountNumberSetting(row, CLEANING_THRESHOLD_SETTINGS[key], cleaningSettings[key], { ...presentation, precise: true }, (value) => {
       cleaningSettings = { ...cleaningSettings, [key]: value };
       saveCleaningSettings(cleaningSettings);
     });

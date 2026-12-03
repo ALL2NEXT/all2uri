@@ -1,42 +1,56 @@
-            <section class="settings-pane" id="settings-pane-rename" role="region" aria-label="批量重命名" data-settings-pane="rename" tabindex="0" hidden>
-              <div class="settings-pane-sections">
-                <section id="settings-batch-rename-title" data-settings-content="settings-batch-rename-title" aria-label="入口标签">
-                  <h3 class="settings-section-title">入口标签</h3>
-                  <div class="settings-options" role="group" aria-label="入口命名字段">
-                    <label class="settings-option"><input id="rename-entry-type" class="settings-checkbox" type="checkbox" /><span>入口类型（CF / 非CF）</span></label>
-                    <label class="settings-option"><input id="rename-entry-ip" class="settings-checkbox" type="checkbox" /><span>入口 IP</span></label>
-                    <label class="settings-option"><input id="rename-entry-tcping" class="settings-checkbox" type="checkbox" /><span>TCPing 延迟</span></label>
-                  </div>
-                </section>
-                <section aria-label="出口标签">
-                  <h3 class="settings-section-title">出口标签</h3>
-                  <div class="settings-options" role="group" aria-label="出口命名字段">
-                    <label class="settings-option"><input id="rename-exit-type" class="settings-checkbox" type="checkbox" /><span>出口类型（CF / 非CF）</span></label>
-                    <label class="settings-option"><input id="rename-exit-ip" class="settings-checkbox" type="checkbox" /><span>出口 IP</span></label>
-                    <label class="settings-option"><input id="rename-exit-unlock" class="settings-checkbox" type="checkbox" /><span>解锁结果摘要</span></label>
-                  </div>
-                </section>
-                <section aria-label="整条线路标签">
-                  <h3 class="settings-section-title">整条线路标签</h3>
-                  <div class="settings-options" role="group" aria-label="整条线路命名字段">
-                    <label class="settings-option"><input id="rename-route-protocol" class="settings-checkbox" type="checkbox" /><span>节点协议</span></label>
-                    <label class="settings-option"><input id="rename-route-204" class="settings-checkbox" type="checkbox" /><span>204 URL 延迟</span></label>
-                    <label class="settings-option"><input id="rename-route-average-speed" class="settings-checkbox" type="checkbox" /><span>平均下载速度</span></label>
-                    <label class="settings-option"><input id="rename-route-peak-speed" class="settings-checkbox" type="checkbox" /><span>峰值下载速度</span></label>
-                    <label class="settings-option"><input id="rename-route-original-name" class="settings-checkbox" type="checkbox" /><span>原始节点名称</span></label>
-                    <label class="settings-option"><input id="rename-route-number" class="settings-checkbox" type="checkbox" /><span>自动编号</span></label>
-                  </div>
-                </section>
-                <section aria-label="命名规则">
-                  <label class="settings-row settings-switch-row">
-                    <span>直连节点命名简化</span>
-                    <input id="rename-simplify-direct" class="settings-switch" type="checkbox" role="switch" aria-describedby="rename-simplify-direct-help" />
-                  </label>
-                  <p class="settings-description" id="rename-simplify-direct-help">检测到入口 IP 与出口 IP 一致时，使用出口地区、出口 IP 和已启用的出口及线路标签。</p>
-                </section>
-                <section aria-label="命名预览">
-                  <h3 class="settings-section-title">实时预览（示例）</h3>
-                  <output class="rename-preview" id="rename-preview" aria-live="polite"></output>
-                </section>
-              </div>
-            </section>
+<section class="settings-pane" id="settings-pane-rename" data-settings-pane="rename" aria-labelledby="settings-rename-title" hidden>
+  <header class="settings-page-header">
+    <h2 id="settings-rename-title" data-settings-search>批量重命名</h2>
+    <p>选择名称中包含的入口、出口及线路标签。在控制面板应用到当前筛选结果。</p>
+  </header>
+
+  <div class="settings-page-groups">
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="rename-settings-preview-title">
+      <h3 class="settings-group-title" id="rename-settings-preview-title" data-settings-search>实时预览（示例）</h3>
+      <output class="rename-preview" id="rename-preview" aria-live="polite"></output>
+    </section>
+    <div class="settings-group-grid">
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-rename-entry-tags">
+      <h3 class="settings-group-title" id="settings-rename-entry-tags" data-settings-search>入口标签</h3>
+      <div class="settings-options" role="group" aria-label="入口标签">
+        <label class="settings-option"><input id="rename-entry-type" class="settings-checkbox" type="checkbox" /><span>入口类型（CF / 非 CF）</span></label>
+        <label class="settings-option"><input id="rename-entry-ip" class="settings-checkbox" type="checkbox" /><span>入口 IP</span></label>
+        <label class="settings-option"><input id="rename-entry-tcping" class="settings-checkbox" type="checkbox" /><span>TCPing 延迟</span></label>
+      </div>
+    </section>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-rename-exit-tags">
+      <h3 class="settings-group-title" id="settings-rename-exit-tags" data-settings-search>出口标签</h3>
+      <div class="settings-options" role="group" aria-label="出口标签">
+        <label class="settings-option"><input id="rename-exit-type" class="settings-checkbox" type="checkbox" /><span>出口类型（CF / 非 CF）</span></label>
+        <label class="settings-option"><input id="rename-exit-ip" class="settings-checkbox" type="checkbox" /><span>出口 IP</span></label>
+        <label class="settings-option"><input id="rename-exit-unlock" class="settings-checkbox" type="checkbox" /><span>解锁结果摘要</span></label>
+      </div>
+    </section>
+    </div>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-rename-route-tags">
+      <h3 class="settings-group-title" id="settings-rename-route-tags" data-settings-search>整条线路标签</h3>
+      <div class="settings-options" role="group" aria-label="整条线路命名字段">
+        <label class="settings-option"><input id="rename-route-protocol" class="settings-checkbox" type="checkbox" /><span>节点协议</span></label>
+        <label class="settings-option"><input id="rename-route-204" class="settings-checkbox" type="checkbox" /><span>204 URL 延迟</span></label>
+        <label class="settings-option"><input id="rename-route-average-speed" class="settings-checkbox" type="checkbox" /><span>平均下载速度</span></label>
+        <label class="settings-option"><input id="rename-route-peak-speed" class="settings-checkbox" type="checkbox" /><span>峰值下载速度</span></label>
+        <label class="settings-option"><input id="rename-route-original-name" class="settings-checkbox" type="checkbox" /><span>原始节点名称</span></label>
+        <label class="settings-option"><input id="rename-route-number" class="settings-checkbox" type="checkbox" /><span>自动编号</span></label>
+      </div>
+    </section>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="rename-rules-title">
+      <h3 class="settings-group-title" id="rename-rules-title" data-settings-search>命名规则</h3>
+
+      <label class="settings-row settings-switch-row">
+        <span>直连节点命名简化</span>
+        <input id="rename-simplify-direct" class="settings-switch" type="checkbox" role="switch" aria-describedby="rename-simplify-direct-help" />
+      </label>
+      <p class="settings-description" id="rename-simplify-direct-help">检测到入口 IP 与出口 IP 一致时，使用出口地区、出口 IP 和已启用的出口及线路标签。</p>
+    </section>
+  </div>
+</section>

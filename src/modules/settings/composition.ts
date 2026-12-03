@@ -1,43 +1,18 @@
+import { loadSettingsCategory, saveSettingsCategory } from "./data/preferences.ts";
 import { getSettingsElements } from "./ui/elements.ts";
 import { createSettingsNavigation } from "./ui/navigation.ts";
 
-export function mountSettings(showFilterSettings: () => void, showColumnSettings: () => void) {
+export function mountSettings(prepareSettings: () => void, onCategoryOpen: (category: string) => void) {
   const dom = getSettingsElements();
-  const settingsNavigation = createSettingsNavigation(dom, showColumnSettings);
-  dom.settingsButton.addEventListener("click", () => {
-    showFilterSettings();
-    settingsNavigation.showSettingsHome();
-    dom.settingsDialog.showModal();
-    dom.settingsHomeSearch.focus();
+  const navigation = createSettingsNavigation(dom, loadSettingsCategory(), saveSettingsCategory, onCategoryOpen);
+  dom.openButton.addEventListener("click", () => {
+    prepareSettings();
+    navigation.restoreCategory();
+    dom.dialog.showModal();
+    dom.search.focus();
   });
-  dom.settingsDialogClose.addEventListener("click", () =>
-    dom.settingsDialog.close(),
-  );
-  dom.settingsDialog.addEventListener("click", (event) => {
-    if (event.target === dom.settingsDialog) dom.settingsDialog.close();
+  dom.closeButton.addEventListener("click", () => dom.dialog.close());
+  dom.dialog.addEventListener("click", (event) => {
+    if (event.target === dom.dialog) dom.dialog.close();
   });
-  dom.settingsBackHome.addEventListener("click", () => {
-    settingsNavigation.showSettingsHome();
-    dom.settingsHomeSearch.focus();
-  });
-  dom.settingsHomeSearch.addEventListener(
-    "input",
-    settingsNavigation.filterSettingsHome,
-  );
-  dom.settingsDetailSearch.addEventListener(
-    "input",
-    settingsNavigation.filterSettingsSubnav,
-  );
-  dom.settingsTabs.forEach((tab) => {
-    tab.addEventListener("click", () =>
-      settingsNavigation.selectSettingsCategory(
-        tab.dataset.settingsTab ?? "remote-fetch",
-      ),
-    );
-  });
-  dom.settingsSubnavButtons.forEach((button) =>
-    button.addEventListener("click", () =>
-      settingsNavigation.navigateSettingsAnchor(button),
-    ),
-  );
 }

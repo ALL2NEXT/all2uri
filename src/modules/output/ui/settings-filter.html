@@ -1,27 +1,27 @@
+<section class="settings-page-group" data-settings-group aria-labelledby="settings-filter-title">
+      <h3 class="settings-group-title" id="settings-filter-title" data-settings-search>结果筛选</h3>
 
-<section class="settings-pane" id="settings-pane-filter" role="region" aria-label="结果筛选" data-settings-pane="filter" tabindex="0" hidden>
-  <div class="settings-pane-sections">
-    <section id="settings-filter-title" data-settings-content="settings-filter-title" aria-label="结果筛选">
-      <div class="settings-group">
+      <p class="settings-description">修改筛选规则后，选择「应用筛选」更新结果表。</p>
+
+      <div class="settings-filter-group">
         <label class="settings-row settings-switch-row">
           <span id="output-filter-protocol-title">启用协议类型筛选</span>
           <span class="settings-summary" id="output-filter-protocol-summary"></span>
           <input class="settings-switch" id="output-filter-protocol-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-protocol-title" aria-controls="output-filter-protocol-options" />
         </label>
-        <fieldset class="settings-fieldset settings-options" id="output-filter-protocol-options" aria-label="协议类型"></fieldset>
+        <fieldset class="settings-fieldset settings-options" id="output-filter-protocol-options" aria-label="协议类型" data-settings-collapse></fieldset>
       </div>
-      <div class="settings-group">
+
+      <div class="settings-filter-group">
         <label class="settings-row settings-switch-row">
           <span id="output-filter-region-title">启用地区筛选</span>
           <span class="settings-summary" id="output-filter-region-summary"></span>
           <input class="settings-switch" id="output-filter-region-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-region-title" aria-controls="output-filter-region-options" />
         </label>
-        <fieldset class="settings-fieldset settings-options" id="output-filter-region-options" aria-label="地区"></fieldset>
+        <fieldset class="settings-fieldset settings-options" id="output-filter-region-options" aria-label="地区" data-settings-collapse></fieldset>
       </div>
       <div class="settings-apply-actions">
         <span class="settings-feedback" id="output-filter-feedback" role="status"></span>
-        <button class="primary-button" id="output-filter-settings-apply" type="button">应用筛选</button>
+        <button class="primary-button compact" id="output-filter-settings-apply" type="button">应用筛选</button>
       </div>
     </section>
-  </div>
-</section>

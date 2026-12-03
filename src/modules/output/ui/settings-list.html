@@ -1,19 +1,42 @@
-            <section class="settings-pane" id="settings-pane-list" role="region" aria-label="列显示项" data-settings-pane="list" tabindex="0" hidden>
-              <div class="settings-pane-sections">
-                <section id="settings-list-basic-title" data-settings-content="settings-list-basic-title" aria-label="基础信息">
-                  <div class="settings-options" data-output-column-group="basic" role="group" aria-label="基础信息"></div>
-                </section>
-                <section id="settings-list-link-title" data-settings-content="settings-list-link-title" aria-label="链路信息" hidden>
-                  <div class="settings-options" data-output-column-group="link" role="group" aria-label="链路信息"></div>
-                </section>
-                <section id="settings-list-performance-title" data-settings-content="settings-list-performance-title" aria-label="性能信息" hidden>
-                  <div class="settings-options" data-output-column-group="performance" role="group" aria-label="性能信息"></div>
-                </section>
-                <section id="settings-list-ip-quality-title" data-settings-content="settings-list-ip-quality-title" aria-label="IP 质量" hidden>
-                  <div class="settings-options" data-output-column-group="ipQuality" role="group" aria-label="IP 质量"></div>
-                </section>
-                <section id="settings-list-unlock-title" data-settings-content="settings-list-unlock-title" aria-label="解锁信息" hidden>
-                  <div class="settings-options" data-output-column-group="unlock" role="group" aria-label="解锁信息"></div>
-                </section>
-              </div>
-            </section>
+<section class="settings-pane" id="settings-pane-list" data-settings-pane="list" aria-labelledby="settings-list-title" hidden>
+  <header class="settings-page-header">
+    <h2 id="settings-list-title" data-settings-search>结果与显示</h2>
+    <p>按协议和地区筛选节点，并选择结果表格显示的列。</p>
+  </header>
+
+  <div class="settings-page-groups">
+<!--#include src/modules/output/ui/settings-filter.html -->
+    <section class="settings-page-groups" aria-labelledby="settings-column-title">
+      <h3 class="settings-subheading" id="settings-column-title" data-settings-search>列显示项</h3>
+      <div class="settings-group-grid">
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-list-basic-title">
+      <h4 class="settings-group-title" id="settings-list-basic-title" data-settings-search>基础信息</h4>
+      <div class="settings-options" data-output-column-group="basic" role="group" aria-labelledby="settings-list-basic-title"></div>
+    </section>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-list-link-title">
+      <h4 class="settings-group-title" id="settings-list-link-title" data-settings-search>链路信息</h4>
+      <div class="settings-options" data-output-column-group="link" role="group" aria-labelledby="settings-list-link-title"></div>
+    </section>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-list-performance-title">
+      <h4 class="settings-group-title" id="settings-list-performance-title" data-settings-search>性能信息</h4>
+      <div class="settings-options" data-output-column-group="performance" role="group" aria-labelledby="settings-list-performance-title"></div>
+    </section>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-list-ip-quality-title">
+      <h4 class="settings-group-title" id="settings-list-ip-quality-title" data-settings-search>IP 质量</h4>
+      <div class="settings-options" data-output-column-group="ipQuality" role="group" aria-labelledby="settings-list-ip-quality-title"></div>
+    </section>
+      </div>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-list-unlock-title">
+      <h4 class="settings-group-title" id="settings-list-unlock-title" data-settings-search>解锁信息</h4>
+
+      <p class="settings-description">已启用检测的服务可在结果表中显示。可在这里预设各服务列的可见性。</p>
+      <div class="settings-service-groups" data-output-column-group="unlock"></div>
+    </section>
+    </section>
+  </div>
+</section>

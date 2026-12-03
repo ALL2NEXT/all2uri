@@ -118,15 +118,19 @@ function mountApp() {
   }
 
   function refreshResultControls() {
-    const hasEntries = output.getFilteredOutputEntries().length > 0;
-    testing.refreshButtons(hasEntries);
+    testing.refreshButtons();
     regions.refreshInputs(isRunning());
     exporter.refreshButtons();
     maintenance.refreshButtons();
     rename.refresh();
   }
 
-  mountSettings(output.showFilterSettings, output.showColumnSettings);
+  mountSettings(() => {
+    output.showFilterSettings();
+    output.showColumnSettings();
+  }, (category) => {
+    if (category === "remote-fetch") subscriptions.preferences.setRequestCount(input.countRemoteRequests());
+  });
   output.render();
   output.bind();
   mountWorkspace();

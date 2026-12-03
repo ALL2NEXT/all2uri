@@ -1,31 +1,20 @@
 import { getElement } from "../../../shared/ui/element.ts";
 
 export function getSettingsElements() {
+  const dialog = getElement<HTMLDialogElement>("app-settings-dialog");
   return {
-    settingsButton: getElement<HTMLButtonElement>("settings-button"),
-    settingsDialog: getElement<HTMLDialogElement>("app-settings-dialog"),
-    settingsDialogClose: getElement<HTMLButtonElement>("settings-dialog-close"),
-    settingsHome: getElement<HTMLElement>("settings-home"),
-    settingsHomeSearch: getElement<HTMLInputElement>("settings-home-search"),
-    settingsHomeEmpty: getElement<HTMLParagraphElement>("settings-home-empty"),
-    settingsDetail: getElement<HTMLDivElement>("settings-detail"),
-    settingsDetailSearch: getElement<HTMLInputElement>("settings-detail-search"),
-    settingsBackHome: getElement<HTMLButtonElement>("settings-back-home"),
-    settingsContent: getElement<HTMLDivElement>("settings-content"),
-    settingsTabs: Array.from(
-      document.querySelectorAll<HTMLButtonElement>(
-        ".settings-home-card[data-settings-tab]",
-      ),
-    ),
-    settingsPanes: Array.from(
-      document.querySelectorAll<HTMLElement>("[data-settings-pane]"),
-    ),
-    settingsSubnavs: Array.from(
-      document.querySelectorAll<HTMLElement>("[data-settings-subnav]"),
-    ),
-    settingsSubnavButtons: Array.from(
-      document.querySelectorAll<HTMLButtonElement>("[data-settings-anchor]"),
-    ),
+    dialog,
+    openButton: getElement<HTMLButtonElement>("settings-button"),
+    closeButton: getElement<HTMLButtonElement>("settings-dialog-close"),
+    content: getElement("settings-content"),
+    search: getElement<HTMLInputElement>("settings-search"),
+    searchForm: getElement<HTMLFormElement>("settings-search-form"),
+    searchResults: getElement("settings-search-results"),
+    searchList: getElement<HTMLUListElement>("settings-search-list"),
+    searchStatus: getElement("settings-search-status"),
+    categories: Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-settings-category]")),
+    panes: Array.from(dialog.querySelectorAll<HTMLElement>("[data-settings-pane]")),
+    tabs: Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-settings-tab]")),
   };
 }
 

@@ -1,35 +1,37 @@
+<section class="settings-pane" id="settings-pane-remote-fetch" data-settings-pane="remote-fetch" aria-labelledby="settings-remote-fetch-page-title" hidden>
+  <header class="settings-page-header">
+    <h2 id="settings-remote-fetch-page-title" data-settings-search>远程订阅</h2>
+    <p>控制是否获取输入中的远程订阅，并设置请求标识、连接和并发参数。</p>
+  </header>
 
-<section class="settings-pane" id="settings-pane-remote-fetch" role="region" aria-label="远程订阅获取设置" data-settings-pane="remote-fetch" tabindex="0" hidden>
-  <div class="settings-pane-sections">
-    <fieldset class="settings-fieldset" id="settings-remote-fetch-title" data-settings-content="settings-remote-fetch-title" aria-label="远程订阅获取设置">
-      <label class="settings-row settings-switch-row">
-        <span>远程订阅拉取</span>
-        <input class="settings-switch" id="remote-subscription-fetch-enabled" type="checkbox" role="switch" aria-controls="remote-fetch-options" />
+  <fieldset class="settings-fieldset settings-page-group" id="settings-remote-fetch-title" aria-label="订阅获取" data-settings-group>
+    <label class="settings-row settings-switch-row settings-group-switch">
+      <span>远程订阅拉取</span>
+      <input class="settings-switch" id="remote-subscription-fetch-enabled" type="checkbox" role="switch" aria-controls="remote-fetch-options" />
+    </label>
+    <fieldset class="settings-fieldset" id="remote-fetch-options" aria-label="远程订阅参数" data-settings-collapse>
+      <label class="settings-row">
+        <span>User-Agent</span>
+        <select id="user-agent-select" class="settings-control settings-select">
+          <option value="auto">自动识别（推荐）</option>
+          <option value="nekobox">NekoBox / Clash Meta</option>
+          <option value="sing-box">sing-box</option>
+          <option value="clash">Clash Meta</option>
+          <option value="v2rayn">v2rayN</option>
+          <option value="custom">自定义</option>
+        </select>
       </label>
-      <fieldset class="settings-fieldset" id="remote-fetch-options" aria-label="远程订阅参数">
-        <label class="settings-row">
-          <span>User-Agent</span>
-          <select id="user-agent-select" class="settings-control settings-select">
-            <option value="auto">自动识别（推荐）</option>
-            <option value="nekobox">NekoBox / Clash Meta</option>
-            <option value="sing-box">sing-box</option>
-            <option value="clash">Clash Meta</option>
-            <option value="v2rayn">v2rayN</option>
-            <option value="custom">自定义</option>
-          </select>
-        </label>
-        <label class="settings-row" id="custom-user-agent-row" hidden>
-          <span>自定义 User-Agent</span>
-          <input id="custom-user-agent" class="settings-control settings-text" type="text" spellcheck="false" autocomplete="off" placeholder="例如：MyClient/1.0" />
-        </label>
-        <label class="settings-row">
-          <span>跳过证书验证</span>
-          <input class="settings-switch" id="skip-certificate-verification" type="checkbox" role="switch" />
-        </label>
-        <div class="settings-row" id="max-redirects"><label>最大重定向</label></div>
-        <div class="settings-row" id="remote-timeout-seconds"><label>远程订阅超时</label></div>
-        <div class="settings-row" id="fetch-concurrency"><label>并发请求</label></div>
-      </fieldset>
+      <label class="settings-row" id="custom-user-agent-row" data-settings-controller="user-agent-select" hidden>
+        <span>自定义 User-Agent</span>
+        <input id="custom-user-agent" class="settings-control settings-text" type="text" spellcheck="false" autocomplete="off" placeholder="例如 MyClient/1.0" />
+      </label>
+      <label class="settings-row settings-switch-row">
+        <span>跳过证书验证</span>
+        <input class="settings-switch" id="skip-certificate-verification" type="checkbox" role="switch" />
+      </label>
+      <div class="settings-row" id="max-redirects"><label>最大重定向</label></div>
+      <div class="settings-row" id="remote-timeout-seconds"><label>远程订阅超时</label></div>
+      <div class="settings-row" id="fetch-concurrency"><label>并发请求</label></div>
     </fieldset>
-  </div>
+  </fieldset>
 </section>

@@ -184,6 +184,10 @@ export function mountImportController({
 
   return {
     readImportInput,
+    countRemoteRequests() {
+      const value = dom.urls.value.trim();
+      return value ? detectSubscriptionInput(value).urls.length : 0;
+    },
     setDisabled(busy: boolean) {
       if (busy) setInputDropTarget(false);
       dom.urls.disabled = busy;

@@ -72,13 +72,12 @@ async function app(t, seed = {}) {
 
 async function openSettings(page, category, subsection) {
   if (!await page.locator("#app-settings-dialog").isVisible()) await page.locator("#settings-button").click();
-  if (await page.locator("#settings-detail").isVisible()) await page.locator("#settings-back-home").click();
   await page.locator(`#settings-tab-${category}`).click();
-  if (subsection) await subnav(page, subsection);
+  if (subsection) await linkTab(page, subsection);
 }
 
-function subnav(page, name) {
-  return page.getByRole("navigation", { name: "设置子菜单" }).getByRole("button", { name, exact: true }).click();
+function linkTab(page, name) {
+  return page.getByRole("tab", { name, exact: true }).click();
 }
 
 function closeSettings(page) {
@@ -128,7 +127,17 @@ test("speed settings commit on release, remember both modes and feed the perform
   const slider = page.getByRole("slider", { name: "超时", exact: true });
   assert.equal(await slider.inputValue(), "0.735");
   assert.equal(await slider.getAttribute("min"), "0.5");
+  assert.equal(await slider.getAttribute("max"), "8");
   assert.equal(await slider.getAttribute("aria-valuetext"), "0.735 秒");
+  assert.equal(await page.locator("#node-test-tcping-timeout-number").getAttribute("step"), "0.001");
+  assert.equal(await page.locator("#node-test-tcping-timeout-number").getAttribute("max"), "120");
+  await slider.press("ArrowRight");
+  assert.equal(await slider.inputValue(), "1");
+  await page.locator("#node-test-tcping-timeout").getByRole("button", { name: "5 秒" }).click();
+  assert.equal(await slider.inputValue(), "5");
+  await number(page, "node-test-tcping-timeout", 108.356);
+  assert.equal(await slider.getAttribute("max"), "108.356");
+  assert.match(await page.locator("#node-test-tcping-timeout .settings-slider-limits").textContent(), /108\.356 秒/);
   await slider.press("Home");
   await page.evaluate(() => { window.settingWrites = []; });
   const { x, y, width, height } = await slider.boundingBox();
@@ -151,7 +160,7 @@ test("speed settings commit on release, remember both modes and feed the perform
   await mode(page, tcpingConcurrency, "百分比");
   assert.equal(await page.locator(`#${tcpingConcurrency}-number`).inputValue(), "72");
 
-  await subnav(page, "204 URL");
+  assert.ok(await page.locator("#node-test-url204-settings").isVisible());
   await edit(page, "node-test-url204", "https://first.example.test/204");
   await edit(page, "node-test-url204-backup", "https://second.example.test/204");
   await number(page, "node-test-url204-warmup-timeout", 2.75);
@@ -159,7 +168,7 @@ test("speed settings commit on release, remember both modes and feed the perform
   await mode(page, "node-test-url204-concurrency", "固定数量");
   await number(page, "node-test-url204-concurrency", 12);
 
-  await subnav(page, "带宽测试");
+  assert.ok(await page.locator("#node-test-bandwidth-settings").isVisible());
   await edit(page, "node-test-bandwidth-url", "https://first.example.test/download");
   await number(page, "node-test-bandwidth-duration", 4.125);
   await page.locator("#node-test-bandwidth-streams-slider").press("End");
@@ -191,14 +200,15 @@ test("speed settings commit on release, remember both modes and feed the perform
 
 test("link switches preserve dependent values and both kinds of priority list affect requests", async (t) => {
   const page = await app(t);
-  await openSettings(page, "ip-link-test");
-  await page.locator("#node-test-entry-dns-mode").getByText("自定义 DoH", { exact: true }).click();
+  await openSettings(page, "ip-link-test", "入口检测");
+  await page.getByRole("combobox", { name: "DNS 查询方式" }).selectOption("custom");
   await edit(page, "node-test-entry-dns-url", "https://first.example.test/dns-query");
   await page.locator("#node-test-entry-ip-family").getByText("仅 IPv4", { exact: true }).click();
   await number(page, "node-test-entry-dns-timeout", 4.5);
   await page.locator("#node-test-entry-dns-retries-slider").press("End");
   await page.getByRole("switch", { name: "入口 IP 检测", exact: true }).press("Space");
   assert.ok(await page.locator("#node-test-entry-dns-url").isDisabled());
+  assert.ok(await page.locator("#node-test-entry-dns-url").isHidden());
   assert.equal(await page.locator("#node-test-entry-dns-url").inputValue(), "https://first.example.test/dns-query");
   await page.getByRole("switch", { name: "入口 IP 检测", exact: true }).press("Space");
   assert.ok(await page.locator("#node-test-entry-dns-url").isEnabled());
@@ -222,7 +232,7 @@ test("link switches preserve dependent values and both kinds of priority list af
   await mode(page, "node-test-entry-concurrency", "固定数量");
   await number(page, "node-test-entry-concurrency", 7);
 
-  await subnav(page, "出口检测");
+  await linkTab(page, "出口检测");
   const sources = page.locator("#node-test-exit-ip-sources li");
   await page.getByRole("button", { name: "上移ipify 双栈" }).press("Space");
   await sources.nth(1).locator(".settings-drag-handle").dragTo(sources.nth(0));
@@ -241,7 +251,7 @@ test("link switches preserve dependent values and both kinds of priority list af
   assert.equal(await page.locator("#exit-region-concurrency-number").inputValue(), "105");
   await mode(page, "node-test-exit-concurrency", "固定数量");
   await number(page, "node-test-exit-concurrency", 5);
-  await subnav(page, "流媒体与 AI 解锁");
+  await linkTab(page, "流媒体与 AI 解锁");
   await page.getByRole("checkbox", { name: "Netflix", exact: true }).uncheck();
   await mode(page, "node-test-unlock-concurrency", "固定数量");
   await number(page, "node-test-unlock-concurrency", 8);
@@ -249,11 +259,11 @@ test("link switches preserve dependent values and both kinds of priority list af
   await number(page, "node-test-service-timeout", 6.437);
 
   await page.reload();
-  await openSettings(page, "ip-link-test");
+  await openSettings(page, "ip-link-test", "入口检测");
   assert.equal(await page.locator("#entry-region-concurrency-slider").getAttribute("max"), "2048");
   assert.equal(await page.locator("#entry-region-concurrency-number").inputValue(), "2048");
   assert.equal(await page.locator("#entry-geoip-database-name").textContent(), "custom-geoip.dat");
-  await subnav(page, "出口检测");
+  await linkTab(page, "出口检测");
   assert.equal(await sources.first().locator("input").inputValue(), "ipify_dual");
   await closeSettings(page);
   await convert(page, node, 1);
@@ -295,7 +305,8 @@ test("subscription settings retain custom text and open-ended numbers across rel
   assert.equal(await page.locator("#fetch-concurrency-slider").getAttribute("max"), "100");
   assert.equal(await page.locator("#fetch-concurrency-number").inputValue(), "81");
   await page.getByRole("switch", { name: "远程订阅拉取" }).press("Space");
-  assert.ok(await page.getByRole("combobox").isDisabled());
+  assert.ok(await page.locator("#user-agent-select").isDisabled());
+  assert.ok(await page.locator("#remote-fetch-options").isHidden());
   assert.ok(await page.locator("#fetch-concurrency-slider").isDisabled());
   await closeSettings(page);
   const remote = "https://first.example.test/sub";
@@ -323,10 +334,10 @@ test("filters, tri-state columns, naming and cleaning affect the output and rest
   const page = await app(t);
   const other = "vless://123e4567-e89b-12d3-a456-426614174000@second.example.test:443#其他节点";
   await convert(page, `${node}\n${other}`, 2);
-  await openSettings(page, "filter");
+  await openSettings(page, "list");
   const typeFilter = page.getByRole("switch", { name: "启用协议类型筛选" });
   await typeFilter.press("Space");
-  const trojan = page.locator("#output-filter-protocol-options").getByRole("checkbox", { name: "Trojan", exact: true });
+  const trojan = page.locator("#output-filter-protocol-options").getByRole("checkbox", { name: "Trojan", exact: true, includeHidden: true });
   await trojan.check();
   await typeFilter.press("Space");
   assert.ok(await trojan.isChecked());
@@ -365,6 +376,9 @@ test("filters, tri-state columns, naming and cleaning affect the output and rest
   await probe(page, "tcping");
 
   await openSettings(page, "cleaning");
+  await number(page, "clean-tcping-threshold", 12);
+  assert.equal(await page.locator("#clean-tcping-threshold-slider").getAttribute("min"), "12");
+  assert.equal(await page.locator("#clean-tcping-threshold-number").getAttribute("min"), "1");
   await number(page, "clean-tcping-threshold", 1200);
   await number(page, "clean-url204-threshold", 980);
   await number(page, "clean-bandwidth-threshold", 6);
@@ -392,16 +406,111 @@ test("settings navigation and control groups fit the desktop and narrow layouts"
   for (const width of [1180, 880, 390]) {
     await page.setViewportSize({ width, height: 780 });
     await page.locator("#settings-button").click();
-    const search = page.getByRole("searchbox", { name: "查找设置分类" });
-    await search.fill("速度测试");
-    assert.equal(await page.locator(".settings-home-card:visible").count(), 1);
-    await search.fill("");
-    for (const category of ["remote-fetch", "speed-test", "ip-link-test", "cleaning", "filter", "list", "rename"]) {
+    const categories = page.getByRole("navigation", { name: "设置分类" }).getByRole("button");
+    assert.equal(await categories.count(), 6);
+    for (const category of ["remote-fetch", "speed-test", "ip-link-test", "cleaning", "list", "rename"]) {
       await openSettings(page, category);
-      assert.equal(await page.locator(".settings-subnav-button[aria-current=location]:visible").count(), 1);
+      assert.equal(await page.locator(".settings-nav-button[aria-current=page]:visible").count(), 1);
       assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `${category} at ${width}px`);
     }
+    await openSettings(page, "ip-link-test", "入口检测");
+    for (const tab of ["入口检测", "出口检测", "流媒体与 AI 解锁"]) {
+      await linkTab(page, tab);
+      assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `${tab} at ${width}px`);
+    }
+    const sidebar = await page.locator(".settings-sidebar").boundingBox();
+    const close = await page.locator("#settings-dialog-close").boundingBox();
+    await page.locator("#settings-content").evaluate((element) => { element.scrollTop = element.scrollHeight; });
+    assert.deepEqual(await page.locator(".settings-sidebar").boundingBox(), sidebar);
+    assert.deepEqual(await page.locator("#settings-dialog-close").boundingBox(), close);
     await page.keyboard.press("Escape");
     assert.ok(!await page.locator("#app-settings-dialog").isVisible());
   }
+});
+
+test("search opens the correct page and tab, locates individual controls and remembers the category", async (t) => {
+  const page = await app(t);
+  await openSettings(page, "rename");
+  const search = page.getByRole("searchbox", { name: "搜索设置项" });
+  await search.fill("测量时长");
+  assert.equal(await page.getByRole("navigation", { name: "设置分类" }).getByRole("button").count(), 6);
+  await search.press("Enter");
+  assert.equal(await page.locator("#settings-tab-speed-test").getAttribute("aria-current"), "page");
+  assert.ok(await page.locator("#node-test-bandwidth-duration").evaluate((row) =>
+    row.classList.contains("settings-search-target") && row.contains(document.activeElement)));
+  assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollTop > 0));
+
+  await search.fill("DNS 超时");
+  await page.locator("#settings-search-list").getByRole("button", { name: /DNS 查询超时/ }).click();
+  assert.equal(await page.locator("#settings-link-tab-entry").getAttribute("aria-selected"), "true");
+  assert.ok(await page.locator("#node-test-entry-dns-timeout").evaluate((row) => row.contains(document.activeElement)));
+  await page.getByRole("switch", { name: "入口 IP 检测", exact: true }).press("Space");
+  await search.fill("自定义 DoH 地址");
+  await search.press("Enter");
+  const entrySwitch = page.locator("#node-test-entry-ip-enabled");
+  assert.equal(await entrySwitch.isChecked(), false);
+  assert.equal(await entrySwitch.evaluate((element) => document.activeElement === element), true);
+  assert.ok(await page.locator("#node-test-entry-dns-url").isHidden());
+
+  await page.locator("#settings-link-tab-entry").press("ArrowRight");
+  assert.equal(await page.locator("#settings-link-tab-exit").getAttribute("aria-selected"), "true");
+  await page.reload();
+  await page.locator("#settings-button").click();
+  assert.equal(await page.locator("#settings-tab-ip-link-test").getAttribute("aria-current"), "page");
+  assert.ok(await page.locator("#settings-pane-ip-link-test").isVisible());
+  await search.fill("no matching setting");
+  assert.match(await page.locator("#settings-search-status").textContent(), /没有匹配/);
+  await search.press("Escape");
+  assert.ok(await page.locator("#settings-pane-ip-link-test").isVisible());
+});
+
+test("concurrency estimates follow the test scheduler and deduplicated subscription request counts", async (t) => {
+  const page = await app(t);
+  const nodes = Array.from({ length: 5 }, (_, index) => `trojan://fixture@node${index}.example.test:443#node${index}`);
+  await convert(page, nodes.join("\n"), nodes.length);
+  await openSettings(page, "speed-test");
+  const estimate = page.locator("#node-test-tcping-concurrency-estimate");
+  assert.equal(await estimate.textContent(), "预计并发 2 个 · 调度上限 32 个");
+  await mode(page, "node-test-tcping-concurrency", "固定数量");
+  assert.equal(await estimate.textContent(), "预计并发 5 个 · 调度上限 32 个");
+  await number(page, "node-test-tcping-concurrency", 3);
+  assert.equal(await estimate.textContent(), "预计并发 3 个 · 调度上限 32 个");
+  await closeSettings(page);
+
+  await page.locator("#subscription-urls").fill("https://example.test/one\nhttps://example.test/one\nhttps://example.test/two");
+  await openSettings(page, "remote-fetch");
+  const remote = page.locator("#fetch-concurrency-estimate");
+  assert.match(await remote.textContent(), /预计并发 1 个 · 调度上限 2 个/);
+  await mode(page, "fetch-concurrency", "固定数量");
+  assert.match(await remote.textContent(), /预计并发 2 个 · 调度上限 2 个/);
+});
+
+test("service categories share a catalog and bulk selection preserves the last enabled probe", async (t) => {
+  const page = await app(t);
+  await openSettings(page, "ip-link-test", "流媒体与 AI 解锁");
+  const detectionGroups = page.locator("#node-test-unlock-services .settings-service-group");
+  const listNames = (group) => group.locator(".settings-option span").allTextContents();
+  const groups = ["network", "ai", "streaming", "other"];
+  const catalog = await Promise.all(groups.map((_name, index) => listNames(detectionGroups.nth(index))));
+  const ai = page.locator("#node-test-unlock-group-ai");
+  await ai.getByRole("button", { name: "取消选择", exact: true }).click();
+  assert.equal(await ai.locator("output").textContent(), "已选 0/8");
+  await ai.getByRole("button", { name: "反选", exact: true }).click();
+  assert.equal(await ai.locator("output").textContent(), "已选 8/8");
+  await ai.getByRole("checkbox", { name: "Sora", exact: true }).uncheck();
+  await ai.getByRole("button", { name: "全选", exact: true }).click();
+  assert.equal(await ai.locator("output").textContent(), "已选 8/8");
+  for (const name of [...groups.slice(1), "network"]) {
+    await page.locator(`#node-test-unlock-group-${name}`).getByRole("button", { name: "取消选择", exact: true }).click();
+  }
+  assert.equal(await page.locator("#node-test-unlock-count").textContent(), "已选 1/22");
+  assert.match(await page.locator("#node-test-unlock-group-network .settings-feedback").textContent(), /至少保留一项/);
+  assert.deepEqual((await read(page, testKey)).unlockTestIds, ["google_cn"]);
+
+  await openSettings(page, "list");
+  const columnGroups = page.locator('[data-output-column-group="unlock"] .settings-service-group');
+  assert.deepEqual(await Promise.all(groups.map((_name, index) => listNames(columnGroups.nth(index)))), catalog);
+  await page.locator("#output-unlock-group-ai").getByRole("button", { name: "取消选择", exact: true }).click();
+  assert.equal((await read(page, "all2uri.output-table-column-visibility.v1"))["service:chatgpt"], false);
+  assert.deepEqual((await read(page, testKey)).unlockTestIds, ["google_cn"]);
 });

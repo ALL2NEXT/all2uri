@@ -1,12 +1,19 @@
+<section class="settings-pane" id="settings-pane-speed-test" data-settings-pane="speed-test" aria-labelledby="settings-speed-test-title" hidden>
+  <header class="settings-page-header">
+    <h2 id="settings-speed-test-title" data-settings-search>速度测试</h2>
+    <p>配置 TCPing、204 URL 和带宽测试的目标、时间和节点并发。</p>
+  </header>
 
-<section class="settings-pane" id="settings-pane-speed-test" role="region" aria-label="速度测试" data-settings-pane="speed-test" tabindex="0" hidden>
-  <div class="settings-pane-sections">
-    <section id="node-test-tcping-settings" data-settings-content="node-test-tcping-settings" aria-label="TCPing">
+  <div class="settings-page-groups">
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="node-test-tcping-settings">
+      <h3 class="settings-group-title" id="node-test-tcping-settings" data-settings-search>TCPing</h3>
       <div class="settings-row" id="node-test-tcping-timeout"><label>超时</label></div>
       <div class="settings-row" id="node-test-tcping-concurrency"><label>TCPing 并发</label></div>
     </section>
 
-    <section id="node-test-url204-settings" data-settings-content="node-test-url204-settings" aria-label="204 URL">
+    <section class="settings-page-group" data-settings-group aria-labelledby="node-test-url204-settings">
+      <h3 class="settings-group-title" id="node-test-url204-settings" data-settings-search>204 URL</h3>
       <label class="settings-row">
         <span>主地址</span>
         <input id="node-test-url204" class="settings-control settings-text" type="url" spellcheck="false" />
@@ -20,7 +27,8 @@
       <div class="settings-row" id="node-test-url204-concurrency"><label>204 URL 并发</label></div>
     </section>
 
-    <section id="node-test-bandwidth-settings" data-settings-content="node-test-bandwidth-settings" aria-label="带宽测试">
+    <section class="settings-page-group" data-settings-group aria-labelledby="node-test-bandwidth-settings">
+      <h3 class="settings-group-title" id="node-test-bandwidth-settings" data-settings-search>带宽测试</h3>
       <label class="settings-row">
         <span>下载地址</span>
         <input id="node-test-bandwidth-url" class="settings-control settings-text" type="url" spellcheck="false" />
