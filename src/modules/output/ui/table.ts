@@ -31,9 +31,7 @@ export function createOutputTableView({
   function renderOutputTableHeader(): boolean {
     const visibility = getColumnVisibility();
     const columns = outputTableColumns().filter(
-      (column) =>
-        column.key === "conversionStatus" ||
-        visibility[column.key] !== false,
+      (column) => visibility[column.key] !== false,
     );
     const signature = JSON.stringify(
       columns.map(({ key, label, width }) => [key, label, width]),

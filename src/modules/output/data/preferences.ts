@@ -9,6 +9,8 @@ const OUTPUT_COLUMN_WIDTHS_STORAGE_KEY =
   "all2uri.output-table-column-widths.v2";
 const OUTPUT_COLUMN_VISIBILITY_STORAGE_KEY =
   "all2uri.output-table-column-visibility.v1";
+const OUTPUT_COLUMN_GROUP_VISIBILITY_STORAGE_KEY =
+  "all2uri.output-table-column-group-visibility.v1";
 
 function isProxyProtocol(value: unknown): value is ProxyProtocol {
   return (
@@ -137,6 +139,41 @@ export function saveOutputColumnVisibility(
 ) {
   writePreference(
     OUTPUT_COLUMN_VISIBILITY_STORAGE_KEY,
+    JSON.stringify(visibility),
+  );
+}
+
+export function loadOutputColumnGroupVisibility(): Record<string, boolean> {
+  try {
+    const storedVisibility = readPreference(
+      OUTPUT_COLUMN_GROUP_VISIBILITY_STORAGE_KEY,
+    );
+    if (storedVisibility !== null) {
+      const parsed: unknown = JSON.parse(storedVisibility);
+      if (
+        typeof parsed === "object" &&
+        parsed !== null &&
+        !Array.isArray(parsed)
+      ) {
+        return Object.fromEntries(
+          Object.entries(parsed).filter(
+            (entry): entry is [string, boolean] =>
+              typeof entry[1] === "boolean",
+          ),
+        );
+      }
+    }
+  } catch {
+    return {};
+  }
+  return {};
+}
+
+export function saveOutputColumnGroupVisibility(
+  visibility: Record<string, boolean>,
+) {
+  writePreference(
+    OUTPUT_COLUMN_GROUP_VISIBILITY_STORAGE_KEY,
     JSON.stringify(visibility),
   );
 }

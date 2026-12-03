@@ -213,6 +213,19 @@
   padding: 10px 0 2px;
 }
 
+.settings-column-group-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0 2px;
+}
+
+.settings-column-group-heading .settings-group-title {
+  padding: 0;
+}
+
 .settings-subheading {
   margin-top: 6px;
 }

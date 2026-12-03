@@ -1,8 +1,8 @@
 import type { NodeRow } from "../node/api.ts";
 import type { NodeTestController } from "../testing/api.ts";
 import type { RegionView } from "../location/api.ts";
-import { loadOutputColumnVisibility, loadOutputColumnWidths, loadOutputFilter,
-  saveOutputColumnVisibility, saveOutputColumnWidths, saveOutputFilter,
+import { loadOutputColumnGroupVisibility, loadOutputColumnVisibility, loadOutputColumnWidths, loadOutputFilter,
+  saveOutputColumnGroupVisibility, saveOutputColumnVisibility, saveOutputColumnWidths, saveOutputFilter,
 } from "./data/preferences.ts";
 import { createOutputFilter } from "./ui/filter.ts";
 import { createOutputLayout } from "./ui/column-widths.ts";
@@ -26,8 +26,8 @@ export function mountOutput({
     initial: loadOutputFilter(), saveOutputFilter, renderOutputFilter: render, showToast,
   });
   const outputTableColumns = createColumnProjection(getTesting, getRegions);
-  const columns = createColumnVisibility(dom, loadOutputColumnVisibility(), saveOutputColumnVisibility,
-    outputTableColumns, render);
+  const columns = createColumnVisibility(dom, loadOutputColumnVisibility(), loadOutputColumnGroupVisibility(),
+    saveOutputColumnVisibility, saveOutputColumnGroupVisibility, outputTableColumns, render);
   const layout = createOutputLayout({
     dom, initialWidths: loadOutputColumnWidths(), saveOutputColumnWidths,
     getRenderedOutputColumns: () => table.getRenderedOutputColumns(),
