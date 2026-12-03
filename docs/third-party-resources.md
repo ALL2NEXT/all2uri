@@ -45,3 +45,9 @@ Get-ChildItem src-tauri/resources -File | Get-FileHash -Algorithm SHA256
 & .\src-tauri\resources\xray.exe version
 go version -m .\src-tauri\resources\sing-box.exe .\src-tauri\resources\xray.exe
 ```
+
+## 服务图标
+
+`public/icons/services/` 中的 Google、Claude、Gemini、Meta、Perplexity、Netflix、Bilibili、DAZN、Max、YouTube、TikTok、Steam、Spotify 和 Wikipedia 图标来自 `simple-icons@16.39.0`。Simple Icons 项目采用 CC0；具体品牌图标的商标和使用状态以其[免责声明](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md)为准。其余服务图标是本项目制作的简化识别标记。
+
+来源：[Simple Icons 16.39.0](https://www.npmjs.com/package/simple-icons/v/16.39.0)，[项目许可](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md)。

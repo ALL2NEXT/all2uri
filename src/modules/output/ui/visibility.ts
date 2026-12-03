@@ -32,7 +32,11 @@ export function createColumnVisibility(
       if (!container) continue;
       if (group.id === "unlock") {
         container.replaceChildren(...UNLOCK_SERVICE_GROUPS.map(({ id, title, services }) => {
-          const items = services.map((service) => ({ value: `service:${service.id}`, title: service.name }));
+          const items = services.map((service) => ({
+            value: `service:${service.id}`,
+            title: service.name,
+            icon: `/icons/services/${service.id}.svg`,
+          }));
           const initial = items.filter((item) => outputColumnVisibility[item.value] !== false).map((item) => item.value);
           return createSettingSelectionGroup(`output-unlock-group-${id}`, title, items, initial, (selected) => {
             for (const { value } of items) outputColumnVisibility[value] = selected.includes(value);

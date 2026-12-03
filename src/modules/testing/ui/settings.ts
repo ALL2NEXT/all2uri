@@ -136,7 +136,11 @@ export function bindTestSettings(initial: TestSettings, onChange: (settings: Tes
     unlockCount.textContent = `已选 ${settings.unlockTestIds.length}/${UNLOCK_SERVICES.length}`;
   };
   for (const { id, title, services } of UNLOCK_SERVICE_GROUPS) {
-    const items = services.map((service) => ({ value: service.id, title: service.name }));
+    const items = services.map((service) => ({
+      value: service.id,
+      title: service.name,
+      icon: `/icons/services/${service.id}.svg`,
+    }));
     const groupIds = new Set(items.map((item) => item.value));
     unlockServices.append(createSettingSelectionGroup(`node-test-unlock-group-${id}`, title, items,
       settings.unlockTestIds.filter((value) => groupIds.has(value)), (selected) => {

@@ -3,6 +3,7 @@ import { createSettingCheckbox } from "./settings-controls.ts";
 interface SelectionItem {
   value: string;
   title: string;
+  icon?: string;
 }
 
 export function createSettingSelectionGroup(
@@ -39,8 +40,16 @@ export function createSettingSelectionGroup(
   const feedback = document.createElement("p");
   feedback.className = "settings-feedback";
   feedback.setAttribute("role", "status");
-  const choices = items.map(({ value, title }) => {
+  const choices = items.map(({ value, title, icon }) => {
     const { input, label } = createSettingCheckbox(title, selected.has(value));
+    if (icon) {
+      const image = document.createElement("img");
+      image.className = "settings-service-icon";
+      image.src = icon;
+      image.alt = "";
+      image.setAttribute("aria-hidden", "true");
+      label.insertBefore(image, label.lastElementChild);
+    }
     input.value = value;
     input.addEventListener("change", () => {
       apply(choices.filter((choice) => choice.input.checked).map((choice) => choice.value));

@@ -331,6 +331,13 @@
   accent-color: var(--accent);
 }
 
+.settings-service-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  object-fit: contain;
+}
+
 .settings-master-option {
   min-height: 42px;
   color: var(--text);
