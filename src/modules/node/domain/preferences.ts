@@ -1,6 +1,7 @@
 
 import { normalizeIntegerSetting, type IntegerSetting } from "../../../shared/model/numeric-setting.ts";
-import type { CleaningSettings } from "./model.ts";
+import { PROXY_PROTOCOL_OPTIONS } from "../../../shared/model/proxy-protocols.ts";
+import type { CleaningSettings, NodeCleaningRules } from "./model.ts";
 
 export const CLEANING_THRESHOLD_SETTINGS = {
   tcpingFailureThresholdMs: { min: 1, max: 120_000, defaultValue: 1_000 },
@@ -13,5 +14,32 @@ export function normalizeCleaningSettings(input: Partial<Record<keyof CleaningSe
     tcpingFailureThresholdMs: normalizeIntegerSetting(input.tcpingFailureThresholdMs, CLEANING_THRESHOLD_SETTINGS.tcpingFailureThresholdMs),
     url204FailureThresholdMs: normalizeIntegerSetting(input.url204FailureThresholdMs, CLEANING_THRESHOLD_SETTINGS.url204FailureThresholdMs),
     bandwidthFailureThresholdMbps: normalizeIntegerSetting(input.bandwidthFailureThresholdMbps, CLEANING_THRESHOLD_SETTINGS.bandwidthFailureThresholdMbps),
+  };
+}
+
+const CLEANING_PROTOCOLS = new Set(PROXY_PROTOCOL_OPTIONS.map(({ value }) => value));
+
+export function normalizeNodeCleaningRules(
+  input: Partial<Record<keyof NodeCleaningRules, unknown>> = {},
+): NodeCleaningRules {
+  const protocols = Array.isArray(input.protocols)
+    ? [...new Set(input.protocols.filter(
+        (value): value is NodeCleaningRules["protocols"][number] =>
+          typeof value === "string" && CLEANING_PROTOCOLS.has(value as NodeCleaningRules["protocols"][number]),
+      ))]
+    : [];
+  const regions = Array.isArray(input.regions)
+    ? [...new Set(input.regions.flatMap((value) => {
+        if (typeof value !== "string") return [];
+        const code = value.trim().toUpperCase();
+        return code === "??" || /^[A-Z]{2}$/.test(code) ? [code] : [];
+      }))]
+    : [];
+  return {
+    mode: input.mode === "whitelist" ? "whitelist" : "blacklist",
+    protocolsEnabled: input.protocolsEnabled === true,
+    protocols,
+    regionsEnabled: input.regionsEnabled === true,
+    regions,
   };
 }

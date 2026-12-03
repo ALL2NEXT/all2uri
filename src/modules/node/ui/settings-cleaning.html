@@ -1,10 +1,37 @@
 <section class="settings-pane" id="settings-pane-cleaning" data-settings-pane="cleaning" aria-labelledby="settings-cleaning-title" hidden>
   <header class="settings-page-header">
     <h2 id="settings-cleaning-title" data-settings-search>节点清洗</h2>
-    <p>配置控制面板中的清洗操作。清洗仅处理当前筛选范围内的节点。</p>
+    <p>配置控制面板中的手动清洗操作。协议和地区名单只在点击“按名单清洗节点”时执行。</p>
   </header>
 
   <div class="settings-page-groups">
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-list-title">
+      <h3 class="settings-group-title" id="settings-clean-list-title" data-settings-search>按协议和地区名单清洗</h3>
+      <p class="settings-description">白名单保留符合所有已启用条件的节点；黑名单删除符合任一已启用条件的节点。</p>
+      <p class="settings-description">名单设置会自动保存，清洗只在控制面板手动触发。</p>
+      <div class="settings-row" id="clean-list-mode"><label>名单模式</label></div>
+
+      <div class="settings-filter-group">
+        <label class="settings-row settings-switch-row">
+          <span id="clean-protocols-enabled-title">启用协议名单</span>
+          <span class="settings-summary" id="clean-protocols-summary"></span>
+          <input class="settings-switch" id="clean-protocols-enabled" type="checkbox" role="switch" aria-labelledby="clean-protocols-enabled-title" aria-controls="clean-protocol-options" />
+        </label>
+        <fieldset class="settings-fieldset settings-options" id="clean-protocol-options" aria-label="协议名单" data-settings-collapse></fieldset>
+      </div>
+
+      <div class="settings-filter-group">
+        <label class="settings-row settings-switch-row">
+          <span id="clean-regions-enabled-title">启用地区名单</span>
+          <span class="settings-summary" id="clean-regions-summary"></span>
+          <input class="settings-switch" id="clean-regions-enabled" type="checkbox" role="switch" aria-labelledby="clean-regions-enabled-title" aria-controls="clean-region-options" />
+        </label>
+        <fieldset class="settings-fieldset settings-options" id="clean-region-options" aria-label="地区名单" data-settings-collapse>
+          <input class="settings-control settings-filter-search" id="clean-region-search" type="search" placeholder="搜索国家或地区" aria-label="搜索国家或地区" />
+        </fieldset>
+      </div>
+    </section>
 
     <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-failed-title">
       <h3 class="settings-group-title" id="settings-clean-failed-title" data-settings-search>删除测试不合格节点</h3>

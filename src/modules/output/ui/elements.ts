@@ -14,28 +14,6 @@ export function getOutputElements() {
     outputTableHead: getElement<HTMLTableSectionElement>("output-table-head"),
     outputTableBody: getElement<HTMLTableSectionElement>("output-table-body"),
     outputTableFoot: getElement<HTMLTableSectionElement>("output-table-foot"),
-    outputFilterProtocolEnabled: getElement<HTMLInputElement>(
-      "output-filter-protocol-enabled",
-    ),
-    outputFilterEnabled: getElement<HTMLInputElement>("output-filter-enabled"),
-    outputFilterProtocolOptions: getElement<HTMLFieldSetElement>(
-      "output-filter-protocol-options",
-    ),
-    outputFilterProtocolSummary: getElement<HTMLSpanElement>(
-      "output-filter-protocol-summary",
-    ),
-    outputFilterRegionEnabled: getElement<HTMLInputElement>(
-      "output-filter-region-enabled",
-    ),
-    outputFilterRegionOptions: getElement<HTMLFieldSetElement>(
-      "output-filter-region-options",
-    ),
-    outputFilterRegionSearch: getElement<HTMLInputElement>(
-      "output-filter-region-search",
-    ),
-    outputFilterRegionSummary: getElement<HTMLSpanElement>(
-      "output-filter-region-summary",
-    ),
   };
 }
 

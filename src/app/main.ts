@@ -2,7 +2,7 @@ import { encodeProxyNode } from "../modules/conversion/api.ts";
 import { createConversionRunner, mountConversion } from "../modules/conversion/composition.ts";
 import { mountExport } from "../modules/export/composition.ts";
 import { mountImport } from "../modules/import/composition.ts";
-import type { RegionView } from "../modules/location/api.ts";
+import { countryNameForCode, REGION_FILTER_CODES, UNKNOWN_REGION_CODE, type RegionView } from "../modules/location/api.ts";
 import { mountLocation } from "../modules/location/composition.ts";
 import { createNodeCollection } from "../modules/node/api.ts";
 import { prepareNodeMaintenance } from "../modules/node/composition.ts";
@@ -57,7 +57,6 @@ function mountApp() {
     getOutputEntries: nodes.list,
     testing,
     isRunning,
-    isCountryFilterEnabled: output.isCountryFilterEnabled,
     renderOutputFilter: output.render,
     scheduleOutputFilterRender: output.scheduleRender,
     appendLog: status.appendLog,
@@ -66,8 +65,13 @@ function mountApp() {
   const maintenance = mountMaintenance({
     nodes, testing, isRunning,
     isRegionLookupRunning: regions.isLookupRunning,
-    getFilteredOutputEntries: output.getFilteredOutputEntries,
-    renderOutputFilter: output.render,
+    getOutputEntries: output.getOutputEntries,
+    getCountryCode: (id) => regions.getCountryCode(id) ?? UNKNOWN_REGION_CODE,
+    regionOptions: REGION_FILTER_CODES.map((code) => ({
+      value: code,
+      label: `${countryNameForCode(code)} · ${code}`,
+    })),
+    renderOutput: output.render,
     showToast: status.showToast,
   });
   const exporter = mountExport({ ...output, showToast: status.showToast });
@@ -125,7 +129,6 @@ function mountApp() {
   }
 
   mountSettings(() => {
-    output.showFilterSettings();
     output.showColumnSettings();
   }, (category) => {
     if (category === "remote-fetch") subscriptions.preferences.setRequestCount(input.countRemoteRequests());

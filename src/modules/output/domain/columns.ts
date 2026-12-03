@@ -1,22 +1,6 @@
-import type { ProxyProtocol } from "../../../shared/model/proxy-node.ts";
+import { PROXY_PROTOCOL_OPTIONS } from "../../../shared/model/proxy-protocols.ts";
 
-export const OUTPUT_PROTOCOLS: Array<{ value: ProxyProtocol; label: string }> =
-  [
-    { value: "vless", label: "VLESS" },
-    { value: "vmess", label: "VMess" },
-    { value: "ss", label: "Shadowsocks" },
-    { value: "trojan", label: "Trojan" },
-    { value: "hysteria2", label: "Hysteria2" },
-    { value: "tuic", label: "TUIC" },
-    { value: "anytls", label: "AnyTLS" },
-    { value: "socks5", label: "SOCKS5" },
-    { value: "socks4", label: "SOCKS4" },
-    { value: "socks4a", label: "SOCKS4a" },
-    { value: "socks", label: "SOCKS" },
-    { value: "wireguard", label: "WireGuard" },
-    { value: "naive", label: "NaiveProxy" },
-    { value: "masque", label: "MASQUE" },
-  ];
+export const OUTPUT_PROTOCOLS = PROXY_PROTOCOL_OPTIONS;
 
 export const OUTPUT_COLUMN_DEFAULT_WIDTHS: Record<string, number> = {
   index: 64,

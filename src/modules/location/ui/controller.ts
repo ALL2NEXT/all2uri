@@ -14,7 +14,6 @@ export interface RegionPanelOptions {
   getOutputEntries: () => readonly NodeRow[];
   testing: NodeTestController;
   isRunning: () => boolean;
-  isCountryFilterEnabled: () => boolean;
   renderOutputFilter: (updateSummary?: boolean) => void;
   scheduleOutputFilterRender: () => void;
   appendLog: (message: string, isError?: boolean) => void;
@@ -34,7 +33,7 @@ interface Dependencies {
 }
 
 export function mountRegionPanel({
-  dom, getOutputEntries, testing, isRunning, isCountryFilterEnabled, renderOutputFilter,
+  dom, getOutputEntries, testing, isRunning, renderOutputFilter,
   scheduleOutputFilterRender, appendLog, showToast,
 }: RegionPanelOptions, {
   initialSettings, query, selectDatabase, saveEntryRegionMethods, saveExitRegionMethods,
@@ -43,7 +42,7 @@ export function mountRegionPanel({
   const settings = { ...initialSettings };
   const lookup = createRegionLookup({
     getOutputEntries, testing, query, appendLog,
-    onNodesChanged: () => renderOutputFilter(isCountryFilterEnabled()),
+    onNodesChanged: () => renderOutputFilter(),
     onIpChanged: scheduleOutputFilterRender,
     getSettings: () => settings,
   });
