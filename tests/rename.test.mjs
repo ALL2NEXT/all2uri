@@ -65,7 +65,7 @@ test("builds the three route segments from successful, side-specific results", (
 
   assert.equal(
     buildRenameName(row, settings, testing, regions, 7),
-    "中国香港 CF IP 1.2.3.4, 5.6.7.8 TCP 30ms → 美国 非CF IP 9.10.11.12 解锁 5/8 | VLESS 204 150ms 均 25.00Mbps 峰 40.00Mbps 原始节点 #7",
+    "中国香港 CF IP 1.2.3.4, 5.6.7.8 30ms → 美国 IP 9.10.11.12 解锁 5/8 | VLESS 150ms 均 25.00Mbps 峰 40.00Mbps 原始节点 #7",
   );
 });
 
@@ -127,7 +127,7 @@ test("substitutes missing region names on the correct side", () => {
     "tcping", { state: "done", result: { success: true, latencyMs: 30 } },
   ]]));
   const entryOnly = { ...disabledTags, entry: { ...disabledTags.entry, tcping: true } };
-  assert.equal(buildRenameName(row, entryOnly, testing, regions, 1), "未知入口 TCP 30ms → 未知出口");
+  assert.equal(buildRenameName(row, entryOnly, testing, regions, 1), "未知入口 30ms → 未知出口");
 });
 
 test("the direct naming option keeps the matched exit IP, exit labels and route labels", () => {
@@ -149,11 +149,11 @@ test("the direct naming option keeps the matched exit IP, exit labels and route 
   });
   assert.equal(
     buildRenameName(row, settings, testing, regions, 1),
-    "美国 非CF IP 2001:db8::2 解锁 1/1 | TROJAN",
+    "美国 IP 2001:db8::2 解锁 1/1 | TROJAN",
   );
   assert.equal(
     buildRenameName(row, { ...settings, simplifyDirectNodes: false }, testing, regions, 1),
-    "中国香港 TCP 30ms → 美国 非CF 解锁 1/1 | TROJAN",
+    "中国香港 30ms → 美国 解锁 1/1 | TROJAN",
   );
   assert.equal(
     buildRenameName(row, { ...disabledTags, simplifyDirectNodes: true }, testing, regions, 1),
@@ -297,7 +297,7 @@ test("the fixed preview updates without nodes and the toolbar encodes only actua
   }
 
   toggleTags(true);
-  const fullPreview = "中国香港 CF IP 104.16.0.1 TCP 30ms → 美国 非CF IP 203.0.113.10 解锁 5/8 | VLESS 204 150ms 均 25.00Mbps 峰 48.00Mbps Node-01 #1";
+  const fullPreview = "中国香港 CF IP 104.16.0.1 30ms → 美国 IP 203.0.113.10 解锁 5/8 | VLESS 150ms 均 25.00Mbps 峰 48.00Mbps Node-01 #1";
   assert.equal(preview.textContent, fullPreview);
 
   nodes.replace([

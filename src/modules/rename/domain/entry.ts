@@ -11,7 +11,7 @@ export function buildEntryTags(
 
   const link = successfulTestResult(getResult(id, "entry"));
   if (settings.type && link?.cdnTypeDetected === true) {
-    tags.push(link.cdnProvider === "Cloudflare" ? "CF" : "非CF");
+    if (link.cdnProvider === "Cloudflare") tags.push("CF");
   }
   if (settings.ip && link) {
     const addresses = detectionIps(link, "entry");
@@ -20,7 +20,7 @@ export function buildEntryTags(
 
   const tcping = successfulTestResult(getResult(id, "tcping"));
   if (settings.tcping && typeof tcping?.latencyMs === "number" && Number.isFinite(tcping.latencyMs)) {
-    tags.push(`TCP ${tcping.latencyMs}ms`);
+    tags.push(`${tcping.latencyMs}ms`);
   }
   return tags;
 }

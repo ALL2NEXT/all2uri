@@ -11,7 +11,7 @@ export function buildExitTags(
 
   const link = successfulTestResult(getResult(id, "exit"));
   if (settings.type && link?.cdnTypeDetected === true) {
-    tags.push(link.cdnProvider === "Cloudflare" ? "CF" : "非CF");
+    if (link.cdnProvider === "Cloudflare") tags.push("CF");
   }
   if (settings.ip && link) {
     const addresses = detectionIps(link, "exit");

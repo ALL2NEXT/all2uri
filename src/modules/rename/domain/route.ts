@@ -13,7 +13,7 @@ export function buildRouteTags(
 
   const url204 = successfulTestResult(getResult(node.id, "url204"));
   if (settings.url204 && typeof url204?.latencyMs === "number" && Number.isFinite(url204.latencyMs)) {
-    tags.push(`204 ${url204.latencyMs}ms`);
+    tags.push(`${url204.latencyMs}ms`);
   }
 
   const bandwidth = successfulTestResult(getResult(node.id, "bandwidth"));
