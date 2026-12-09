@@ -3,7 +3,13 @@ import { PROXY_PROTOCOL_OPTIONS } from "../../../shared/model/proxy-protocols.ts
 import type { NodeTestController } from "../../testing/api.ts";
 import { mountNumberSetting } from "../../../shared/ui/settings-number.ts";
 import type { NodeCollection } from "../application/collection.ts";
-import { cleaningListRowIds, cleaningRulesError, duplicateRowIds, hasFailedTestResult } from "../domain/maintenance.ts";
+import {
+  cleaningListRowIds,
+  cleaningRulesError,
+  duplicateRowIds,
+  hasFailedTestCleanupRule,
+  hasFailedTestResult,
+} from "../domain/maintenance.ts";
 import type { CleaningListMode, CleaningSettings, NodeCleaningRules, NodeRow } from "../domain/model.ts";
 import type { NodeElements } from "./elements.ts";
 import { CLEANING_THRESHOLD_SETTINGS } from "../domain/preferences.ts";
@@ -133,8 +139,14 @@ export function mountNodeMaintenance(
     (protocolsEnabled) => updateRules({ protocolsEnabled }));
   bindSettingSwitch(dom.cleanRegionsEnabled, cleaningRules.regionsEnabled,
     (regionsEnabled) => updateRules({ regionsEnabled }));
-  bindSettingSwitch(dom.cleanFailedEnabled, cleaningRules.failedTestsEnabled,
-    (failedTestsEnabled) => updateRules({ failedTestsEnabled }));
+  bindSettingSwitch(dom.cleanFailedTcpingEnabled, cleaningRules.failedTcpingEnabled,
+    (failedTcpingEnabled) => updateRules({ failedTcpingEnabled }));
+  bindSettingSwitch(dom.cleanFailedLossEnabled, cleaningRules.failedLossEnabled,
+    (failedLossEnabled) => updateRules({ failedLossEnabled }));
+  bindSettingSwitch(dom.cleanFailedUrl204Enabled, cleaningRules.failedUrl204Enabled,
+    (failedUrl204Enabled) => updateRules({ failedUrl204Enabled }));
+  bindSettingSwitch(dom.cleanFailedBandwidthEnabled, cleaningRules.failedBandwidthEnabled,
+    (failedBandwidthEnabled) => updateRules({ failedBandwidthEnabled }));
   bindSettingSwitch(dom.cleanDuplicatesEnabled, cleaningRules.duplicatesEnabled,
     (duplicatesEnabled) => updateRules({ duplicatesEnabled }));
   updateRuleSummaries();
@@ -170,9 +182,9 @@ export function mountNodeMaintenance(
       details.push(`${cleaningRules.mode === "whitelist" ? "白名单" : "黑名单"} ${ids.length} 个`);
     }
 
-    if (cleaningRules.failedTestsEnabled) {
+    if (hasFailedTestCleanupRule(cleaningRules)) {
       const ids = remaining
-        .filter((entry) => hasFailedTestResult(entry.id, testing.getResult, cleaningSettings))
+        .filter((entry) => hasFailedTestResult(entry.id, testing.getResult, cleaningSettings, cleaningRules))
         .map((entry) => entry.id);
       ids.forEach((id) => deletedIds.add(id));
       remaining = remaining.filter((entry) => !deletedIds.has(entry.id));

@@ -1,4 +1,4 @@
-import { TEST_KINDS, type NodeTestController } from "../../testing/api.ts";
+import type { NodeTestController } from "../../testing/api.ts";
 import { semanticFingerprint } from "./identity.ts";
 import type { CleaningSettings, NodeCleaningRules, NodeRow } from "./model.ts";
 
@@ -8,8 +8,15 @@ export function hasFailedTestResult(
   entryId: string,
   getResult: NodeTestController["getResult"],
   settings: CleaningSettings,
+  rules: NodeCleaningRules,
 ): boolean {
-  return TEST_KINDS.some((kind) => {
+  const kinds: Array<"tcping" | "loss" | "url204" | "bandwidth"> = [];
+  if (rules.failedTcpingEnabled) kinds.push("tcping");
+  if (rules.failedLossEnabled) kinds.push("loss");
+  if (rules.failedUrl204Enabled) kinds.push("url204");
+  if (rules.failedBandwidthEnabled) kinds.push("bandwidth");
+
+  return kinds.some((kind) => {
     const result = getResult(entryId, kind);
     if (!result) return false;
     if (result.state === "error" || result.result?.success === false)
@@ -36,10 +43,17 @@ export function hasFailedTestResult(
     }
     return (
       kind === "bandwidth" &&
-      (result.result?.downloadMbps ?? 0) <
+      typeof result.result?.downloadMbps === "number" &&
+      Number.isFinite(result.result.downloadMbps) &&
+      result.result.downloadMbps <
         settings.bandwidthFailureThresholdMbps
     );
   });
+}
+
+export function hasFailedTestCleanupRule(rules: NodeCleaningRules): boolean {
+  return rules.failedTcpingEnabled || rules.failedLossEnabled ||
+    rules.failedUrl204Enabled || rules.failedBandwidthEnabled;
 }
 
 // 按语义指纹识别重复节点，并保留每组第一条。
@@ -59,7 +73,7 @@ export function cleaningRulesError(rules: NodeCleaningRules): string | null {
   if (
     !rules.protocolsEnabled &&
     !rules.regionsEnabled &&
-    !rules.failedTestsEnabled &&
+    !hasFailedTestCleanupRule(rules) &&
     !rules.duplicatesEnabled
   ) return "请先在节点清洗设置中启用至少一项规则";
   if (rules.protocolsEnabled && !rules.protocols.length)

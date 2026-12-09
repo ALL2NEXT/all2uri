@@ -58,7 +58,14 @@ test("cleanup distinguishes unavailable tests, failed probes, thresholds and ser
     url204FailureThresholdMs: 1000,
     bandwidthFailureThresholdMbps: 1,
   };
-  const caseFor = (kind, state) => hasFailedTestResult("node", (_id, probe) => probe === kind ? state : undefined, thresholds);
+  const enabledRules = {
+    failedTcpingEnabled: true,
+    failedLossEnabled: true,
+    failedUrl204Enabled: true,
+    failedBandwidthEnabled: true,
+  };
+  const caseFor = (kind, state, rules = enabledRules) =>
+    hasFailedTestResult("node", (_id, probe) => probe === kind ? state : undefined, thresholds, rules);
   assert.equal(caseFor("url204", { state: "unavailable", error: "unsupported config" }), false);
   assert.equal(caseFor("tcping", { state: "running" }), false);
   assert.equal(caseFor("tcping", { state: "done", result: { success: true, latencyMs: 1000 } }), false);
@@ -66,11 +73,15 @@ test("cleanup distinguishes unavailable tests, failed probes, thresholds and ser
   assert.equal(caseFor("bandwidth", { state: "done", result: { success: true, downloadMbps: 0.99 } }), true);
   assert.equal(caseFor("loss", { state: "done", result: { success: true, lossRate: 10 } }), false);
   assert.equal(caseFor("loss", { state: "done", result: { success: true, lossRate: 10.1 } }), true);
+  assert.equal(caseFor("loss", { state: "done", result: { success: true, lossRate: 100 } },
+    { ...enabledRules, failedLossEnabled: false }), false);
   assert.equal(caseFor("loss", { state: "done", result: { success: true } }), false);
+  assert.equal(caseFor("bandwidth", { state: "done", result: { success: true } }), false);
   assert.equal(hasFailedTestResult("node", (_id, probe) => probe === "exit"
     ? { state: "done", result: { success: true, exitIp: "1.1.1.1" } }
-    : undefined, thresholds), false);
-  assert.equal(caseFor("entry", { state: "error" }), true);
+    : undefined, thresholds, enabledRules), false);
+  assert.equal(caseFor("entry", { state: "error" }), false);
+  assert.equal(caseFor("tcping", { state: "error" }, { ...enabledRules, failedTcpingEnabled: false }), false);
   assert.equal(caseFor("unlock", { state: "done", result: { success: true, unlock: [{ state: "blocked" }] } }), false);
 });
 

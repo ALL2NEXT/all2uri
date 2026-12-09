@@ -22,7 +22,7 @@ export function normalizeCleaningSettings(input: Partial<Record<keyof CleaningSe
 const CLEANING_PROTOCOLS = new Set(PROXY_PROTOCOL_OPTIONS.map(({ value }) => value));
 
 export function normalizeNodeCleaningRules(
-  input: Partial<Record<keyof NodeCleaningRules, unknown>> = {},
+  input: Partial<Record<keyof NodeCleaningRules, unknown>> & { failedTestsEnabled?: unknown } = {},
 ): NodeCleaningRules {
   const protocols = Array.isArray(input.protocols)
     ? [...new Set(input.protocols.filter(
@@ -37,13 +37,19 @@ export function normalizeNodeCleaningRules(
         return code === "??" || /^[A-Z]{2}$/.test(code) ? [code] : [];
       }))]
     : [];
+  const legacyFailedTestsEnabled = input.failedTestsEnabled === true;
+  const failureRule = (value: unknown) =>
+    typeof value === "boolean" ? value : legacyFailedTestsEnabled;
   return {
     mode: input.mode === "whitelist" ? "whitelist" : "blacklist",
     protocolsEnabled: input.protocolsEnabled === true,
     protocols,
     regionsEnabled: input.regionsEnabled === true,
     regions,
-    failedTestsEnabled: input.failedTestsEnabled === true,
+    failedTcpingEnabled: failureRule(input.failedTcpingEnabled),
+    failedLossEnabled: failureRule(input.failedLossEnabled),
+    failedUrl204Enabled: failureRule(input.failedUrl204Enabled),
+    failedBandwidthEnabled: failureRule(input.failedBandwidthEnabled),
     duplicatesEnabled: input.duplicatesEnabled === true,
   };
 }

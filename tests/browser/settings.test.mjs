@@ -444,7 +444,7 @@ test("filters, tri-state columns, naming and cleaning affect the output and rest
   await number(page, "clean-loss-threshold", 12);
   await number(page, "clean-url204-threshold", 980);
   await number(page, "clean-bandwidth-threshold", 6);
-  await page.getByRole("switch", { name: "启用测试不合格清洗" }).check();
+  await page.getByRole("switch", { name: "启用 TCPing 不合格清洗" }).check();
   await closeSettings(page);
   await page.locator("#clean-nodes-button").click();
   assert.equal(await page.locator(rows).count(), 0);
@@ -460,6 +460,10 @@ test("filters, tri-state columns, naming and cleaning affect the output and rest
   assert.equal(await page.locator("#clean-loss-threshold-number").inputValue(), "12");
   assert.equal(await page.locator("#clean-url204-threshold-number").inputValue(), "980");
   assert.equal(await page.locator("#clean-bandwidth-threshold-number").inputValue(), "6");
+  assert.ok(await page.getByRole("switch", { name: "启用 TCPing 不合格清洗" }).isChecked());
+  assert.equal(await page.getByRole("switch", { name: "启用丢包率不合格清洗" }).isChecked(), false);
+  assert.equal(await page.getByRole("switch", { name: "启用 204 URL 不合格清洗" }).isChecked(), false);
+  assert.equal(await page.getByRole("switch", { name: "启用带宽不合格清洗" }).isChecked(), false);
   await openSettings(page, "rename");
   assert.ok(await page.getByRole("checkbox", { name: "自动编号" }).isChecked());
   assert.ok(await page.getByRole("switch", { name: "直连节点命名简化" }).isChecked());

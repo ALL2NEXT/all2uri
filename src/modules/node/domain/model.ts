@@ -29,7 +29,10 @@ export interface NodeCleaningRules {
   protocols: ProxyProtocol[];
   regionsEnabled: boolean;
   regions: string[];
-  failedTestsEnabled: boolean;
+  failedTcpingEnabled: boolean;
+  failedLossEnabled: boolean;
+  failedUrl204Enabled: boolean;
+  failedBandwidthEnabled: boolean;
   duplicatesEnabled: boolean;
 }
 
