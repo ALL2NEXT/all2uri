@@ -1,5 +1,5 @@
 import { formatSpeed, type NodeTestController, type NodeTestKind } from "../../testing/api.ts";
-import { latencyCellColor, speedCellColor, setTableCellColor, TABLE_CELL_COLORS } from "./cell-colors.ts";
+import { latencyCellColor, lossCellColor, speedCellColor, setTableCellColor, TABLE_CELL_COLORS } from "./cell-colors.ts";
 import { textCell } from "./column.ts";
 
 export type TestCellStateReader = ReturnType<typeof createTestCells>["testCellState"];
@@ -16,7 +16,7 @@ export function createTestCells(getNodeTestController: () => NodeTestController 
     const value = getNodeTestController()?.getResult(entryId, kind);
     if (!value) return { state: "idle", title: "尚未测试" };
     if (value.state === "running")
-      return { state: "running", title: `${kind} 测试中` };
+      return { state: "running", title: `${kind === "loss" ? "丢包率" : kind}测试中` };
     if (value.state === "error")
       return { state: "error", title: value.error ?? "测试失败" };
     if (value.state === "unavailable")
@@ -46,6 +46,30 @@ export function createTestCells(getNodeTestController: () => NodeTestController 
         cell,
         latency > 0 ? latencyCellColor(latency) : TABLE_CELL_COLORS.failure,
       );
+    } else if (state.state === "done") {
+      setTableCellColor(cell, TABLE_CELL_COLORS.neutral);
+    }
+    return cell;
+  }
+
+  function lossCell(entryId: string): HTMLTableCellElement {
+    const state = testCellState(entryId, "loss");
+    const cell = textCell("—", `output-table-result-cell is-${state.state}`);
+    if (state.title) cell.title = state.title;
+    if (state.state === "running") cell.textContent = "测试中";
+    else if (state.state === "error") cell.textContent = "失败";
+    else if (state.state === "unavailable") cell.textContent = "不具备条件";
+    else if (typeof state.result?.lossRate === "number" && Number.isFinite(state.result.lossRate)) {
+      const rate = Math.max(0, Math.min(100, state.result.lossRate));
+      const formattedRate = rate.toFixed(1).replace(/\.0$/, "");
+      const attempts = state.result.lossAttempts;
+      const successes = state.result.lossSuccesses;
+      const sampleSummary = attempts !== undefined && successes !== undefined
+        ? `（${successes}/${attempts} 次连接成功）`
+        : "";
+      cell.textContent = `${formattedRate}%`;
+      cell.title = `丢包率：${formattedRate}%${sampleSummary}`;
+      setTableCellColor(cell, lossCellColor(rate));
     } else if (state.state === "done") {
       setTableCellColor(cell, TABLE_CELL_COLORS.neutral);
     }
@@ -241,5 +265,5 @@ export function createTestCells(getNodeTestController: () => NodeTestController 
   }
 
 
-  return { testCellState, measureCell, speedCell, speedSamplesCell, unlockResultCell, ipRiskCell };
+  return { testCellState, measureCell, lossCell, speedCell, speedSamplesCell, unlockResultCell, ipRiskCell };
 }

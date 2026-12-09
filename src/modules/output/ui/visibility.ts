@@ -20,7 +20,7 @@ export function createColumnVisibility(
     OUTPUT_COLUMN_GROUPS.map(({ id }) => [id, initialGroupVisibility[id] !== false]),
   );
   if (initialGroupVisibility.performance === false) {
-    for (const key of ["rtt", "http", "average", "peak", "perSecond"])
+    for (const key of ["rtt", "loss", "http", "average", "peak", "perSecond"])
       outputColumnVisibility[key] = false;
   }
   if (initialGroupVisibility.link === false) {

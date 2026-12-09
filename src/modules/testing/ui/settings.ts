@@ -45,6 +45,13 @@ export function bindTestSettings(initial: TestSettings, onChange: (settings: Tes
     mountNumberSetting(byId(`node-test-${id}`), TEST_NUMBER_SETTINGS[key], settings[key], { unit },
       (value) => update({ [key]: value }));
   }
+  mountNumberSetting(
+    byId("node-test-loss-attempts"),
+    TEST_NUMBER_SETTINGS.lossAttempts,
+    settings.lossAttempts,
+    { unit: "次", precise: true },
+    (lossAttempts) => update({ lossAttempts }),
+  );
 
   const concurrencyControls = TEST_KINDS.map((kind) => {
     const rule = TEST_CONCURRENCY[kind];

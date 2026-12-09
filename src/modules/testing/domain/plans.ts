@@ -4,11 +4,12 @@ import { DEFAULT_CUSTOM_DNS_URL, TEST_CONCURRENCY, type TestSettings } from "./s
 
 export type NodeTestGroup = "link" | "ip" | "all";
 
-const LINK_QUALITY_KINDS: readonly NodeTestKind[] = ["tcping", "url204", "bandwidth"];
+const LINK_QUALITY_KINDS: readonly NodeTestKind[] = ["tcping", "loss", "url204", "bandwidth"];
 const BASIC_IP_KINDS: readonly NodeTestKind[] = ["entry", "exit"];
 
 const parameters: Record<NodeTestKind, (settings: TestSettings) => Partial<NodeTestRequest>> = {
   tcping: s => ({ timeoutMs: s.tcpingTimeoutMs }),
+  loss: s => ({ lossAttempts: s.lossAttempts }),
   url204: s => ({
     url: s.url204, backupUrl: s.url204Backup, timeoutMs: s.url204MeasurementTimeoutMs,
     warmupTimeoutMs: s.url204WarmupTimeoutMs, measurementTimeoutMs: s.url204MeasurementTimeoutMs,

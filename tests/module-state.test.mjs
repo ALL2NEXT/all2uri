@@ -59,6 +59,8 @@ test("cleanup distinguishes unavailable tests, failed probes, thresholds and ser
   assert.equal(caseFor("tcping", { state: "done", result: { success: true, latencyMs: 1000 } }), false);
   assert.equal(caseFor("url204", { state: "done", result: { success: true, latencyMs: 1001 } }), true);
   assert.equal(caseFor("bandwidth", { state: "done", result: { success: true, downloadMbps: 0.99 } }), true);
+  assert.equal(caseFor("loss", { state: "done", result: { success: true, lossRate: 100 } }), false);
+  assert.equal(caseFor("loss", { state: "done", result: { success: true } }), false);
   assert.equal(hasFailedTestResult("node", (_id, probe) => probe === "exit"
     ? { state: "done", result: { success: true, exitIp: "1.1.1.1" } }
     : undefined, thresholds), false);
@@ -113,11 +115,11 @@ test("quality groups submit one probe batch per node and keep direct IP checks i
     calls.push(request);
     return { results: request.probes.map(probe => ({ kind: probe.kind, response: { success: true } })) };
   });
-  const counts = await scheduler.run(["tcping", "url204", "bandwidth", "entry", "exit", "unlock"],
+  const counts = await scheduler.run(["tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock"],
     [entry], normalizeTestSettings(null), { onStarted() {}, onProgress() {} });
-  assert.deepEqual(calls[0].probes.map(probe => probe.kind), ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]);
+  assert.deepEqual(calls[0].probes.map(probe => probe.kind), ["tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock"]);
   assert.equal(calls.length, 1);
-  assert.deepEqual(counts, { succeeded: 6, failed: 0, unavailable: 0 });
+  assert.deepEqual(counts, { succeeded: 7, failed: 0, unavailable: 0 });
 
   const [unsupported] = rowsFrom("tuic://11111111-1111-1111-1111-111111111111@edge.example:443#unsupported");
   const directCalls = [];
@@ -127,18 +129,19 @@ test("quality groups submit one probe batch per node and keep direct IP checks i
       success: true, ...(probe.kind === "entry" ? { entryIps: ["8.8.8.8"] } : { latencyMs: 4 }),
     } })) };
   });
-  const result = await directScheduler.run(["tcping", "entry", "url204", "exit", "unlock"], [unsupported],
+  const result = await directScheduler.run(["tcping", "loss", "entry", "url204", "exit", "unlock"], [unsupported],
     normalizeTestSettings(null), { onStarted() {}, onProgress() {} });
-  assert.deepEqual(directCalls[0].probes.map(probe => probe.kind), ["tcping", "entry"]);
+  assert.deepEqual(directCalls[0].probes.map(probe => probe.kind), ["tcping", "loss", "entry"]);
   assert.equal(directScheduler.getResult(unsupported.id, "entry").state, "done");
+  assert.equal(directScheduler.getResult(unsupported.id, "loss").state, "done");
   assert.equal(directScheduler.getResult(unsupported.id, "url204").state, "unavailable");
   assert.equal(directScheduler.getResult(unsupported.id, "unlock").state, "unavailable");
-  assert.deepEqual(result, { succeeded: 2, failed: 0, unavailable: 3 });
+  assert.deepEqual(result, { succeeded: 3, failed: 0, unavailable: 3 });
 });
 
 test("fixed concurrency respects each probe limit and the number of pending tasks", () => {
   const settings = normalizeTestSettings(null);
-  for (const kind of ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]) {
+  for (const kind of ["tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock"]) {
     const limit = kind === "bandwidth" ? 3 : 32;
     const defaultCount = kind === "bandwidth" ? 3 : 30;
     assert.equal(testConcurrency(kind, settings, 90), defaultCount);
@@ -150,19 +153,22 @@ test("fixed concurrency respects each probe limit and the number of pending task
   assert.equal(resolveFetchConcurrency(45, 100), 45);
   assert.equal(resolveFetchConcurrency(10, 0), 0);
   assert.deepEqual(testKindsForGroup("ip", settings), ["entry", "exit", "unlock"]);
+  assert.deepEqual(testKindsForGroup("link", settings), ["tcping", "loss", "url204", "bandwidth"]);
   assert.deepEqual(testKindsForGroup("ip", normalizeTestSettings({ ipBasicEnabled: false })), ["unlock"]);
   assert.deepEqual(testKindsForGroup("ip", normalizeTestSettings({ ipUnlockEnabled: false })), ["entry", "exit"]);
-  assert.equal(testGroupConcurrency(["tcping", "url204", "bandwidth"], settings, 90), 3);
+  assert.equal(testGroupConcurrency(["tcping", "loss", "url204", "bandwidth"], settings, 90), 3);
   assert.equal(testGroupConcurrency(["entry", "exit", "unlock"], settings, 90), 30);
-  assert.equal(testGroupConcurrency(["tcping", "url204", "bandwidth"],
+  assert.equal(testGroupConcurrency(["tcping", "loss", "url204", "bandwidth"],
     normalizeTestSettings({ bandwidthConcurrency: 1 }), 90), 1);
+  assert.equal(testGroupConcurrency(["loss", "url204"],
+    normalizeTestSettings({ lossConcurrency: 4, url204Concurrency: 8 }), 90), 4);
 });
 
 test("output columns group link measurements and IP results by quality dimension", () => {
   assert.deepEqual(OUTPUT_COLUMN_GROUPS.map(({ id, label }) => [id, label]), [
-    ["basic", "基础信息"], ["linkQuality", "链路质量"], ["ipQuality", "IP 质量"],
+    ["basic", "基础信息"], ["linkQuality", "链路质量测试"], ["ipQuality", "IP 质量测试"],
   ]);
-  for (const key of ["rtt", "http", "average", "peak", "perSecond"])
+  for (const key of ["rtt", "loss", "http", "average", "peak", "perSecond"])
     assert.equal(OUTPUT_COLUMN_GROUP_BY_KEY.get(key), "linkQuality");
   for (const key of ["entryIp", "entryRegion", "entryType", "exitIp", "exitRegion", "exitType", "ipRisk"])
     assert.equal(OUTPUT_COLUMN_GROUP_BY_KEY.get(key), "ipQuality");
@@ -207,6 +213,8 @@ test("settings retain legacy keys, values, ordering and independent migration", 
   assert.equal(JSON.parse(values.get("all2uri.batch-rename-settings")).schemaVersion, 3);
   const tests = loadTestSettings();
   assert.equal(tests.tcpingTimeoutMs, 2000);
+  assert.equal(tests.lossAttempts, 10);
+  assert.equal(tests.lossConcurrency, 30);
   assert.equal(tests.entryDnsRetries, 2);
   assert.equal(JSON.parse(values.get("all2uri.node-test-settings")).schemaVersion, SETTINGS_SCHEMA_VERSION);
   assert.equal(loadCleaningSettings().bandwidthFailureThresholdMbps, 3);
@@ -248,10 +256,11 @@ test("test settings migrate remembered or active fixed counts and discard obsole
   values.set(key, JSON.stringify(stored));
   const migrated = loadTestSettings();
   assert.deepEqual([
-    migrated.tcpingConcurrency, migrated.url204Concurrency, migrated.bandwidthConcurrency,
+    migrated.tcpingConcurrency, migrated.lossConcurrency, migrated.url204Concurrency, migrated.bandwidthConcurrency,
     migrated.entryConcurrency, migrated.exitConcurrency, migrated.unlockConcurrency,
-  ], [6, 9, 3, 30, 11, 32]);
+  ], [6, 30, 9, 3, 30, 11, 32]);
   assert.equal(migrated.tcpingTimeoutMs, 735);
+  assert.equal(migrated.lossAttempts, 10);
   const saved = JSON.parse(values.get(key));
   assert.equal(saved.schemaVersion, SETTINGS_SCHEMA_VERSION);
   assert.ok(Object.keys(saved).every(field => !field.endsWith("ConcurrencyMode") && field !== "concurrencyValues"));
@@ -265,9 +274,9 @@ test("test settings migrate remembered or active fixed counts and discard obsole
   values.set(key, JSON.stringify({ concurrency: 7 }));
   const oldGlobal = loadTestSettings();
   assert.deepEqual([
-    oldGlobal.tcpingConcurrency, oldGlobal.url204Concurrency, oldGlobal.bandwidthConcurrency,
+    oldGlobal.tcpingConcurrency, oldGlobal.lossConcurrency, oldGlobal.url204Concurrency, oldGlobal.bandwidthConcurrency,
     oldGlobal.entryConcurrency, oldGlobal.exitConcurrency, oldGlobal.unlockConcurrency,
-  ], [7, 7, 3, 7, 7, 7]);
+  ], [7, 7, 7, 3, 7, 7, 7]);
 });
 
 test("subscription settings migrate the fixed count or default and retain the open numeric range", t => {

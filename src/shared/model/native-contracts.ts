@@ -1,4 +1,4 @@
-export type NodeTestKind = "tcping" | "url204" | "bandwidth" | "entry" | "exit" | "unlock";
+export type NodeTestKind = "tcping" | "loss" | "url204" | "bandwidth" | "entry" | "exit" | "unlock";
 
 export type TestCore = "sing-box" | "xray";
 
@@ -18,6 +18,7 @@ export interface NodeTestRequest {
   url?: string | null;
   backupUrl?: string | null;
   timeoutMs?: number | null;
+  lossAttempts?: number | null;
   entryDnsUrl?: string | null;
   entryIpFamily?: "all" | "ipv4" | "ipv6" | null;
   entryDnsRetries?: number | null;
@@ -52,6 +53,9 @@ export interface NodeTestResponse {
   readonly latencyMinMs?: number;
   readonly latencyMaxMs?: number;
   readonly latencyJitterMs?: number;
+  readonly lossRate?: number;
+  readonly lossAttempts?: number;
+  readonly lossSuccesses?: number;
   readonly latencySamplesMs?: readonly number[];
   readonly downloadMbps?: number;
   readonly downloadMaxMbps?: number;

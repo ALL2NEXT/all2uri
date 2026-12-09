@@ -23,6 +23,7 @@ const previewResults: Record<NodeTestKind, NodeTestResponse> = {
     cdnProvider: "Cloudflare",
   },
   tcping: { success: true, latencyMs: 30 },
+  loss: { success: true, lossRate: 0, lossAttempts: 10, lossSuccesses: 10 },
   exit: { success: true, exitIp: "203.0.113.10", cdnTypeDetected: true, cdnProvider: "Cloudflare" },
   unlock: {
     success: true,

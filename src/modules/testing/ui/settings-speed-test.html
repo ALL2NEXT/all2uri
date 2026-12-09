@@ -1,7 +1,7 @@
 <section class="settings-pane" id="settings-pane-speed-test" data-settings-pane="speed-test" aria-labelledby="settings-speed-test-title" hidden>
   <header class="settings-page-header">
-    <h2 id="settings-speed-test-title" data-settings-search>链路质量</h2>
-    <p>配置 TCPing、204 URL 和带宽探针的目标、时间与节点并发。合格阈值在“节点清洗”中设置。</p>
+    <h2 id="settings-speed-test-title" data-settings-search>链路质量测试</h2>
+    <p>配置 TCPing、丢包率、204 URL 和带宽探针的目标、探测次数与节点并发。合格阈值在“节点清洗”中设置。</p>
   </header>
 
   <div class="settings-page-groups">
@@ -10,6 +10,13 @@
       <h3 class="settings-group-title" id="node-test-tcping-settings" data-settings-search>TCPing</h3>
       <div class="settings-row" id="node-test-tcping-timeout"><label>超时</label></div>
       <div class="settings-row" id="node-test-tcping-concurrency"><label>TCPing 并发</label></div>
+    </section>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="node-test-loss-settings">
+      <h3 class="settings-group-title" id="node-test-loss-settings" data-settings-search>丢包率测试</h3>
+      <p class="settings-description">每次通过直连 TCP 探测服务器端口，默认连续探测 10 次、间隔 100 毫秒，单次超时 1.5 秒。</p>
+      <div class="settings-row" id="node-test-loss-attempts"><label>探测次数</label></div>
+      <div class="settings-row" id="node-test-loss-concurrency"><label>节点并发</label></div>
     </section>
 
     <section class="settings-page-group" data-settings-group aria-labelledby="node-test-url204-settings">

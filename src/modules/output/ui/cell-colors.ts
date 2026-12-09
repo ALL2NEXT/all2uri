@@ -60,6 +60,10 @@ export function latencyCellColor(milliseconds: number): RGBColor {
   return interpolateTableColor(LATENCY_COLOR_STOPS, milliseconds / 2_000);
 }
 
+export function lossCellColor(percent: number): RGBColor {
+  return interpolateTableColor(LATENCY_COLOR_STOPS, percent / 100);
+}
+
 export function speedCellColor(megabitsPerSecond: number): RGBColor {
   // NekoSpeed 使用字节/秒；本项目以 Mbps 记录，先换算后沿用 1 GiB/s 对数标尺。
   const bytesPerSecond = (Math.max(0, megabitsPerSecond) * 1_000_000) / 8;

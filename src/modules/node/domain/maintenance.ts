@@ -29,6 +29,7 @@ export function hasFailedTestResult(
           settings.url204FailureThresholdMs
       );
     }
+    if (kind === "loss") return false;
     return (
       kind === "bandwidth" &&
       (result.result?.downloadMbps ?? 0) <

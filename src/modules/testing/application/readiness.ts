@@ -35,7 +35,7 @@ export function assessNodeTestReadiness(
   if (kind !== "entry" && (!Number.isInteger(node.port) || node.port < 1 || node.port > 65535)) {
     return { available: false, reason: `节点端口无效，无法执行${kindLabel(kind)}` };
   }
-  if (kind === "tcping" || kind === "entry") return { available: true };
+  if (kind === "tcping" || kind === "loss" || kind === "entry") return { available: true };
 
   const result = buildNodeProxyTestProfile(node);
   if (!result.profile) {

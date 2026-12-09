@@ -18,6 +18,7 @@ export const OUTPUT_COLUMN_DEFAULT_WIDTHS: Record<string, number> = {
   exitRegion: 130,
   exitType: 88,
   rtt: 110,
+  loss: 96,
   http: 120,
   average: 140,
   peak: 140,
@@ -40,15 +41,15 @@ export const OUTPUT_COLUMN_GROUPS: Array<{
   label: string;
 }> = [
   { id: "basic", label: "基础信息" },
-  { id: "linkQuality", label: "链路质量" },
-  { id: "ipQuality", label: "IP 质量" },
+  { id: "linkQuality", label: "链路质量测试" },
+  { id: "ipQuality", label: "IP 质量测试" },
 ];
 
 export const OUTPUT_COLUMN_GROUP_BY_KEY = new Map<string, OutputColumnGroupId>([
   ...["index", "name", "protocol", "securityLayer", "transport", "conversionStatus", "server", "port"].map(
     (key) => [key, "basic"] as const,
   ),
-  ...["rtt", "http", "average", "peak", "perSecond"].map(
+  ...["rtt", "loss", "http", "average", "peak", "perSecond"].map(
     (key) => [key, "linkQuality"] as const,
   ),
   ...[

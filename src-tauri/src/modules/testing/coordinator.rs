@@ -7,6 +7,7 @@ use super::{
         bandwidth::{BANDWIDTH_WARMUP_MS, test_bandwidth},
         entry::test_entry,
         exit::test_exit,
+        loss::{DEFAULT_LOSS_ATTEMPTS, DEFAULT_LOSS_TIMEOUT_MS, test_loss},
         tcping::tcping,
         unlock::test_unlock,
         url204::test_url204,
@@ -59,6 +60,7 @@ fn shared_proxy_configuration(
 fn timeout_ms(request: &NodeTestRequest) -> u64 {
     let (default_timeout_ms, min_timeout_ms) = match request.kind.as_str() {
         "tcping" => (DEFAULT_TCPING_TIMEOUT_MS, 500),
+        "loss" => (DEFAULT_LOSS_TIMEOUT_MS, 500),
         "entry" => (DEFAULT_ENTRY_DNS_TIMEOUT_MS, 1_000),
         "url204" => (DEFAULT_204_MEASUREMENT_TIMEOUT_MS, 1_000),
         "unlock" => (DEFAULT_UNLOCK_SERVICE_TIMEOUT_MS, 1_000),
@@ -78,6 +80,15 @@ async fn run_direct_probe(request: &NodeTestRequest) -> Option<NodeTestResponse>
     let timeout_ms = timeout_ms(request);
     match request.kind.as_str() {
         "tcping" => Some(tcping(&request.server, request.port, timeout_ms).await),
+        "loss" => Some(
+            test_loss(
+                &request.server,
+                request.port,
+                request.loss_attempts.unwrap_or(DEFAULT_LOSS_ATTEMPTS),
+                timeout_ms,
+            )
+            .await,
+        ),
         "entry" => Some(
             test_entry(
                 &request.server,
@@ -221,7 +232,7 @@ pub(super) async fn run_test_group(
     let mut direct_pending = BTreeMap::new();
 
     for (index, probe) in probes.into_iter().enumerate() {
-        if matches!(probe.kind.as_str(), "tcping" | "entry") {
+        if matches!(probe.kind.as_str(), "tcping" | "loss" | "entry") {
             direct_pending.insert(index, probe.kind.clone());
             direct_tasks.spawn(async move {
                 let kind = probe.kind.clone();
@@ -344,6 +355,7 @@ mod tests {
             url: None,
             backup_url: None,
             timeout_ms: None,
+            loss_attempts: None,
             entry_dns_url: None,
             entry_ip_family: None,
             entry_dns_retries: None,

@@ -58,13 +58,13 @@ export function initNodeTestUi(
         setStatus("");
       },
       onProgress(done, entryId, completedKinds) {
-        options.onTestProgress(done, entries.length, `正在测试 ${label}`);
+        options.onTestProgress(done, entries.length, `正在执行${label}`);
         if (entryId !== undefined) options.onResultsChanged(entryId, completedKinds);
       },
     });
     if (!result) return;
     refreshButtons();
-    options.onTestProgress(entries.length, entries.length, `${label} 测试完成`);
+    options.onTestProgress(entries.length, entries.length, `${label}完成`);
     setStatus(`测试完成：成功 ${result.succeeded}，失败 ${result.failed}，不具备条件 ${result.unavailable}`);
     options.onResultsChanged();
   }
@@ -77,8 +77,8 @@ export function initNodeTestUi(
     const group = button.dataset.nodeTestGroup as NodeTestGroup | undefined;
     if (!group) continue;
     const labels: Record<NodeTestGroup, string> = {
-      link: "链路质量",
-      ip: "IP 质量",
+      link: "链路质量测试",
+      ip: "IP 质量测试",
       all: "全量测试",
     };
     button.addEventListener("click", () => void run(testKindsForGroup(group, settings), labels[group]));

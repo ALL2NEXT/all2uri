@@ -463,7 +463,9 @@ test("TUIC nodes require both UUID and password", () => {
 test("node tests distinguish missing test prerequisites from network failures", () => {
   const node = convertText(`tuic://${uuid}@edge.example:443#tuic`, "source-a").nodes[0];
   assert.equal(assessNodeTestReadiness("tcping", node).available, true);
+  assert.equal(assessNodeTestReadiness("loss", node).available, true);
   assert.equal(assessNodeTestReadiness("entry", { ...node, port: 0 }).available, true);
+  assert.equal(assessNodeTestReadiness("loss", { ...node, port: 0 }).available, false);
   const proxyTest = assessNodeTestReadiness("url204", node);
   assert.equal(proxyTest.available, false);
   assert.match(proxyTest.reason, /TUIC|password/i);
@@ -471,6 +473,7 @@ test("node tests distinguish missing test prerequisites from network failures", 
     assessNodeTestReadiness("tcping", { ...node, server: "invalid host" }).available,
     false,
   );
+  assert.equal(assessNodeTestReadiness("loss", { ...node, server: "invalid host" }).available, false);
 
   const masque = convertText(
     `masque://client-private-key@edge.example:443?profile=cloudflare&public_key=server-public-key&ip=10.0.0.2#masque`,

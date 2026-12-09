@@ -11,7 +11,7 @@ export function createColumnProjection(
   getNodeTestController: () => NodeTestController | undefined,
   getRegionController: () => RegionView,
 ) {
-  const { testCellState, measureCell, speedCell, speedSamplesCell, unlockResultCell, ipRiskCell } = createTestCells(getNodeTestController);
+  const { testCellState, measureCell, lossCell, speedCell, speedSamplesCell, unlockResultCell, ipRiskCell } = createTestCells(getNodeTestController);
   const { detectionIpCell, detectionRegionCell, detectionTypeCell } = createRegionCells(getNodeTestController, getRegionController, testCellState);
   const getProtocolLabel = (protocol: NodeRow["protocol"]) =>
     OUTPUT_PROTOCOLS.find(item => item.value === protocol)?.label ?? protocol.toUpperCase();
@@ -120,6 +120,13 @@ export function createColumnProjection(
         "TCPing 延迟",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.rtt,
         (entry) => measureCell(entry.id, "tcping", "latencyMs"),
+        "is-centered",
+      ),
+      makeColumn(
+        "loss",
+        "丢包率",
+        OUTPUT_COLUMN_DEFAULT_WIDTHS.loss,
+        (entry) => lossCell(entry.id),
         "is-centered",
       ),
       makeColumn(

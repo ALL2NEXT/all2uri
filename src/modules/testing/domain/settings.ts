@@ -12,6 +12,8 @@ export interface TestSettings extends LinkDetectionSettings {
 
   tcpingTimeoutMs: number;
   tcpingConcurrency: number;
+  lossAttempts: number;
+  lossConcurrency: number;
 
   url204: string;
   url204Backup: string;
@@ -50,6 +52,7 @@ export const DEFAULT_CUSTOM_DNS_URL = "https://cloudflare-dns.com/dns-query";
 
 export const TEST_CONCURRENCY = {
   tcping: { key: "tcpingConcurrency", min: 1, max: 32, defaultValue: 30 },
+  loss: { key: "lossConcurrency", min: 1, max: 32, defaultValue: 30 },
   url204: { key: "url204Concurrency", min: 1, max: 32, defaultValue: 30 },
   bandwidth: { key: "bandwidthConcurrency", min: 1, max: 3, defaultValue: 3 },
   entry: { key: "entryConcurrency", min: 1, max: 32, defaultValue: 30 },
@@ -61,6 +64,7 @@ export const TEST_KINDS = Object.keys(TEST_CONCURRENCY) as NodeTestKind[];
 
 export const TEST_NUMBER_SETTINGS = {
   tcpingTimeoutMs: { min: 500, max: 120_000, defaultValue: 2_000 },
+  lossAttempts: { min: 1, max: 50, defaultValue: 10 },
   url204WarmupTimeoutMs: { min: 1_000, max: 120_000, defaultValue: 4_000 },
   url204MeasurementTimeoutMs: { min: 1_000, max: 120_000, defaultValue: 1_000 },
   bandwidthDurationMs: { min: 1_000, max: 60_000, defaultValue: 3_000 },
@@ -111,7 +115,7 @@ const LEGACY_DEFAULT_UNLOCK_IDS = [
   "youtube", "tiktok", "spotify", "wikipedia",
 ];
 export const DEFAULT_UNLOCK_IDS = UNLOCK_SERVICES.map(item => item.id);
-export const SETTINGS_SCHEMA_VERSION = 10;
+export const SETTINGS_SCHEMA_VERSION = 11;
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" ? value as Record<string, unknown> : {};
@@ -152,12 +156,14 @@ export function normalizeTestSettings(value: unknown): TestSettings {
     ipBasicEnabled: parsed.ipBasicEnabled !== false,
     ipUnlockEnabled: parsed.ipUnlockEnabled !== false,
     tcpingConcurrency: concurrency("tcping"),
+    lossConcurrency: concurrency("loss"),
     url204Concurrency: concurrency("url204"),
     bandwidthConcurrency: concurrency("bandwidth"),
     entryConcurrency: concurrency("entry"),
     exitConcurrency: concurrency("exit"),
     unlockConcurrency: concurrency("unlock"),
     tcpingTimeoutMs: number("tcpingTimeoutMs", parsed.timeoutMs),
+    lossAttempts: number("lossAttempts"),
     url204: typeof parsed.url204 === "string" && parsed.url204.trim() ? parsed.url204.trim() : DEFAULT_204_URL,
     url204Backup: typeof parsed.url204Backup === "string" ? parsed.url204Backup.trim() : DEFAULT_204_BACKUP_URL,
     url204WarmupTimeoutMs: number("url204WarmupTimeoutMs"),

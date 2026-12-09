@@ -62,6 +62,9 @@ async function app(t, seed = {}) {
               success: true, latencyMs: 1500, downloadMbps: 42,
               entryIps: ["203.0.113.8"], exitIp: "203.0.113.8",
               cdnTypeDetected: probe.detectCdnType,
+              ...(probe.kind === "loss" ? {
+                lossRate: 10, lossAttempts: probe.lossAttempts ?? 10, lossSuccesses: 9,
+              } : {}),
             },
           })) };
         }
@@ -166,13 +169,20 @@ test("IP quality selection batches chosen subitems and full test keeps one group
   await page.waitForFunction(() => !document.querySelector('[data-node-test-group="all"]').disabled);
   calls = await nativeCalls(page, "run_node_test_group");
   assert.deepEqual(calls.at(-1).request.probes.map(probe => probe.kind), [
-    "tcping", "url204", "bandwidth", "entry", "exit",
+    "tcping", "loss", "url204", "bandwidth", "entry", "exit",
   ]);
   assert.equal((await read(page, testKey)).ipUnlockEnabled, false);
-  assert.match(await page.locator("#node-test-status").textContent(), /成功 5/);
+  assert.match(await page.locator("#node-test-status").textContent(), /成功 6/);
+  const lossColumn = page.locator('col[data-column-key="loss"]');
+  assert.equal(await lossColumn.count(), 1);
+  const lossColumnIndex = await lossColumn.evaluate(column =>
+    Array.from(column.parentElement.children).indexOf(column));
+  const lossCell = page.locator(rows).first().locator("td").nth(lossColumnIndex);
+  assert.equal(await lossCell.textContent(), "10%");
+  assert.match(await lossCell.getAttribute("title"), /9\/10 次连接成功/);
 });
 
-test("speed settings migrate saved fixed counts, commit on release and feed the performance probes", async (t) => {
+test("link quality settings migrate saved counts and feed the link probes", async (t) => {
   const page = await app(t, { [testKey]: JSON.stringify({
     schemaVersion: 8, tcpingTimeoutMs: 735, tcpingConcurrencyMode: "percent", tcpingConcurrency: 29,
     concurrencyValues: { tcping: { count: 6, percent: 29 } },
@@ -211,6 +221,11 @@ test("speed settings migrate saved fixed counts, commit on release and feed the 
   assert.equal(await page.locator(`#${tcpingConcurrency}-number`).inputValue(), "32");
   await number(page, tcpingConcurrency, 9);
 
+  assert.equal(await page.locator("#node-test-loss-attempts-number").inputValue(), "10");
+  await number(page, "node-test-loss-attempts", 12);
+  await assertFixedConcurrency(page, "node-test-loss-concurrency", 30, 32);
+  await number(page, "node-test-loss-concurrency", 14);
+
   assert.ok(await page.locator("#node-test-url204-settings").isVisible());
   await assertFixedConcurrency(page, "node-test-url204-concurrency", 30, 32);
   await edit(page, "node-test-url204", "https://first.example.test/204");
@@ -230,9 +245,12 @@ test("speed settings migrate saved fixed counts, commit on release and feed the 
   await openSettings(page, "speed-test");
   assert.equal(await slider.inputValue(), "0.753");
   assert.equal(await page.locator(`#${tcpingConcurrency}-number`).inputValue(), "9");
+  assert.equal(await page.locator("#node-test-loss-attempts-number").inputValue(), "12");
+  assert.equal(await page.locator("#node-test-loss-concurrency-number").inputValue(), "14");
   await closeSettings(page);
   await convert(page, node, 1);
   assert.equal((await probe(page, "tcping")).timeoutMs, 753);
+  assert.equal((await probe(page, "loss")).lossAttempts, 12);
   const url204 = await probe(page, "url204");
   assert.equal(url204.url, "https://first.example.test/204");
   assert.equal(url204.backupUrl, "https://second.example.test/204");

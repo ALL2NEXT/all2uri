@@ -22,6 +22,8 @@ pub(crate) struct NodeTestRequest {
     #[serde(default)]
     pub(super) timeout_ms: Option<u64>,
     #[serde(default)]
+    pub(super) loss_attempts: Option<usize>,
+    #[serde(default)]
     pub(super) entry_dns_url: Option<String>,
     #[serde(default)]
     pub(super) entry_ip_family: Option<String>,
@@ -99,6 +101,12 @@ pub(crate) struct NodeTestResponse {
     pub(super) latency_max_ms: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) latency_jitter_ms: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) loss_rate: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) loss_attempts: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) loss_successes: Option<u32>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) latency_samples_ms: Vec<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -154,6 +162,7 @@ mod tests {
         let request: NodeTestRequest = serde_json::from_value(wire.clone()).unwrap();
         assert_eq!(request.core, Some(CoreKind::Xray));
         assert_eq!(request.timeout_ms, Some(1_000));
+        assert_eq!(request.loss_attempts, None);
         assert_eq!(request.endpoint, None);
         assert_eq!(serde_json::to_value(request).unwrap(), wire);
         let legacy: NodeTestRequest = serde_json::from_value(serde_json::json!({
@@ -169,6 +178,9 @@ mod tests {
         let wire = wire_fixture("nodeTestResponse");
         let response: NodeTestResponse = serde_json::from_value(wire.clone()).unwrap();
         assert_eq!(response.latency_min_ms, Some(15));
+        assert_eq!(response.loss_rate, Some(10.0));
+        assert_eq!(response.loss_attempts, Some(10));
+        assert_eq!(response.loss_successes, Some(9));
         assert_eq!(response.unlock[0].ip_risk.as_deref(), Some("low"));
         assert_eq!(serde_json::to_value(response).unwrap(), wire);
         assert_eq!(
@@ -181,8 +193,9 @@ mod tests {
     fn node_test_group_accepts_probe_lists_and_serializes_kind_results() {
         let request_wire = wire_fixture("nodeTestGroupRequest");
         let request: NodeTestGroupRequest = serde_json::from_value(request_wire.clone()).unwrap();
-        assert_eq!(request.probes.len(), 2);
+        assert_eq!(request.probes.len(), 3);
         assert_eq!(request.probes[0].kind, "tcping");
+        assert_eq!(request.probes[2].kind, "loss");
         assert_eq!(serde_json::to_value(request).unwrap(), request_wire);
 
         let response_wire = wire_fixture("nodeTestGroupResponse");
@@ -193,6 +206,8 @@ mod tests {
             response.results[1].response.exit_ip.as_deref(),
             Some("1.1.1.1")
         );
+        assert_eq!(response.results[2].kind, "loss");
+        assert_eq!(response.results[2].response.loss_rate, Some(10.0));
         assert_eq!(serde_json::to_value(response).unwrap(), response_wire);
     }
 }

@@ -30,7 +30,7 @@ test("Excel exports the supplied table rows, conversion status, notes and footer
   assert.equal(sheet.autoFilter, "A1:B2");
 });
 
-test("HTML assembly preserves control IDs and all six test buttons", () => {
+test("HTML assembly preserves control IDs and all seven test buttons", () => {
   const html = assembleHtml(readFileSync(new URL("../index.html", import.meta.url), "utf8"));
   assert.doesNotMatch(html, /<!--#include /);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
@@ -48,7 +48,7 @@ test("HTML assembly preserves control IDs and all six test buttons", () => {
     "rename-route-peak-speed", "rename-route-original-name", "rename-route-number",
   ]);
   assert.deepEqual([...html.matchAll(/\sdata-node-test-kind="([^"]+)"/g)].map(([, name]) => name),
-    ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]);
+    ["tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock"]);
   assert.throws(() => assembleHtml("<!--#include src/loop.html -->\n", () => "<!--#include src/loop.html -->\n"),
     /HTML include cycle/);
 });

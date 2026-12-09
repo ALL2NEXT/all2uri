@@ -3,6 +3,7 @@ import type { NodeTestKind, NodeTestResponse } from "../../../shared/model/nativ
 export function kindLabel(kind: NodeTestKind): string {
   switch (kind) {
     case "tcping": return "TCPing";
+    case "loss": return "丢包率测试";
     case "url204": return "204 URL";
     case "bandwidth": return "\u5e26\u5bbd\u6d4b\u8bd5";
     case "entry": return "\u5165\u53e3\u68c0\u6d4b";
