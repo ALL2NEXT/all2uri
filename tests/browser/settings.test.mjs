@@ -137,8 +137,6 @@ async function convert(page, input, count) {
 
 async function probe(page, kind) {
   const button = page.locator(`[data-node-test-kind="${kind}"]`);
-  const details = button.locator("xpath=ancestor::details");
-  if (!await details.evaluate(element => element.open)) await details.locator("summary").click();
   await button.click();
   await page.waitForFunction((kind) => window.nativeCalls.some(({ command, args }) =>
     command === "run_node_test_group" && args.request.probes.some(probe => probe.kind === kind)) &&
@@ -148,31 +146,22 @@ async function probe(page, kind) {
     .request.probes.find(probe => probe.kind === kind);
 }
 
-test("IP quality selection batches chosen subitems and full test keeps one grouped request", async (t) => {
+test("the control panel shows and runs only individual probe buttons", async (t) => {
   const page = await app(t);
   await convert(page, node, 1);
-  const basicIp = page.locator('[data-node-test-selection="ipBasicEnabled"]');
-  const serviceUnlock = page.locator('[data-node-test-selection="ipUnlockEnabled"]');
-  assert.ok(await basicIp.isChecked());
-  assert.ok(await serviceUnlock.isChecked());
-
-  await basicIp.uncheck();
-  await page.locator('[data-node-test-group="ip"]').click();
-  await page.waitForFunction(() => !document.querySelector('[data-node-test-group="ip"]').disabled);
-  let calls = await nativeCalls(page, "run_node_test_group");
-  assert.deepEqual(calls.at(-1).request.probes.map(probe => probe.kind), ["unlock"]);
-  assert.equal((await read(page, testKey)).ipBasicEnabled, false);
-
-  await basicIp.check();
-  await serviceUnlock.uncheck();
-  await page.locator('[data-node-test-group="all"]').click();
-  await page.waitForFunction(() => !document.querySelector('[data-node-test-group="all"]').disabled);
-  calls = await nativeCalls(page, "run_node_test_group");
-  assert.deepEqual(calls.at(-1).request.probes.map(probe => probe.kind), [
-    "tcping", "loss", "url204", "bandwidth", "entry", "exit",
+  assert.deepEqual(await page.locator(".operation-panel-groups [data-node-test-kind]")
+    .evaluateAll(buttons => buttons.map(button => button.dataset.nodeTestKind)), [
+    "tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock",
   ]);
-  assert.equal((await read(page, testKey)).ipUnlockEnabled, false);
-  assert.match(await page.locator("#node-test-status").textContent(), /成功 6/);
+  assert.equal(await page.locator(".operation-panel-groups [data-node-test-group]").count(), 0);
+  assert.equal(await page.locator(".operation-panel-groups [data-node-test-selection]").count(), 0);
+  assert.equal(await page.locator(".operation-panel-groups details").count(), 0);
+
+  const selectedProbe = await probe(page, "loss");
+  assert.equal(selectedProbe.kind, "loss");
+  const calls = await nativeCalls(page, "run_node_test_group");
+  assert.deepEqual(calls.at(-1).request.probes.map(probe => probe.kind), ["loss"]);
+  assert.match(await page.locator("#node-test-status").textContent(), /成功 1/);
   const lossColumn = page.locator('col[data-column-key="loss"]');
   assert.equal(await lossColumn.count(), 1);
   const lossColumnIndex = await lossColumn.evaluate(column =>

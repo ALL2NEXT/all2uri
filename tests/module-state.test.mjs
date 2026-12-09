@@ -8,7 +8,7 @@ import { loadCleaningSettings } from "../src/modules/node/data/settings.ts";
 import { loadRenameSettings } from "../src/modules/rename/data/settings.ts";
 import { createTestScheduler } from "../src/modules/testing/application/scheduler.ts";
 import { loadSettings as loadTestSettings } from "../src/modules/testing/data/settings.ts";
-import { testConcurrency, testGroupConcurrency, testKindsForGroup } from "../src/modules/testing/domain/plans.ts";
+import { testConcurrency, testEnabled, testGroupConcurrency } from "../src/modules/testing/domain/plans.ts";
 import { normalizeTestSettings, SETTINGS_SCHEMA_VERSION } from "../src/modules/testing/domain/settings.ts";
 import { createRegionLookup } from "../src/modules/location/application/service.ts";
 import { loadRegionSettings, migrateRegionSettings } from "../src/modules/location/data/settings.ts";
@@ -152,10 +152,13 @@ test("fixed concurrency respects each probe limit and the number of pending task
   assert.equal(resolveFetchConcurrency(10, 3), 3);
   assert.equal(resolveFetchConcurrency(45, 100), 45);
   assert.equal(resolveFetchConcurrency(10, 0), 0);
-  assert.deepEqual(testKindsForGroup("ip", settings), ["entry", "exit", "unlock"]);
-  assert.deepEqual(testKindsForGroup("link", settings), ["tcping", "loss", "url204", "bandwidth"]);
-  assert.deepEqual(testKindsForGroup("ip", normalizeTestSettings({ ipBasicEnabled: false })), ["unlock"]);
-  assert.deepEqual(testKindsForGroup("ip", normalizeTestSettings({ ipUnlockEnabled: false })), ["entry", "exit"]);
+  assert.equal(testEnabled("entry", settings), true);
+  assert.equal(testEnabled("exit", settings), true);
+  assert.equal(testEnabled("unlock", settings), true);
+  assert.equal(testEnabled("entry", normalizeTestSettings({
+    entryIpEnabled: false, entryRegionEnabled: false, entryTypeEnabled: false,
+  })), false);
+  assert.equal(testEnabled("unlock", normalizeTestSettings({ ipUnlockEnabled: false })), true);
   assert.equal(testGroupConcurrency(["tcping", "loss", "url204", "bandwidth"], settings, 90), 3);
   assert.equal(testGroupConcurrency(["entry", "exit", "unlock"], settings, 90), 30);
   assert.equal(testGroupConcurrency(["tcping", "loss", "url204", "bandwidth"],

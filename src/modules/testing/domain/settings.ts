@@ -7,9 +7,6 @@ export type IpFamilyMode = "all" | "ipv4" | "ipv6";
 export type ExitIpFamilyMode = "auto" | "ipv4" | "ipv6";
 
 export interface TestSettings extends LinkDetectionSettings {
-  ipBasicEnabled: boolean;
-  ipUnlockEnabled: boolean;
-
   tcpingTimeoutMs: number;
   tcpingConcurrency: number;
   lossAttempts: number;
@@ -115,7 +112,7 @@ const LEGACY_DEFAULT_UNLOCK_IDS = [
   "youtube", "tiktok", "spotify", "wikipedia",
 ];
 export const DEFAULT_UNLOCK_IDS = UNLOCK_SERVICES.map(item => item.id);
-export const SETTINGS_SCHEMA_VERSION = 11;
+export const SETTINGS_SCHEMA_VERSION = 12;
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" ? value as Record<string, unknown> : {};
@@ -153,8 +150,6 @@ export function normalizeTestSettings(value: unknown): TestSettings {
     return normalizeIntegerSetting(parsed[rule.key], rule);
   };
   return {
-    ipBasicEnabled: parsed.ipBasicEnabled !== false,
-    ipUnlockEnabled: parsed.ipUnlockEnabled !== false,
     tcpingConcurrency: concurrency("tcping"),
     lossConcurrency: concurrency("loss"),
     url204Concurrency: concurrency("url204"),

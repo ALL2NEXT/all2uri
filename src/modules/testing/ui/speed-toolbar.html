@@ -1,15 +1,8 @@
-              <section class="operation-panel-group" aria-labelledby="operation-link-quality-title">
-                <h3 id="operation-link-quality-title">链路质量测试</h3>
-                <div class="operation-button-grid node-test-toolbar" role="group" aria-label="链路质量测试">
-                  <button class="primary-button compact node-test-button" data-node-test-group="link" type="button" disabled>测试链路质量</button>
+              <section class="operation-panel-group" aria-label="链路质量单项测试">
+                <div class="operation-button-grid node-test-toolbar" role="group" aria-label="链路质量单项测试">
+                  <button class="secondary-button node-test-button" data-node-test-kind="tcping" type="button" disabled>TCPing</button>
+                  <button class="secondary-button node-test-button" data-node-test-kind="loss" type="button" disabled>丢包率</button>
+                  <button class="secondary-button node-test-button" data-node-test-kind="url204" type="button" disabled>204 URL</button>
+                  <button class="secondary-button node-test-button" data-node-test-kind="bandwidth" type="button" disabled>带宽测试</button>
                 </div>
-                <details class="node-test-probes">
-                  <summary>单项探针</summary>
-                  <div class="operation-button-grid node-test-toolbar" role="group" aria-label="链路质量测试单项探针">
-                    <button class="secondary-button node-test-button" data-node-test-kind="tcping" type="button" disabled>TCPing</button>
-                    <button class="secondary-button node-test-button" data-node-test-kind="loss" type="button" disabled>丢包率</button>
-                    <button class="secondary-button node-test-button" data-node-test-kind="url204" type="button" disabled>204 URL</button>
-                    <button class="secondary-button node-test-button" data-node-test-kind="bandwidth" type="button" disabled>带宽测试</button>
-                  </div>
-                </details>
               </section>

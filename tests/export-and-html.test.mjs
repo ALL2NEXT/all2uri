@@ -49,6 +49,7 @@ test("HTML assembly preserves control IDs and all seven test buttons", () => {
   ]);
   assert.deepEqual([...html.matchAll(/\sdata-node-test-kind="([^"]+)"/g)].map(([, name]) => name),
     ["tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock"]);
+  assert.doesNotMatch(html, /data-node-test-group|data-node-test-selection|<details class="node-test-probes"/);
   assert.throws(() => assembleHtml("<!--#include src/loop.html -->\n", () => "<!--#include src/loop.html -->\n"),
     /HTML include cycle/);
 });

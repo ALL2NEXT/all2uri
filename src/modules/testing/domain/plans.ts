@@ -2,11 +2,6 @@ import type { NodeTestKind, NodeTestRequest } from "../../../shared/model/native
 import { normalizeIntegerSetting } from "../../../shared/model/numeric-setting.ts";
 import { DEFAULT_CUSTOM_DNS_URL, TEST_CONCURRENCY, type TestSettings } from "./settings.ts";
 
-export type NodeTestGroup = "link" | "ip" | "all";
-
-const LINK_QUALITY_KINDS: readonly NodeTestKind[] = ["tcping", "loss", "url204", "bandwidth"];
-const BASIC_IP_KINDS: readonly NodeTestKind[] = ["entry", "exit"];
-
 const parameters: Record<NodeTestKind, (settings: TestSettings) => Partial<NodeTestRequest>> = {
   tcping: s => ({ timeoutMs: s.tcpingTimeoutMs }),
   loss: s => ({ lossAttempts: s.lossAttempts }),
@@ -47,24 +42,9 @@ export function testParameters(kind: NodeTestKind, settings: TestSettings): Part
 }
 
 export function testEnabled(kind: NodeTestKind, settings: TestSettings): boolean {
-  if (kind === "entry") return settings.ipBasicEnabled &&
-    (settings.entryIpEnabled || settings.entryRegionEnabled || settings.entryTypeEnabled);
-  if (kind === "exit") return settings.ipBasicEnabled &&
-    (settings.exitIpEnabled || settings.exitRegionEnabled || settings.exitTypeEnabled);
-  if (kind === "unlock") return settings.ipUnlockEnabled;
+  if (kind === "entry") return settings.entryIpEnabled || settings.entryRegionEnabled || settings.entryTypeEnabled;
+  if (kind === "exit") return settings.exitIpEnabled || settings.exitRegionEnabled || settings.exitTypeEnabled;
   return true;
-}
-
-export function testKindsForGroup(group: NodeTestGroup, settings: TestSettings): NodeTestKind[] {
-  const candidates: readonly NodeTestKind[] = group === "link"
-    ? LINK_QUALITY_KINDS
-    : group === "ip"
-      ? [
-          ...(settings.ipBasicEnabled ? BASIC_IP_KINDS : []),
-          ...(settings.ipUnlockEnabled ? ["unlock" as const] : []),
-        ]
-      : [...LINK_QUALITY_KINDS, ...BASIC_IP_KINDS, "unlock"];
-  return candidates.filter(kind => testEnabled(kind, settings));
 }
 
 export function testGroupConcurrency(kinds: readonly NodeTestKind[], settings: TestSettings, total: number): number {

@@ -1,24 +1,7 @@
-              <section class="operation-panel-group" aria-labelledby="operation-ip-quality-title">
-                <h3 id="operation-ip-quality-title">IP 质量测试</h3>
-                <div class="node-test-selections" aria-label="IP 质量测试子项">
-                  <label class="node-test-selection">
-                    <input type="checkbox" data-node-test-selection="ipBasicEnabled" />
-                    <span>基础 IP（入口、出口与地区）</span>
-                  </label>
-                  <label class="node-test-selection">
-                    <input type="checkbox" data-node-test-selection="ipUnlockEnabled" />
-                    <span>服务解锁（22 项 AI 与流媒体）</span>
-                  </label>
+              <section class="operation-panel-group" aria-label="IP 质量单项测试">
+                <div class="operation-button-grid node-test-toolbar" role="group" aria-label="IP 质量单项测试">
+                  <button class="secondary-button node-test-button" data-node-test-kind="entry" type="button" disabled>入口 IP</button>
+                  <button class="secondary-button node-test-button" data-node-test-kind="exit" type="button" disabled>出口 IP</button>
+                  <button class="secondary-button node-test-button" data-node-test-kind="unlock" type="button" disabled>服务解锁</button>
                 </div>
-                <div class="operation-button-grid node-test-toolbar" role="group" aria-label="IP 质量测试">
-                  <button class="primary-button compact node-test-button" data-node-test-group="ip" type="button" disabled>测试 IP 质量</button>
-                </div>
-                <details class="node-test-probes">
-                  <summary>单项探针</summary>
-                  <div class="operation-button-grid node-test-toolbar" role="group" aria-label="IP 质量测试单项探针">
-                    <button class="secondary-button node-test-button" data-node-test-kind="entry" type="button" disabled>入口 IP</button>
-                    <button class="secondary-button node-test-button" data-node-test-kind="exit" type="button" disabled>出口 IP</button>
-                    <button class="secondary-button node-test-button" data-node-test-kind="unlock" type="button" disabled>服务解锁</button>
-                  </div>
-                </details>
               </section>

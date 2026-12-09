@@ -19,43 +19,6 @@
   border-radius: 2px;
 }
 
-.node-test-selections {
-  display: grid;
-  gap: 5px;
-  margin: 0 0 7px;
-}
-
-.node-test-selection {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  color: var(--text-secondary);
-  font-size: 10px;
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.node-test-selection input {
-  flex: 0 0 auto;
-  margin: 1px 0 0;
-  accent-color: var(--accent);
-}
-
-.node-test-probes {
-  margin-top: 6px;
-  color: var(--text-muted);
-  font-size: 10px;
-}
-
-.node-test-probes summary {
-  width: fit-content;
-  cursor: pointer;
-}
-
-.node-test-probes .node-test-toolbar {
-  margin-top: 6px;
-}
-
 .node-test-status {
   color: var(--text-muted);
   font-size: 10px;
