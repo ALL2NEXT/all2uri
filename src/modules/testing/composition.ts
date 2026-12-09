@@ -3,5 +3,6 @@ import { loadSettings, saveSettings } from "./data/settings.ts";
 import { initNodeTestUi, type NodeTestUiOptions } from "./ui/panel.ts";
 
 export function mountTesting(options: NodeTestUiOptions) {
-  return initNodeTestUi(options, loadSettings(), saveSettings, request => invokeNative("run_node_test", { request }));
+  return initNodeTestUi(options, loadSettings(), saveSettings,
+    request => invokeNative("run_node_test_group", { request }));
 }

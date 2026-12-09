@@ -297,7 +297,7 @@ test("the fixed preview updates without nodes and the toolbar encodes only actua
   }
 
   toggleTags(true);
-  const fullPreview = "中国香港 CF IP 104.16.0.1 30ms → 美国 IP 203.0.113.10 解锁 5/8 | VLESS 150ms 均 25.00Mbps 峰 48.00Mbps Node-01 #1";
+  const fullPreview = "中国香港 CF IP 104.16.0.1 30ms → 美国 CF IP 203.0.113.10 解锁 5/8 | VLESS 150ms 均 25.00Mbps 峰 48.00Mbps Node-01 #1";
   assert.equal(preview.textContent, fullPreview);
 
   nodes.replace([

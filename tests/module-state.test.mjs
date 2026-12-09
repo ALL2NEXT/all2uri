@@ -8,11 +8,12 @@ import { loadCleaningSettings } from "../src/modules/node/data/settings.ts";
 import { loadRenameSettings } from "../src/modules/rename/data/settings.ts";
 import { createTestScheduler } from "../src/modules/testing/application/scheduler.ts";
 import { loadSettings as loadTestSettings } from "../src/modules/testing/data/settings.ts";
-import { testConcurrency } from "../src/modules/testing/domain/plans.ts";
+import { testConcurrency, testGroupConcurrency, testKindsForGroup } from "../src/modules/testing/domain/plans.ts";
 import { normalizeTestSettings, SETTINGS_SCHEMA_VERSION } from "../src/modules/testing/domain/settings.ts";
 import { createRegionLookup } from "../src/modules/location/application/service.ts";
 import { loadRegionSettings, migrateRegionSettings } from "../src/modules/location/data/settings.ts";
 import { loadOutputColumnVisibility, loadOutputColumnWidths, loadOutputFilter } from "../src/modules/output/data/preferences.ts";
+import { OUTPUT_COLUMN_GROUPS, OUTPUT_COLUMN_GROUP_BY_KEY } from "../src/modules/output/domain/columns.ts";
 import { createSubscriptionFetcher } from "../src/modules/subscription/application/fetcher.ts";
 import { loadSubscriptionSettings } from "../src/modules/subscription/data/settings.ts";
 import { resolveFetchConcurrency } from "../src/modules/subscription/api.ts";
@@ -58,6 +59,9 @@ test("cleanup distinguishes unavailable tests, failed probes, thresholds and ser
   assert.equal(caseFor("tcping", { state: "done", result: { success: true, latencyMs: 1000 } }), false);
   assert.equal(caseFor("url204", { state: "done", result: { success: true, latencyMs: 1001 } }), true);
   assert.equal(caseFor("bandwidth", { state: "done", result: { success: true, downloadMbps: 0.99 } }), true);
+  assert.equal(hasFailedTestResult("node", (_id, probe) => probe === "exit"
+    ? { state: "done", result: { success: true, exitIp: "1.1.1.1" } }
+    : undefined, thresholds), false);
   assert.equal(caseFor("entry", { state: "error" }), true);
   assert.equal(caseFor("unlock", { state: "done", result: { success: true, unlock: [{ state: "blocked" }] } }), false);
 });
@@ -70,16 +74,20 @@ test("test scheduler refills fixed workers and keeps unavailable separate from f
   const firstRequest = Promise.withResolvers();
   const thirdStarted = Promise.withResolvers();
   const scheduler = createTestScheduler(async request => {
-    assert.equal(request.kind, "tcping");
-    assert.equal(request.timeoutMs, 2000);
+    assert.deepEqual(request.probes.map(probe => probe.kind), ["tcping"]);
+    assert.equal(request.probes[0].timeoutMs, 2000);
     peak = Math.max(peak, ++active);
-    if (request.server === "example-0.test") await firstRequest.promise;
+    const server = request.probes[0].server;
+    if (server === "example-0.test") await firstRequest.promise;
     else {
-      if (request.server === "example-2.test") thirdStarted.resolve();
+      if (server === "example-2.test") thirdStarted.resolve();
       await new Promise(resolve => setImmediate(resolve));
     }
     active--;
-    return { success: request.server !== "example-7.test", latencyMs: 31 };
+    const probe = request.probes[0];
+    return { results: [{ kind: probe.kind, response: {
+      success: server !== "example-7.test", latencyMs: 31,
+    } }] };
   });
   const seen = [];
   const run = scheduler.run("tcping", [unavailable, ...rows], normalizeTestSettings({ tcpingConcurrency: 2 }), {
@@ -98,6 +106,36 @@ test("test scheduler refills fixed workers and keeps unavailable separate from f
   assert.equal(scheduler.isRunning(), false);
 });
 
+test("quality groups submit one probe batch per node and keep direct IP checks independent", async () => {
+  const [entry] = rowsFrom(rawUri);
+  const calls = [];
+  const scheduler = createTestScheduler(async request => {
+    calls.push(request);
+    return { results: request.probes.map(probe => ({ kind: probe.kind, response: { success: true } })) };
+  });
+  const counts = await scheduler.run(["tcping", "url204", "bandwidth", "entry", "exit", "unlock"],
+    [entry], normalizeTestSettings(null), { onStarted() {}, onProgress() {} });
+  assert.deepEqual(calls[0].probes.map(probe => probe.kind), ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(counts, { succeeded: 6, failed: 0, unavailable: 0 });
+
+  const [unsupported] = rowsFrom("tuic://11111111-1111-1111-1111-111111111111@edge.example:443#unsupported");
+  const directCalls = [];
+  const directScheduler = createTestScheduler(async request => {
+    directCalls.push(request);
+    return { results: request.probes.map(probe => ({ kind: probe.kind, response: {
+      success: true, ...(probe.kind === "entry" ? { entryIps: ["8.8.8.8"] } : { latencyMs: 4 }),
+    } })) };
+  });
+  const result = await directScheduler.run(["tcping", "entry", "url204", "exit", "unlock"], [unsupported],
+    normalizeTestSettings(null), { onStarted() {}, onProgress() {} });
+  assert.deepEqual(directCalls[0].probes.map(probe => probe.kind), ["tcping", "entry"]);
+  assert.equal(directScheduler.getResult(unsupported.id, "entry").state, "done");
+  assert.equal(directScheduler.getResult(unsupported.id, "url204").state, "unavailable");
+  assert.equal(directScheduler.getResult(unsupported.id, "unlock").state, "unavailable");
+  assert.deepEqual(result, { succeeded: 2, failed: 0, unavailable: 3 });
+});
+
 test("fixed concurrency respects each probe limit and the number of pending tasks", () => {
   const settings = normalizeTestSettings(null);
   for (const kind of ["tcping", "url204", "bandwidth", "entry", "exit", "unlock"]) {
@@ -111,6 +149,23 @@ test("fixed concurrency respects each probe limit and the number of pending task
   assert.equal(resolveFetchConcurrency(10, 3), 3);
   assert.equal(resolveFetchConcurrency(45, 100), 45);
   assert.equal(resolveFetchConcurrency(10, 0), 0);
+  assert.deepEqual(testKindsForGroup("ip", settings), ["entry", "exit", "unlock"]);
+  assert.deepEqual(testKindsForGroup("ip", normalizeTestSettings({ ipBasicEnabled: false })), ["unlock"]);
+  assert.deepEqual(testKindsForGroup("ip", normalizeTestSettings({ ipUnlockEnabled: false })), ["entry", "exit"]);
+  assert.equal(testGroupConcurrency(["tcping", "url204", "bandwidth"], settings, 90), 3);
+  assert.equal(testGroupConcurrency(["entry", "exit", "unlock"], settings, 90), 30);
+  assert.equal(testGroupConcurrency(["tcping", "url204", "bandwidth"],
+    normalizeTestSettings({ bandwidthConcurrency: 1 }), 90), 1);
+});
+
+test("output columns group link measurements and IP results by quality dimension", () => {
+  assert.deepEqual(OUTPUT_COLUMN_GROUPS.map(({ id, label }) => [id, label]), [
+    ["basic", "基础信息"], ["linkQuality", "链路质量"], ["ipQuality", "IP 质量"],
+  ]);
+  for (const key of ["rtt", "http", "average", "peak", "perSecond"])
+    assert.equal(OUTPUT_COLUMN_GROUP_BY_KEY.get(key), "linkQuality");
+  for (const key of ["entryIp", "entryRegion", "entryType", "exitIp", "exitRegion", "exitType", "ipRisk"])
+    assert.equal(OUTPUT_COLUMN_GROUP_BY_KEY.get(key), "ipQuality");
 });
 
 test("resetting results during a test suppresses late writes for a reused row ID", async () => {
@@ -122,7 +177,7 @@ test("resetting results during a test suppresses late writes for a reused row ID
   });
   assert.equal(scheduler.getResult(entry.id, "tcping").state, "running");
   scheduler.clearResults();
-  finish({ success: true, latencyMs: 10 });
+  finish({ results: [{ kind: "tcping", response: { success: true, latencyMs: 10 } }] });
   await run;
   assert.equal(scheduler.getResult(entry.id, "tcping"), undefined);
 });

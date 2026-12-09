@@ -6,6 +6,10 @@ interface SelectionItem {
   icon?: string;
 }
 
+export interface SettingSelectionGroupElement extends HTMLElement {
+  setSelection(values: readonly string[], notify?: boolean): void;
+}
+
 export function createSettingSelectionGroup(
   id: string,
   title: string,
@@ -13,9 +17,9 @@ export function createSettingSelectionGroup(
   initial: readonly string[],
   onChange: (selected: string[]) => string | void,
   headingTag: "h4" | "h5" = "h4",
-): HTMLElement {
+): SettingSelectionGroupElement {
   let selected = new Set(initial);
-  const section = document.createElement("section");
+  const section = document.createElement("section") as SettingSelectionGroupElement;
   section.id = id;
   section.className = "settings-service-group";
   section.dataset.settingsGroup = "";
@@ -86,6 +90,16 @@ export function createSettingSelectionGroup(
     if (!message) selected = new Set(next);
     sync();
   }
+  section.setSelection = (values, notify = true) => {
+    const next = [...values];
+    if (notify) {
+      apply(next);
+      return;
+    }
+    selected = new Set(next);
+    feedback.textContent = "";
+    sync();
+  };
   sync();
   section.append(toolbar, feedback, options);
   return section;

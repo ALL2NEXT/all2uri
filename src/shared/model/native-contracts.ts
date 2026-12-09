@@ -33,6 +33,10 @@ export interface NodeTestRequest {
   unlockRequestConcurrency?: number | null;
 }
 
+export interface NodeTestGroupRequest {
+  probes: NodeTestRequest[];
+}
+
 export interface UnlockServiceResult {
   readonly id: string;
   readonly name: string;
@@ -60,6 +64,15 @@ export interface NodeTestResponse {
   readonly cdnProvider?: string;
   readonly unlock?: readonly UnlockServiceResult[];
   readonly error?: string;
+}
+
+export interface NodeTestGroupProbeResult {
+  readonly kind: NodeTestKind;
+  readonly response: NodeTestResponse;
+}
+
+export interface NodeTestGroupResponse {
+  readonly results: readonly NodeTestGroupProbeResult[];
 }
 
 export interface FetchedSubscription {
@@ -108,4 +121,5 @@ export interface NativeCommands {
   capture_full_screens: Command<undefined, string[]>;
   lookup_node_regions: Command<RegionLookupRequest, RegionLookupResult[]>;
   run_node_test: Command<{ request: NodeTestRequest }, NodeTestResponse>;
+  run_node_test_group: Command<{ request: NodeTestGroupRequest }, NodeTestGroupResponse>;
 }

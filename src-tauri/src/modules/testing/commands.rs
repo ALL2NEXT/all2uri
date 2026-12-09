@@ -10,3 +10,11 @@ pub(crate) async fn run_node_test(
 ) -> Result<NodeTestResponse, String> {
     run_test(&app, request).await
 }
+
+#[tauri::command]
+pub(crate) async fn run_node_test_group(
+    app: tauri::AppHandle,
+    request: super::model::NodeTestGroupRequest,
+) -> Result<super::model::NodeTestGroupResponse, String> {
+    super::coordinator::run_test_group(&app, request).await
+}

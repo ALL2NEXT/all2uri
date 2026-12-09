@@ -31,19 +31,26 @@ function mountApp() {
     ...status, isRunning,
     onConvert: () => { void conversion.startConversion(); },
   });
+  const regionFilterOptions = REGION_FILTER_CODES.map((code) => ({
+    value: code,
+    label: `${countryNameForCode(code)} · ${code}`,
+  }));
 
   const output = mountOutput({
     getNodes: nodes.list,
     getTesting: () => testing,
     getRegions: (): RegionView => regions,
+    regionOptions: regionFilterOptions,
     onRendered: refreshResultControls,
   });
   const testing: ReturnType<typeof mountTesting> = mountTesting({
     getEntries: output.getFilteredOutputEntries,
-    onResultsChanged: (id, kind) => {
+    onResultsChanged: (id, kinds) => {
       output.scheduleRender();
       maintenance.refreshButtons();
-      regions.queueDetectedIpRegionLookups(id, kind);
+      if (id) {
+        for (const kind of kinds ?? []) regions.queueDetectedIpRegionLookups(id, kind);
+      }
       rename.refresh();
     },
     onTestStarted: () => {
@@ -67,10 +74,7 @@ function mountApp() {
     isRegionLookupRunning: regions.isLookupRunning,
     getOutputEntries: output.getOutputEntries,
     getCountryCode: (id) => regions.getCountryCode(id) ?? UNKNOWN_REGION_CODE,
-    regionOptions: REGION_FILTER_CODES.map((code) => ({
-      value: code,
-      label: `${countryNameForCode(code)} · ${code}`,
-    })),
+    regionOptions: regionFilterOptions,
     renderOutput: output.render,
     showToast: status.showToast,
   });

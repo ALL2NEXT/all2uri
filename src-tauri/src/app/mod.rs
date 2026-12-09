@@ -17,7 +17,8 @@ pub fn run() {
             file::commands::save_png_file,
             file::commands::save_diagnostics_file,
             location::commands::lookup_node_regions,
-            testing::commands::run_node_test
+            testing::commands::run_node_test,
+            testing::commands::run_node_test_group
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

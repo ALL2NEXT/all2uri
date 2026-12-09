@@ -55,6 +55,16 @@ async function app(t, seed = {}) {
             entryIps: ["203.0.113.8"], exitIp: "203.0.113.8", cdnTypeDetected: args.request.detectCdnType,
           };
         }
+        if (command === "run_node_test_group") {
+          return { results: args.request.probes.map(probe => ({
+            kind: probe.kind,
+            response: {
+              success: true, latencyMs: 1500, downloadMbps: 42,
+              entryIps: ["203.0.113.8"], exitIp: "203.0.113.8",
+              cdnTypeDetected: probe.detectCdnType,
+            },
+          })) };
+        }
         if (command === "lookup_node_regions") {
           return args.nodes.map(({ id, server }) => ({ id, countryCode: server.startsWith("second") ? "JP" : "US" }));
         }
@@ -123,12 +133,44 @@ async function convert(page, input, count) {
 }
 
 async function probe(page, kind) {
-  await page.locator(`[data-node-test-kind="${kind}"]`).click();
+  const button = page.locator(`[data-node-test-kind="${kind}"]`);
+  const details = button.locator("xpath=ancestor::details");
+  if (!await details.evaluate(element => element.open)) await details.locator("summary").click();
+  await button.click();
   await page.waitForFunction((kind) => window.nativeCalls.some(({ command, args }) =>
-    command === "run_node_test" && args.request.kind === kind) &&
+    command === "run_node_test_group" && args.request.probes.some(probe => probe.kind === kind)) &&
     !document.querySelector(`[data-node-test-kind="${kind}"]`).disabled, kind);
-  return (await nativeCalls(page, "run_node_test")).findLast(({ request }) => request.kind === kind).request;
+  return (await nativeCalls(page, "run_node_test_group"))
+    .findLast(({ request }) => request.probes.some(probe => probe.kind === kind))
+    .request.probes.find(probe => probe.kind === kind);
 }
+
+test("IP quality selection batches chosen subitems and full test keeps one grouped request", async (t) => {
+  const page = await app(t);
+  await convert(page, node, 1);
+  const basicIp = page.locator('[data-node-test-selection="ipBasicEnabled"]');
+  const serviceUnlock = page.locator('[data-node-test-selection="ipUnlockEnabled"]');
+  assert.ok(await basicIp.isChecked());
+  assert.ok(await serviceUnlock.isChecked());
+
+  await basicIp.uncheck();
+  await page.locator('[data-node-test-group="ip"]').click();
+  await page.waitForFunction(() => !document.querySelector('[data-node-test-group="ip"]').disabled);
+  let calls = await nativeCalls(page, "run_node_test_group");
+  assert.deepEqual(calls.at(-1).request.probes.map(probe => probe.kind), ["unlock"]);
+  assert.equal((await read(page, testKey)).ipBasicEnabled, false);
+
+  await basicIp.check();
+  await serviceUnlock.uncheck();
+  await page.locator('[data-node-test-group="all"]').click();
+  await page.waitForFunction(() => !document.querySelector('[data-node-test-group="all"]').disabled);
+  calls = await nativeCalls(page, "run_node_test_group");
+  assert.deepEqual(calls.at(-1).request.probes.map(probe => probe.kind), [
+    "tcping", "url204", "bandwidth", "entry", "exit",
+  ]);
+  assert.equal((await read(page, testKey)).ipUnlockEnabled, false);
+  assert.match(await page.locator("#node-test-status").textContent(), /成功 5/);
+});
 
 test("speed settings migrate saved fixed counts, commit on release and feed the performance probes", async (t) => {
   const page = await app(t, { [testKey]: JSON.stringify({
@@ -363,7 +405,7 @@ test("filters, tri-state columns, naming and cleaning affect the output and rest
   await openSettings(page, "list");
   const group = page.locator('[data-output-column-group="basic"]');
   const master = group.getByRole("checkbox", { name: "显示全部基础信息列" });
-  const type = group.getByRole("checkbox", { name: "显示类型列" });
+  const type = group.getByRole("checkbox", { name: "显示协议列" });
   await type.uncheck();
   assert.equal(await master.evaluate((input) => input.indeterminate), true);
   await master.press("Space");
@@ -394,8 +436,9 @@ test("filters, tri-state columns, naming and cleaning affect the output and rest
   await number(page, "clean-tcping-threshold", 1200);
   await number(page, "clean-url204-threshold", 980);
   await number(page, "clean-bandwidth-threshold", 6);
+  await page.getByRole("switch", { name: "启用测试不合格清洗" }).check();
   await closeSettings(page);
-  await page.locator("#clean-failed-nodes-button").click();
+  await page.locator("#clean-nodes-button").click();
   assert.equal(await page.locator(rows).count(), 0);
 
   await page.reload();
@@ -541,7 +584,7 @@ test("service categories share a catalog and bulk selection preserves the last e
   assert.deepEqual((await read(page, testKey)).unlockTestIds, ["google_cn"]);
 
   await openSettings(page, "list");
-  const columnGroups = page.locator('[data-output-column-group="unlock"] .settings-service-group');
+  const columnGroups = page.locator('[data-output-column-group="ipQuality"] .settings-service-group');
   assert.deepEqual(await Promise.all(groups.map((_name, index) => listNames(columnGroups.nth(index)))), catalog);
   await page.locator("#output-unlock-group-ai").getByRole("button", { name: "取消选择", exact: true }).click();
   assert.equal((await read(page, "all2uri.output-table-column-visibility.v1"))["service:chatgpt"], false);

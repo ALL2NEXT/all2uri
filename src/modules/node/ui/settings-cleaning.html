@@ -36,13 +36,14 @@
     <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-failed-title">
       <h3 class="settings-group-title" id="settings-clean-failed-title" data-settings-search>删除测试不合格节点</h3>
 
-      <p class="settings-description">测试失败、延迟超过阈值或带宽低于阈值的节点视为不合格。未测试、不具备测试条件或单项解锁未通过的节点会保留。</p>
+      <p class="settings-description">只按已完成的探针结果判断。TCPing、204 URL 和带宽阈值属于链路质量；未执行链路测试时，缺少链路指标不会导致节点不合格。未测试、不具备测试条件或单项解锁未通过的节点会保留。</p>
       <label class="settings-row settings-switch-row">
         <span id="clean-failed-enabled-title">启用测试不合格清洗</span>
         <span class="settings-summary">清洗按钮执行</span>
         <input class="settings-switch" id="clean-failed-enabled" type="checkbox" role="switch" aria-labelledby="clean-failed-enabled-title" />
       </label>
-      <div class="settings-row" id="clean-tcping-threshold"><label>TCPing 不合格阈值</label></div>
+      <h4 class="settings-subheading" data-settings-search>链路质量合格阈值</h4>
+      <div class="settings-row" id="clean-tcping-threshold"><label>TCPing 延迟上限</label></div>
       <div class="settings-row" id="clean-url204-threshold"><label>204 URL 不合格阈值</label></div>
       <div class="settings-row" id="clean-bandwidth-threshold"><label>带宽低速阈值</label></div>
     </section>

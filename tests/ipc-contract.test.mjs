@@ -28,6 +28,9 @@ test("native fixtures cover every member named by the typed boundary", () => {
   for (const [name, value] of [
     ["NodeTestRequest", wire.nodeTestRequest],
     ["NodeTestResponse", wire.nodeTestResponse],
+    ["NodeTestGroupRequest", wire.nodeTestGroupRequest],
+    ["NodeTestGroupResponse", wire.nodeTestGroupResponse],
+    ["NodeTestGroupProbeResult", wire.nodeTestGroupResponse.results[0]],
     ["FetchedSubscription", wire.subscription],
     ["RegionLookupResult", wire.regions[0]],
     ["UnlockServiceResult", wire.nodeTestResponse.unlock[0]],
@@ -36,9 +39,11 @@ test("native fixtures cover every member named by the typed boundary", () => {
   }
   const fixturePath = fileURLToPath(new URL("./fixtures/inline-native-contract.ts", import.meta.url));
   const source = [
-    'import type { NodeTestRequest, NodeTestResponse, FetchedSubscription, RegionLookupResult } from "../../src/shared/model/native-contracts.ts";',
+    'import type { NodeTestRequest, NodeTestResponse, NodeTestGroupRequest, NodeTestGroupResponse, FetchedSubscription, RegionLookupResult } from "../../src/shared/model/native-contracts.ts";',
     `export const request = ${JSON.stringify(wire.nodeTestRequest)} satisfies NodeTestRequest;`,
     `export const result = ${JSON.stringify(wire.nodeTestResponse)} satisfies NodeTestResponse;`,
+    `export const groupRequest = ${JSON.stringify(wire.nodeTestGroupRequest)} satisfies NodeTestGroupRequest;`,
+    `export const groupResult = ${JSON.stringify(wire.nodeTestGroupResponse)} satisfies NodeTestGroupResponse;`,
     `export const subscription = ${JSON.stringify(wire.subscription)} satisfies FetchedSubscription;`,
     `export const regions = ${JSON.stringify(wire.regions)} satisfies RegionLookupResult[];`,
   ].join("\n");
@@ -66,6 +71,7 @@ test("typed IPC preserves request and response shapes and normalizes rejection v
     invoke(command, args) {
       calls.push({ command, args });
       if (failures.has(command)) return Promise.reject(failures.get(command));
+      if (command === "run_node_test_group") return Promise.resolve(wire.nodeTestGroupResponse);
       return Promise.resolve(wire.nodeTestResponse);
     },
   };
@@ -73,6 +79,8 @@ test("typed IPC preserves request and response shapes and normalizes rejection v
   t.after(() => original ? Object.defineProperty(globalThis, "window", original) : delete globalThis.window);
   assert.deepEqual(await invokeNative("run_node_test", { request: wire.nodeTestRequest }), wire.nodeTestResponse);
   assert.deepEqual(calls[0], { command: "run_node_test", args: { request: wire.nodeTestRequest } });
+  assert.deepEqual(await invokeNative("run_node_test_group", { request: wire.nodeTestGroupRequest }), wire.nodeTestGroupResponse);
+  assert.deepEqual(calls[1], { command: "run_node_test_group", args: { request: wire.nodeTestGroupRequest } });
   await assert.rejects(invokeNative("fetch_subscription", { url: wire.subscription.finalUrl }), error =>
     error instanceof NativeCommandError && error.code === wire.error.code &&
     error.message === wire.error.message && error.status === 403);

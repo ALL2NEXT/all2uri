@@ -153,8 +153,11 @@ export function bindTestSettings(initial: TestSettings, onChange: (settings: Tes
   }
   syncUnlockCount();
 
-  return (total: number) => {
-    nodeCount = total;
-    for (const control of concurrencyControls) control.refreshEstimate();
+  return {
+    update,
+    refreshEstimates(total: number) {
+      nodeCount = total;
+      for (const control of concurrencyControls) control.refreshEstimate();
+    },
   };
 }

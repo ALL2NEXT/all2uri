@@ -32,25 +32,24 @@ export const OUTPUT_TABLE_OVERSCAN_ROWS = 8;
 
 export type OutputColumnGroupId =
   | "basic"
-  | "link"
-  | "performance"
-  | "ipQuality"
-  | "unlock";
+  | "linkQuality"
+  | "ipQuality";
 
 export const OUTPUT_COLUMN_GROUPS: Array<{
   id: OutputColumnGroupId;
   label: string;
 }> = [
   { id: "basic", label: "基础信息" },
-  { id: "performance", label: "性能信息" },
-  { id: "link", label: "链路信息" },
+  { id: "linkQuality", label: "链路质量" },
   { id: "ipQuality", label: "IP 质量" },
-  { id: "unlock", label: "解锁信息" },
 ];
 
 export const OUTPUT_COLUMN_GROUP_BY_KEY = new Map<string, OutputColumnGroupId>([
   ...["index", "name", "protocol", "securityLayer", "transport", "conversionStatus", "server", "port"].map(
     (key) => [key, "basic"] as const,
+  ),
+  ...["rtt", "http", "average", "peak", "perSecond"].map(
+    (key) => [key, "linkQuality"] as const,
   ),
   ...[
     "entryIp",
@@ -59,9 +58,6 @@ export const OUTPUT_COLUMN_GROUP_BY_KEY = new Map<string, OutputColumnGroupId>([
     "exitIp",
     "exitRegion",
     "exitType",
-  ].map((key) => [key, "link"] as const),
-  ...["rtt", "http", "average", "peak", "perSecond"].map(
-    (key) => [key, "performance"] as const,
-  ),
-  ["ipRisk", "ipQuality"],
+    "ipRisk",
+  ].map((key) => [key, "ipQuality"] as const),
 ]);

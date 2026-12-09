@@ -49,6 +49,29 @@ pub(crate) struct NodeTestRequest {
     pub(super) unlock_request_concurrency: Option<usize>,
 }
 
+#[derive(Debug, Deserialize)]
+#[cfg_attr(test, derive(Serialize))]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct NodeTestGroupRequest {
+    pub(super) probes: Vec<NodeTestRequest>,
+}
+
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(Deserialize))]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct NodeTestGroupProbeResult {
+    pub(super) kind: String,
+    pub(super) response: NodeTestResponse,
+}
+
+#[derive(Debug, Serialize, Default)]
+#[cfg_attr(test, derive(Deserialize))]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct NodeTestGroupResponse {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) results: Vec<NodeTestGroupProbeResult>,
+}
+
 #[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(Deserialize))]
 #[serde(rename_all = "camelCase")]
@@ -152,5 +175,24 @@ mod tests {
             serde_json::to_value(NodeTestResponse::default()).unwrap(),
             serde_json::json!({ "success": false })
         );
+    }
+
+    #[test]
+    fn node_test_group_accepts_probe_lists_and_serializes_kind_results() {
+        let request_wire = wire_fixture("nodeTestGroupRequest");
+        let request: NodeTestGroupRequest = serde_json::from_value(request_wire.clone()).unwrap();
+        assert_eq!(request.probes.len(), 2);
+        assert_eq!(request.probes[0].kind, "tcping");
+        assert_eq!(serde_json::to_value(request).unwrap(), request_wire);
+
+        let response_wire = wire_fixture("nodeTestGroupResponse");
+        let response: NodeTestGroupResponse =
+            serde_json::from_value(response_wire.clone()).unwrap();
+        assert_eq!(response.results[1].kind, "exit");
+        assert_eq!(
+            response.results[1].response.exit_ip.as_deref(),
+            Some("1.1.1.1")
+        );
+        assert_eq!(serde_json::to_value(response).unwrap(), response_wire);
     }
 }
