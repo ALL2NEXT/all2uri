@@ -52,14 +52,20 @@ test("node collection keeps selection-scoped changes and encodes a rename from P
 });
 
 test("cleanup distinguishes unavailable tests, failed probes, thresholds and service classification", () => {
-  const thresholds = { tcpingFailureThresholdMs: 1000, url204FailureThresholdMs: 1000, bandwidthFailureThresholdMbps: 1 };
+  const thresholds = {
+    tcpingFailureThresholdMs: 1000,
+    lossRateFailureThresholdPercent: 10,
+    url204FailureThresholdMs: 1000,
+    bandwidthFailureThresholdMbps: 1,
+  };
   const caseFor = (kind, state) => hasFailedTestResult("node", (_id, probe) => probe === kind ? state : undefined, thresholds);
   assert.equal(caseFor("url204", { state: "unavailable", error: "unsupported config" }), false);
   assert.equal(caseFor("tcping", { state: "running" }), false);
   assert.equal(caseFor("tcping", { state: "done", result: { success: true, latencyMs: 1000 } }), false);
   assert.equal(caseFor("url204", { state: "done", result: { success: true, latencyMs: 1001 } }), true);
   assert.equal(caseFor("bandwidth", { state: "done", result: { success: true, downloadMbps: 0.99 } }), true);
-  assert.equal(caseFor("loss", { state: "done", result: { success: true, lossRate: 100 } }), false);
+  assert.equal(caseFor("loss", { state: "done", result: { success: true, lossRate: 10 } }), false);
+  assert.equal(caseFor("loss", { state: "done", result: { success: true, lossRate: 10.1 } }), true);
   assert.equal(caseFor("loss", { state: "done", result: { success: true } }), false);
   assert.equal(hasFailedTestResult("node", (_id, probe) => probe === "exit"
     ? { state: "done", result: { success: true, exitIp: "1.1.1.1" } }
@@ -206,7 +212,8 @@ test("settings retain legacy keys, values, ordering and independent migration", 
     "all2uri.output-table-column-visibility.v1": JSON.stringify({ port: false, invalid: 3 }),
   });
   assert.deepEqual(loadCleaningSettings(), {
-    tcpingFailureThresholdMs: 1000, url204FailureThresholdMs: 1000, bandwidthFailureThresholdMbps: 3,
+    tcpingFailureThresholdMs: 1000, lossRateFailureThresholdPercent: 10,
+    url204FailureThresholdMs: 1000, bandwidthFailureThresholdMbps: 3,
   });
   const rename = loadRenameSettings();
   assert.equal(rename.entry.type, false);

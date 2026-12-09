@@ -441,6 +441,7 @@ test("filters, tri-state columns, naming and cleaning affect the output and rest
   assert.equal(await page.locator("#clean-tcping-threshold-slider").getAttribute("min"), "12");
   assert.equal(await page.locator("#clean-tcping-threshold-number").getAttribute("min"), "1");
   await number(page, "clean-tcping-threshold", 1200);
+  await number(page, "clean-loss-threshold", 12);
   await number(page, "clean-url204-threshold", 980);
   await number(page, "clean-bandwidth-threshold", 6);
   await page.getByRole("switch", { name: "启用测试不合格清洗" }).check();
@@ -456,6 +457,7 @@ test("filters, tri-state columns, naming and cleaning affect the output and rest
   assert.equal(await master.evaluate((input) => input.indeterminate), true);
   await openSettings(page, "cleaning");
   assert.equal(await page.locator("#clean-tcping-threshold-number").inputValue(), "1200");
+  assert.equal(await page.locator("#clean-loss-threshold-number").inputValue(), "12");
   assert.equal(await page.locator("#clean-url204-threshold-number").inputValue(), "980");
   assert.equal(await page.locator("#clean-bandwidth-threshold-number").inputValue(), "6");
   await openSettings(page, "rename");

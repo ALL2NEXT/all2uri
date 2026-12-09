@@ -5,6 +5,7 @@ import type { CleaningSettings, NodeCleaningRules } from "./model.ts";
 
 export const CLEANING_THRESHOLD_SETTINGS = {
   tcpingFailureThresholdMs: { min: 1, max: 120_000, defaultValue: 1_000 },
+  lossRateFailureThresholdPercent: { min: 0, max: 100, defaultValue: 10 },
   url204FailureThresholdMs: { min: 1, max: 120_000, defaultValue: 1_000 },
   bandwidthFailureThresholdMbps: { min: 1, max: 10_000, defaultValue: 1 },
 } satisfies Record<keyof CleaningSettings, IntegerSetting>;
@@ -12,6 +13,7 @@ export const CLEANING_THRESHOLD_SETTINGS = {
 export function normalizeCleaningSettings(input: Partial<Record<keyof CleaningSettings, unknown>> = {}): CleaningSettings {
   return {
     tcpingFailureThresholdMs: normalizeIntegerSetting(input.tcpingFailureThresholdMs, CLEANING_THRESHOLD_SETTINGS.tcpingFailureThresholdMs),
+    lossRateFailureThresholdPercent: normalizeIntegerSetting(input.lossRateFailureThresholdPercent, CLEANING_THRESHOLD_SETTINGS.lossRateFailureThresholdPercent),
     url204FailureThresholdMs: normalizeIntegerSetting(input.url204FailureThresholdMs, CLEANING_THRESHOLD_SETTINGS.url204FailureThresholdMs),
     bandwidthFailureThresholdMbps: normalizeIntegerSetting(input.bandwidthFailureThresholdMbps, CLEANING_THRESHOLD_SETTINGS.bandwidthFailureThresholdMbps),
   };

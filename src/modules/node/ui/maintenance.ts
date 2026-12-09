@@ -42,6 +42,7 @@ export function mountNodeMaintenance(
   let cleaningRules = initialRules;
   const thresholds = [
     [dom.cleanTcpingThreshold, "tcpingFailureThresholdMs", { unit: "ms", sliderMin: 100, sliderMax: 5_000, sliderStep: 100 }],
+    [dom.cleanLossThreshold, "lossRateFailureThresholdPercent", { unit: "%", sliderMin: 0, sliderMax: 100, sliderStep: 1 }],
     [dom.cleanUrl204Threshold, "url204FailureThresholdMs", { unit: "ms", sliderMin: 100, sliderMax: 5_000, sliderStep: 100 }],
     [dom.cleanBandwidthThreshold, "bandwidthFailureThresholdMbps", { unit: "Mbps", sliderMax: 20 }],
   ] as const;

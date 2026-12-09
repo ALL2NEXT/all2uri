@@ -16,6 +16,7 @@ export interface NodeRow {
 
 export interface CleaningSettings {
   tcpingFailureThresholdMs: number;
+  lossRateFailureThresholdPercent: number;
   url204FailureThresholdMs: number;
   bandwidthFailureThresholdMbps: number;
 }

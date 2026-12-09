@@ -14,6 +14,7 @@ export function getNodeElements() {
     cleanFailedEnabled: getElement<HTMLInputElement>("clean-failed-enabled"),
     cleanDuplicatesEnabled: getElement<HTMLInputElement>("clean-duplicates-enabled"),
     cleanTcpingThreshold: getElement("clean-tcping-threshold"),
+    cleanLossThreshold: getElement("clean-loss-threshold"),
     cleanUrl204Threshold: getElement("clean-url204-threshold"),
     cleanBandwidthThreshold: getElement(
       "clean-bandwidth-threshold",

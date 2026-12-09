@@ -3,7 +3,7 @@ import { semanticFingerprint } from "./identity.ts";
 import type { CleaningSettings, NodeCleaningRules, NodeRow } from "./model.ts";
 
 
-// 仅按已完成的节点级测试结果清理；TCPing/204 延迟超限或带宽低于阈值也按不合格处理。
+// 仅按已完成的节点级测试结果清理；各链路指标按配置阈值判定是否不合格。
 export function hasFailedTestResult(
   entryId: string,
   getResult: NodeTestController["getResult"],
@@ -29,7 +29,11 @@ export function hasFailedTestResult(
           settings.url204FailureThresholdMs
       );
     }
-    if (kind === "loss") return false;
+    if (kind === "loss") {
+      const lossRate = result.result?.lossRate;
+      return typeof lossRate === "number" && Number.isFinite(lossRate) &&
+        lossRate > settings.lossRateFailureThresholdPercent;
+    }
     return (
       kind === "bandwidth" &&
       (result.result?.downloadMbps ?? 0) <
