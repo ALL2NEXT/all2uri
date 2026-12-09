@@ -6,16 +6,13 @@ export function getRenameElements() {
     preview: getElement<HTMLElement>("rename-preview"),
     simplifyDirectNodes: getElement<HTMLInputElement>("rename-simplify-direct"),
     entryType: getElement<HTMLInputElement>("rename-entry-type"),
-    entryIp: getElement<HTMLInputElement>("rename-entry-ip"),
     entryTcping: getElement<HTMLInputElement>("rename-entry-tcping"),
     exitType: getElement<HTMLInputElement>("rename-exit-type"),
-    exitIp: getElement<HTMLInputElement>("rename-exit-ip"),
     exitUnlock: getElement<HTMLInputElement>("rename-exit-unlock"),
     routeProtocol: getElement<HTMLInputElement>("rename-route-protocol"),
     route204: getElement<HTMLInputElement>("rename-route-204"),
     routeAverageSpeed: getElement<HTMLInputElement>("rename-route-average-speed"),
     routePeakSpeed: getElement<HTMLInputElement>("rename-route-peak-speed"),
-    routeOriginalName: getElement<HTMLInputElement>("rename-route-original-name"),
     routeNumber: getElement<HTMLInputElement>("rename-route-number"),
   };
 }

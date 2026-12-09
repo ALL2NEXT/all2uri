@@ -24,7 +24,6 @@ export function buildRouteTags(
     tags.push(`峰 ${formatSpeed(bandwidth.downloadMaxMbps)}`);
   }
 
-  if (settings.originalName) tags.push(node.originalName || node.name);
   if (settings.number && Number.isInteger(sequence) && sequence > 0) tags.push(`#${sequence}`);
   return tags;
 }

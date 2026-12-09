@@ -1,4 +1,4 @@
-import { detectionIps, type NodeTestResultState } from "../../testing/api.ts";
+import type { NodeTestResultState } from "../../testing/api.ts";
 import type { ExitRenameSettings } from "./model.ts";
 import { successfulTestResult } from "./test-result.ts";
 
@@ -13,11 +13,6 @@ export function buildExitTags(
   if (settings.type && link?.cdnTypeDetected === true) {
     if (link.cdnProvider === "Cloudflare") tags.push("CF");
   }
-  if (settings.ip && link) {
-    const addresses = detectionIps(link, "exit");
-    if (addresses.length) tags.push(`IP ${addresses.join(", ")}`);
-  }
-
   const unlock = successfulTestResult(getResult(id, "unlock"))?.unlock;
   if (settings.unlockSummary && unlock?.length) {
     const count = unlock.filter(item => item.state === "unlocked").length;

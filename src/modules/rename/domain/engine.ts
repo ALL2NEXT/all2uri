@@ -14,11 +14,10 @@ export function buildRenameName(
   sequence: number,
 ): string {
   const simplify = settings.simplifyDirectNodes && hasMatchingIps(node.id, testing.getResult);
-  const exitSettings = simplify ? { ...settings.exit, ip: true } : settings.exit;
   const exitSegment = buildSideSegment(
     regions.getNodeRegionSummary(node.id, "exit"),
     "未知出口",
-    buildExitTags(node.id, exitSettings, testing.getResult),
+    buildExitTags(node.id, settings.exit, testing.getResult),
   );
   let link = exitSegment;
   if (!simplify) {

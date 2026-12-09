@@ -6,8 +6,6 @@ import type { RenameNode, RenameSettings } from "../domain/model.ts";
 const previewNode: RenameNode = {
   id: "rename-preview",
   protocol: "vless",
-  name: "Node-01",
-  originalName: "Node-01",
 };
 
 const previewRegions: Record<"entry" | "exit", RegionSummary> = {

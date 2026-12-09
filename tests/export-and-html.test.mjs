@@ -42,10 +42,10 @@ test("HTML assembly preserves control IDs and all seven test buttons", () => {
     assert.ok(html.includes(label), label);
   }
   assert.deepEqual(ids.filter(id => /^rename-(entry|exit|route)-/.test(id)), [
-    "rename-entry-type", "rename-entry-ip", "rename-entry-tcping",
-    "rename-exit-type", "rename-exit-ip", "rename-exit-unlock",
+    "rename-entry-type", "rename-entry-tcping",
+    "rename-exit-type", "rename-exit-unlock",
     "rename-route-protocol", "rename-route-204", "rename-route-average-speed",
-    "rename-route-peak-speed", "rename-route-original-name", "rename-route-number",
+    "rename-route-peak-speed", "rename-route-number",
   ]);
   assert.deepEqual([...html.matchAll(/\sdata-node-test-kind="([^"]+)"/g)].map(([, name]) => name),
     ["tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock"]);

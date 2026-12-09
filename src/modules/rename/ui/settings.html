@@ -16,7 +16,6 @@
       <h3 class="settings-group-title" id="settings-rename-entry-tags" data-settings-search>入口标签</h3>
       <div class="settings-options" role="group" aria-label="入口标签">
         <label class="settings-option"><input id="rename-entry-type" class="settings-checkbox" type="checkbox" /><span>入口类型（仅标记 CF）</span></label>
-        <label class="settings-option"><input id="rename-entry-ip" class="settings-checkbox" type="checkbox" /><span>入口 IP</span></label>
         <label class="settings-option"><input id="rename-entry-tcping" class="settings-checkbox" type="checkbox" /><span>TCPing 延迟</span></label>
       </div>
     </section>
@@ -25,7 +24,6 @@
       <h3 class="settings-group-title" id="settings-rename-exit-tags" data-settings-search>出口标签</h3>
       <div class="settings-options" role="group" aria-label="出口标签">
         <label class="settings-option"><input id="rename-exit-type" class="settings-checkbox" type="checkbox" /><span>出口类型（仅标记 CF）</span></label>
-        <label class="settings-option"><input id="rename-exit-ip" class="settings-checkbox" type="checkbox" /><span>出口 IP</span></label>
         <label class="settings-option"><input id="rename-exit-unlock" class="settings-checkbox" type="checkbox" /><span>解锁结果摘要</span></label>
       </div>
     </section>
@@ -38,7 +36,6 @@
         <label class="settings-option"><input id="rename-route-204" class="settings-checkbox" type="checkbox" /><span>204 URL 延迟</span></label>
         <label class="settings-option"><input id="rename-route-average-speed" class="settings-checkbox" type="checkbox" /><span>平均下载速度</span></label>
         <label class="settings-option"><input id="rename-route-peak-speed" class="settings-checkbox" type="checkbox" /><span>峰值下载速度</span></label>
-        <label class="settings-option"><input id="rename-route-original-name" class="settings-checkbox" type="checkbox" /><span>原始节点名称</span></label>
         <label class="settings-option"><input id="rename-route-number" class="settings-checkbox" type="checkbox" /><span>自动编号</span></label>
       </div>
     </section>
@@ -50,7 +47,7 @@
         <span>直连节点命名简化</span>
         <input id="rename-simplify-direct" class="settings-switch" type="checkbox" role="switch" aria-describedby="rename-simplify-direct-help" />
       </label>
-      <p class="settings-description" id="rename-simplify-direct-help">检测到入口 IP 与出口 IP 一致时，使用出口地区、出口 IP 和已启用的出口及线路标签。</p>
+      <p class="settings-description" id="rename-simplify-direct-help">入口与出口 IP 一致时折叠为单个出口地区标签，并保留已启用的出口及线路标签。</p>
     </section>
   </div>
 </section>

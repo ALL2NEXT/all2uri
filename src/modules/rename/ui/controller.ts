@@ -77,14 +77,13 @@ export function mountRenameController({
     showToast(`批量重命名完成：${renamed}/${entries.length} 个节点`);
   }
 
-  bindFields("entry", { type: dom.entryType, ip: dom.entryIp, tcping: dom.entryTcping });
-  bindFields("exit", { type: dom.exitType, ip: dom.exitIp, unlockSummary: dom.exitUnlock });
+  bindFields("entry", { type: dom.entryType, tcping: dom.entryTcping });
+  bindFields("exit", { type: dom.exitType, unlockSummary: dom.exitUnlock });
   bindFields("route", {
     protocol: dom.routeProtocol,
     url204: dom.route204,
     averageSpeed: dom.routeAverageSpeed,
     peakSpeed: dom.routePeakSpeed,
-    originalName: dom.routeOriginalName,
     number: dom.routeNumber,
   });
   bindSettingSwitch(dom.simplifyDirectNodes, settings.simplifyDirectNodes, (simplifyDirectNodes) => {
