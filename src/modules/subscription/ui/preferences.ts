@@ -61,6 +61,7 @@ export function mountSubscriptionPreferences(
     },
     setDisabled(disabled: boolean) {
       dom.settingsGroup.disabled = disabled;
+      dom.remoteFetchOptions.disabled = disabled || !settings.enabled;
     },
   };
 }

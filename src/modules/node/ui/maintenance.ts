@@ -59,23 +59,9 @@ export function mountNodeMaintenance(
     });
   }
 
-  function updateRuleSummaries() {
-    dom.cleanProtocolsSummary.textContent = !cleaningRules.protocolsEnabled
-      ? "未启用"
-      : cleaningRules.protocols.length
-        ? `已选 ${cleaningRules.protocols.length} 种协议`
-        : "未选择协议";
-    dom.cleanRegionsSummary.textContent = !cleaningRules.regionsEnabled
-      ? "未启用"
-      : cleaningRules.regions.length
-        ? `已选 ${cleaningRules.regions.length} 个地区`
-        : "未选择地区";
-  }
-
   function updateRules(patch: Partial<NodeCleaningRules>) {
     cleaningRules = { ...cleaningRules, ...patch };
     saveCleaningRules(cleaningRules);
-    updateRuleSummaries();
   }
 
   function renderOptions<Value extends string>(
@@ -149,7 +135,6 @@ export function mountNodeMaintenance(
     (failedBandwidthEnabled) => updateRules({ failedBandwidthEnabled }));
   bindSettingSwitch(dom.cleanDuplicatesEnabled, cleaningRules.duplicatesEnabled,
     (duplicatesEnabled) => updateRules({ duplicatesEnabled }));
-  updateRuleSummaries();
 
   function cleaningIsBlocked(): boolean {
     return isRunning() || isRegionLookupRunning() || testing.isRunning();

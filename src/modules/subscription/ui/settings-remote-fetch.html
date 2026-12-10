@@ -4,11 +4,19 @@
   </header>
 
   <fieldset class="settings-fieldset settings-page-group" id="settings-remote-fetch-title" aria-label="订阅获取" data-settings-group>
-    <label class="settings-row settings-switch-row settings-group-switch">
-      <span>远程订阅拉取</span>
-      <input class="settings-switch" id="remote-subscription-fetch-enabled" type="checkbox" role="switch" aria-controls="remote-fetch-options" />
-    </label>
-    <fieldset class="settings-fieldset" id="remote-fetch-options" aria-label="远程订阅参数" data-settings-collapse>
+    <div class="settings-project-row">
+      <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
+        <span>远程订阅拉取</span>
+        <input class="settings-switch" id="remote-subscription-fetch-enabled" type="checkbox" role="switch" aria-controls="remote-fetch-options" />
+      </label>
+      <button class="settings-editor-button" type="button" data-settings-open-editor="remote-fetch" data-settings-editor-title="远程订阅参数">参数</button>
+    </div>
+  </fieldset>
+
+  <div class="settings-editor-templates" hidden>
+    <section class="settings-page-group" data-settings-editor-panel="remote-fetch" data-settings-group hidden>
+      <h3 class="settings-group-title" data-settings-search>远程订阅参数</h3>
+      <fieldset class="settings-fieldset" id="remote-fetch-options" aria-label="远程订阅参数" data-settings-collapse>
       <label class="settings-row">
         <span>User-Agent</span>
         <select id="user-agent-select" class="settings-control settings-select">
@@ -31,6 +39,7 @@
       <div class="settings-row" id="max-redirects"><label>最大重定向</label></div>
       <div class="settings-row" id="remote-timeout-seconds"><label>远程订阅超时</label></div>
       <div class="settings-row" id="fetch-concurrency"><label>并发请求</label></div>
-    </fieldset>
-  </fieldset>
+      </fieldset>
+    </section>
+  </div>
 </section>

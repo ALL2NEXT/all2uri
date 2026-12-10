@@ -14,6 +14,104 @@
   background: rgb(0 0 0 / 35%);
 }
 
+.settings-editor-dialog {
+  width: min(820px, calc(100vw - 36px));
+  height: min(720px, calc(100vh - 36px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+}
+
+.settings-editor-dialog::backdrop {
+  background: rgb(0 0 0 / 28%);
+}
+
+.settings-editor-shell {
+  display: grid;
+  height: 100%;
+  grid-template-rows: 42px minmax(0, 1fr);
+}
+
+.settings-editor-content {
+  min-width: 0;
+  min-height: 0;
+  container: settings / inline-size;
+  padding: 20px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.settings-editor-content > [data-settings-editor-panel] {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.settings-editor-templates {
+  display: none;
+}
+
+.settings-project-list {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.settings-project-row {
+  display: grid;
+  min-width: 0;
+  min-height: 48px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.settings-project-switch {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+
+.settings-project-switch > span:first-child {
+  font-weight: 500;
+}
+
+.settings-project-row-title {
+  min-width: 0;
+  font-weight: 500;
+}
+
+.settings-editor-button {
+  min-height: 30px;
+  padding: 4px 10px;
+  color: var(--accent-bright);
+  font-size: 13px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.settings-editor-button:hover {
+  background: var(--accent-soft);
+}
+
+.settings-editor-button:focus-visible {
+  outline-offset: 2px;
+}
+
 .settings-dialog-content {
   display: grid;
   height: 100%;
@@ -29,7 +127,8 @@
   border-bottom: 1px solid var(--border);
 }
 
-.settings-titlebar h1 {
+.settings-titlebar h1,
+.settings-titlebar h2 {
   margin: 0;
   font-size: 14px;
   font-weight: 600;

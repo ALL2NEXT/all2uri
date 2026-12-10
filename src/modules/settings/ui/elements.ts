@@ -4,6 +4,10 @@ export function getSettingsElements() {
   const dialog = getElement<HTMLDialogElement>("app-settings-dialog");
   return {
     dialog,
+    editorDialog: getElement<HTMLDialogElement>("settings-editor-dialog"),
+    editorTitle: getElement<HTMLHeadingElement>("settings-editor-title"),
+    editorContent: getElement<HTMLDivElement>("settings-editor-content"),
+    editorCloseButton: getElement<HTMLButtonElement>("settings-editor-close"),
     openButton: getElement<HTMLButtonElement>("settings-button"),
     closeButton: getElement<HTMLButtonElement>("settings-dialog-close"),
     content: getElement("settings-content"),

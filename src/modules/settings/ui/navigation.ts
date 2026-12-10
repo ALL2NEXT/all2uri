@@ -6,6 +6,7 @@ export function createSettingsNavigation(
   storedCategory: string | null,
   rememberCategory: (category: string) => void,
   onCategoryOpen: (category: string) => void,
+  openEditorForTarget: (target: HTMLElement) => void,
 ) {
   const firstCategory = dom.categories[0].dataset.settingsCategory!;
   let category = dom.categories.some((button) => button.dataset.settingsCategory === storedCategory)
@@ -53,6 +54,8 @@ export function createSettingsNavigation(
     const panel = target.closest<HTMLElement>('[role="tabpanel"]');
     const tab = dom.tabs.find((button) => button.getAttribute("aria-controls") === panel?.id);
     if (tab) showTab(tab);
+
+    openEditorForTarget(target);
 
     highlight = visibleSearchTarget(target, dom.dialog);
     highlight.classList.add("settings-search-target");
