@@ -11,6 +11,7 @@
     "architecture:test": "node --test scripts/architecture/tests/*.test.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:settings": "npm run build && node --test tests/browser/settings.test.mjs",
+    "test:ui": "npm run build && node --test tests/browser/*.test.mjs",
     "tauri:build": "tauri build"
   },
   "dependencies": {

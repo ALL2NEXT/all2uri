@@ -1,13 +1,25 @@
-      <section class="log-panel" aria-labelledby="log-title">
-        <div class="log-header">
-          <strong id="log-title">日志</strong>
-          <button class="text-button" id="clear-log-button" type="button">清空日志</button>
-        </div>
-        <div class="log-list" id="log-list" role="log" aria-live="polite"></div>
-        <div class="processing-progress log-progress">
-          <div class="progress-copy" id="progress-copy" aria-live="polite">准备就绪</div>
-          <div class="progress-track" aria-hidden="true">
-            <span id="progress-bar"></span>
+      <footer class="app-footer" aria-label="状态与日志">
+        <details class="log-panel" id="log-panel">
+          <summary class="log-summary" id="log-summary">运行日志</summary>
+          <div class="log-expanded">
+            <div class="log-expanded-header">
+              <span>运行日志</span>
+              <button class="text-button" id="clear-log-button" type="button">清空日志</button>
+            </div>
+            <div class="log-list" id="log-list" role="log" aria-live="polite"></div>
           </div>
+        </details>
+        <div class="status-bar" aria-label="任务状态">
+          <div class="status-current" aria-live="polite">
+            <span class="panel-status" id="processing-status" data-state="idle" hidden></span>
+            <span class="node-test-status" id="node-test-status"></span>
+          </div>
+          <div class="task-progress">
+            <div class="progress-copy" id="progress-copy" data-state="idle" aria-live="polite">准备就绪</div>
+            <div class="progress-track" aria-hidden="true">
+              <span id="progress-bar"></span>
+            </div>
+          </div>
+          <div class="node-count" id="node-count" aria-live="polite">0 个节点</div>
         </div>
-      </section>
+      </footer>

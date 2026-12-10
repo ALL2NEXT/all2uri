@@ -13,15 +13,16 @@ import { mountOutput } from "../modules/output/composition.ts";
 import { mountSettings } from "../modules/settings/composition.ts";
 import { mountSubscription } from "../modules/subscription/composition.ts";
 import { mountTesting } from "../modules/testing/composition.ts";
+import { getElement } from "../shared/ui/element.ts";
 import { createStatusUi } from "./ui/status.ts";
-import { mountWorkspace } from "./ui/workspace.ts";
 
 function mountApp() {
   const nodes = createNodeCollection();
   // Cleaning reads the legacy bandwidth threshold before testing upgrades its stored schema.
   const mountMaintenance = prepareNodeMaintenance();
   const mountRename = prepareRename();
-  const status = createStatusUi(isRunning);
+  let refreshExportButtons = () => {};
+  const status = createStatusUi(isRunning, () => refreshExportButtons());
   const runner = createConversionRunner(
     () => new Worker(new URL("../workers/conversion.worker.ts", import.meta.url), { type: "module" }),
   );
@@ -31,6 +32,7 @@ function mountApp() {
   });
   const input = mountImport({
     ...status, isRunning,
+    additionalOpenButtons: [getElement<HTMLButtonElement>("empty-import-button")],
     onConvert: () => { void conversion.startConversion(); },
   });
   const regionOptions = REGION_CODES.map((code) => ({
@@ -53,12 +55,19 @@ function mountApp() {
       }
       rename.refresh();
     },
-    onTestStarted: () => {
+    onTestStarted: (label) => {
       output.scheduleRender();
       maintenance.refreshButtons();
       rename.refresh();
+      status.setProcessingStatus(`正在执行${label}`, "running");
     },
-    onTestProgress: status.updateNodeTestProgress,
+    onTestProgress: (done, total, label) => {
+      status.updateNodeTestProgress(done, total, label);
+      status.setProcessingStatus(
+        label,
+        label.startsWith("正在执行") ? "running" : "done",
+      );
+    },
   });
   const regions = mountLocation({
     getOutputEntries: nodes.list,
@@ -78,7 +87,12 @@ function mountApp() {
     renderOutput: output.render,
     showToast: status.showToast,
   });
-  const exporter = mountExport({ ...output, showToast: status.showToast });
+  const exporter = mountExport({
+    ...output,
+    showToast: status.showToast,
+    getRunLogContent: status.getLogContent,
+  });
+  refreshExportButtons = exporter.refreshButtons;
   const conversion = mountConversion({
     ...status,
     readImportInput: input.readImportInput,
@@ -103,7 +117,12 @@ function mountApp() {
       regions.refreshInputs(busy);
       maintenance.refreshButtons();
       rename.refresh();
-      status.setProcessingStatus(busy ? "处理中" : "已完成", busy ? "running" : "done");
+      status.setProcessingStatus(busy ? "处理中" : "", busy ? "running" : "idle");
+    },
+    setProcessingStatus(label, state) {
+      status.setProcessingStatus(label, state);
+      if ((label === "全部完成" || label === "部分完成") && output.getOutputEntries().length > 0)
+        input.closeDialog();
     },
     onRunningChange: output.render,
   });
@@ -125,6 +144,7 @@ function mountApp() {
   }
 
   function refreshResultControls() {
+    status.setNodeCount(nodes.list().length);
     testing.refreshButtons();
     regions.refreshInputs(isRunning());
     exporter.refreshButtons();
@@ -139,7 +159,6 @@ function mountApp() {
   });
   output.render();
   output.bind();
-  mountWorkspace();
 }
 
 mountApp();

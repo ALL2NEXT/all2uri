@@ -13,11 +13,13 @@ export interface ImportOptions {
   setValidation: (message?: string) => void;
   isValidationVisible: () => boolean;
   showToast: (message: string, isError?: boolean) => void;
+  additionalOpenButtons?: readonly HTMLButtonElement[];
   onConvert: () => void;
 }
 
 export function mountImportController({
-  dom, isRunning, setValidation, isValidationVisible, showToast, onConvert,
+  dom, isRunning, setValidation, isValidationVisible, showToast,
+  additionalOpenButtons = [], onConvert,
   readText, pickFile, readFile, listenForDrops, captureScreens, decodeQrFromImage,
 }: ImportOptions & {
   dom: ImportElements;
@@ -49,6 +51,15 @@ export function mountImportController({
 
     setValidation();
     return detected;
+  }
+
+  function openDialog() {
+    if (!dom.importDialog.open) dom.importDialog.showModal();
+    dom.urls.focus();
+  }
+
+  function closeDialog() {
+    if (dom.importDialog.open) dom.importDialog.close();
   }
 
   function replaceInputContent(content: string): boolean {
@@ -172,6 +183,24 @@ export function mountImportController({
 
   dom.importClipboardButton.addEventListener("click", () => void importClipboard());
   dom.importFileButton.addEventListener("click", () => void importFile());
+  dom.openButton.addEventListener("click", openDialog);
+  additionalOpenButtons.forEach((button) => button.addEventListener("click", openDialog));
+  dom.importDialogClose.addEventListener("click", closeDialog);
+  dom.importDialog.addEventListener("click", (event) => {
+    if (event.target === dom.importDialog) closeDialog();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey ||
+        event.key.toLowerCase() !== "v" || dom.importDialog.open || isRunning()) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest(
+      'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]',
+    )) return;
+    if (document.querySelector('dialog[open]:not(#import-dialog)')) return;
+    event.preventDefault();
+    openDialog();
+    void importClipboard();
+  });
   dom.urls.addEventListener("keydown", event => {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
@@ -183,6 +212,8 @@ export function mountImportController({
   mountQrImport({ dom, isRunning, showToast, replaceInputContent, captureScreens, decodeQrFromImage });
 
   return {
+    openDialog,
+    closeDialog,
     readImportInput,
     countRemoteRequests() {
       const value = dom.urls.value.trim();

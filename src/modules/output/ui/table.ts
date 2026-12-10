@@ -106,9 +106,12 @@ export function createOutputTableView({
   ): HTMLTableRowElement {
     const row = document.createElement("tr");
     row.dataset.nodeId = entry.id;
-    row.append(
-      ...renderedOutputColumns.map((column) => column.renderCell(entry, index)),
-    );
+    const cells = renderedOutputColumns.map((column) => {
+      const cell = column.renderCell(entry, index);
+      if (column.className) cell.classList.add(...column.className.split(/\s+/).filter(Boolean));
+      return cell;
+    });
+    row.append(...cells);
     const fillerCell = document.createElement("td");
     fillerCell.className = "output-table-filler";
     fillerCell.setAttribute("aria-hidden", "true");

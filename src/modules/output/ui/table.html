@@ -1,10 +1,15 @@
-          <section class="panel output-panel" id="output-panel" aria-label="输出表格">
-            <div class="output-table-wrap" id="output-table-wrap">
+          <section class="panel output-panel" id="output-panel" aria-label="节点结果">
+            <div class="output-table-wrap" id="output-table-wrap" hidden>
               <table class="output-table" id="output-table">
                 <colgroup id="output-table-columns"></colgroup>
                 <thead id="output-table-head"></thead>
                 <tbody id="output-table-body"></tbody>
                 <tfoot id="output-table-foot"></tfoot>
               </table>
+            </div>
+            <div class="output-empty-state" id="output-empty-state">
+              <h2>暂无节点</h2>
+              <p>粘贴订阅链接或导入配置文件。</p>
+              <button class="secondary-button" id="empty-import-button" type="button" aria-haspopup="dialog" aria-controls="import-dialog">导入节点</button>
             </div>
           </section>

@@ -11,39 +11,29 @@
   </head>
   <body>
     <div class="app-shell">
+      <header class="main-toolbar" id="main-toolbar" role="toolbar" aria-label="主要操作">
+        <div class="toolbar-cluster" aria-label="导入">
+<!--#include src/modules/import/ui/toolbar.html -->
+        </div>
+        <div class="toolbar-cluster" aria-label="链路测试">
+<!--#include src/modules/testing/ui/speed-toolbar.html -->
+        </div>
+        <div class="toolbar-cluster" aria-label="IP 测试">
+<!--#include src/modules/testing/ui/ip-toolbar.html -->
+        </div>
+        <div class="toolbar-cluster" aria-label="节点维护">
+<!--#include src/modules/node/ui/cleaning-toolbar.html -->
+<!--#include src/modules/rename/ui/toolbar.html -->
+        </div>
+        <div class="toolbar-cluster" aria-label="导出">
+<!--#include src/modules/export/ui/toolbar.html -->
+        </div>
+        <button class="secondary-button toolbar-settings" id="settings-button" type="button" aria-haspopup="dialog" aria-controls="app-settings-dialog">设置</button>
+      </header>
+
       <main class="main-content">
         <div class="workspace" id="workspace">
 <!--#include src/modules/output/ui/table.html -->
-
-          <div class="panel-resizer" data-resizer="0" role="separator" aria-orientation="vertical" aria-label="调整输出表格和控制面板宽度" title="拖动调整宽度，双击恢复默认比例" tabindex="0"></div>
-
-          <aside class="panel operation-panel" id="operation-panel" aria-labelledby="operation-panel-title">
-            <div class="operation-panel-header">
-              <div class="operation-panel-title-row">
-                <h2 id="operation-panel-title">控制面板</h2>
-                <button class="secondary-button operation-settings-button" id="settings-button" type="button" aria-haspopup="dialog" aria-controls="app-settings-dialog">设置</button>
-              </div>
-            </div>
-
-            <div class="operation-panel-status">
-              <span class="node-test-status" id="node-test-status" role="status" aria-live="polite"></span>
-              <span class="panel-status" id="processing-status" data-state="idle" role="status" hidden></span>
-            </div>
-
-            <div class="operation-panel-groups">
-<!--#include src/modules/import/ui/input.html -->
-
-<!--#include src/modules/testing/ui/speed-toolbar.html -->
-
-<!--#include src/modules/testing/ui/ip-toolbar.html -->
-
-<!--#include src/modules/node/ui/cleaning-toolbar.html -->
-
-<!--#include src/modules/rename/ui/toolbar.html -->
-
-<!--#include src/modules/export/ui/toolbar.html -->
-            </div>
-          </aside>
         </div>
       </main>
 
@@ -51,6 +41,8 @@
     </div>
 
 <!--#include src/modules/settings/ui/dialog.html -->
+
+<!--#include src/modules/import/ui/input.html -->
 
 <!--#include src/modules/import/ui/qr.html -->
 

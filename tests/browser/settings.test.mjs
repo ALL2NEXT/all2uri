@@ -163,14 +163,21 @@ function nativeCalls(page, command) {
 }
 
 async function convert(page, input, count) {
+  if (!await page.locator("#import-dialog").evaluate((dialog) => dialog.open))
+    await page.locator("#open-import-button").click();
   await page.locator("#subscription-urls").fill(input);
   await page.locator("#convert-button").click();
   await page.waitForFunction(({ rows, count }) => document.querySelectorAll(rows).length === count &&
-    !document.querySelector("#convert-button").disabled, { rows, count });
+    !document.querySelector("#convert-button").disabled &&
+    !document.querySelector("#import-dialog").open, { rows, count });
 }
 
 async function probe(page, kind) {
   const button = page.locator(`[data-node-test-kind="${kind}"]`);
+  const menuId = ["tcping", "loss", "url204", "bandwidth"].includes(kind)
+    ? "link-test-menu-trigger"
+    : "ip-test-menu-trigger";
+  await page.locator(`#${menuId}`).click();
   const previousCallCount = (await nativeCalls(page, "run_node_test_group")).length;
   await button.click();
   await page.waitForFunction(({ kind, previousCallCount }) =>
@@ -188,16 +195,15 @@ async function probe(page, kind) {
     .request.probes.find(probe => probe.kind === kind);
 }
 
-test("the control panel shows and runs only individual probe buttons", async (t) => {
+test("the toolbar menus show and run only individual probe buttons", async (t) => {
   const page = await app(t);
   await convert(page, node, 1);
-  assert.deepEqual(await page.locator(".operation-panel-groups [data-node-test-kind]")
+  assert.deepEqual(await page.locator(".toolbar-menu [data-node-test-kind]")
     .evaluateAll(buttons => buttons.map(button => button.dataset.nodeTestKind)), [
     "tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock",
   ]);
-  assert.equal(await page.locator(".operation-panel-groups [data-node-test-group]").count(), 0);
-  assert.equal(await page.locator(".operation-panel-groups [data-node-test-selection]").count(), 0);
-  assert.equal(await page.locator(".operation-panel-groups details").count(), 0);
+  assert.equal(await page.locator(".toolbar-menu [data-node-test-group]").count(), 0);
+  assert.equal(await page.locator(".toolbar-menu [data-node-test-selection]").count(), 0);
 
   const selectedProbe = await probe(page, "loss");
   assert.equal(selectedProbe.kind, "loss");
@@ -614,6 +620,7 @@ test("secondary dialogs adapt to content and keep headers visible while scrollin
   assert.ok(await editorOpener.evaluate((button) => button === document.activeElement));
   await page.locator("#settings-dialog-close").click();
 
+  await page.locator("#open-import-button").click();
   await page.locator("#import-qr-button").click();
   const qrDialog = page.locator("#qr-scanner-dialog");
   const qrBody = page.locator(".qr-scanner-body");
@@ -777,7 +784,9 @@ test("concurrency estimates and subscription dispatch use fixed counts and dedup
   assert.equal(await estimate.textContent(), "预计并发 3 个 · 调度上限 32 个");
   await closeSettings(page);
 
+  await page.locator("#open-import-button").click();
   await page.locator("#subscription-urls").fill("https://example.test/one\nhttps://example.test/one\nhttps://example.test/two");
+  await page.locator("#import-dialog-close").click();
   await openSettings(page, "remote-fetch");
   const remote = page.locator("#fetch-concurrency-estimate");
   assert.match(await remote.textContent(), /预计并发 2 个 · 调度上限 2 个/);
@@ -796,13 +805,15 @@ test("concurrency estimates and subscription dispatch use fixed counts and dedup
       return response;
     };
   });
+  await page.locator("#open-import-button").click();
   await page.locator("#convert-button").click();
   for (const expectedRequests of [1, 2]) {
     await page.waitForFunction((expected) => window.pendingFetches.length === 1 &&
       window.nativeCalls.filter(({ command }) => command === "fetch_subscription").length === expected, expectedRequests);
     await page.evaluate(() => window.pendingFetches.shift()());
   }
-  await page.waitForFunction(() => !document.querySelector("#convert-button").disabled);
+  await page.waitForFunction(() => !document.querySelector("#convert-button").disabled &&
+    !document.querySelector("#import-dialog").open);
   assert.deepEqual((await nativeCalls(page, "fetch_subscription")).map(request => request.url), [
     "https://example.test/one", "https://example.test/two",
   ]);

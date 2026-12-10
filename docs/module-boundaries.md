@@ -32,6 +32,8 @@
 
 链路质量测试由 `tcping`、`loss`、`url204`、`bandwidth` 组成；IP 质量测试由基础 IP（`entry`、`exit` 及地区识别）和服务解锁（`unlock`）组成。测试调度器按节点组装探针列表，Rust 对 `tcping`、`loss`、`entry` 直连执行，并让同组代理探针共享一次 `CoreProcess` 生命周期。单项测试仍通过同一分组执行入口运行。
 
+主界面外壳由 `app` 层在 `index.html` 组装：各业务模块提供工具栏操作与弹窗片段，output 拥有表格和空状态，app 拥有底部日志与任务状态。共享菜单只处理通用 DOM 交互，不读取节点、测试、导出或设置状态。完整布局及菜单行为见[主界面布局规范](main-ui.md)。
+
 ## 自动化规则
 
 `npm run architecture` 使用 TypeScript Compiler API 解析工程配置、静态导入导出、类型导入、字面量动态导入和 Worker 入口。图中保留类型边，并分别检测文件与业务组的环。
@@ -52,4 +54,4 @@
 
 设置界面的公共行布局、摘要归属和弹窗滚动规范见 [设置界面规范](settings-ui.md)。检查限定于 TypeScript 工程可解析的源文件和语法。间接运行时调用、通过参数注入的回调、反射、复杂条件类型及匿名结构中的所有业务语义需要评审和测试。CSS 层叠及 HTML 片段另由构建和回归测试验证。Rust 依赖通过精确的模块可见性、编译和 Clippy 验证，文档中的 Rust 图根据代码引用核对。
 
-`npm run test:settings` 构建前端并在无头 Microsoft Edge 中验证设置导航、交互、保存、恢复及发往业务模块的请求。设置 `ALL2URI_BROWSER_CHANNEL=chrome` 可使用已安装的 Google Chrome。
+`npm run test:settings` 构建前端并在无头 Microsoft Edge 中验证设置导航、交互、保存、恢复及发往业务模块的请求。`npm run test:ui` 运行设置和主界面浏览器回归。设置 `ALL2URI_BROWSER_CHANNEL=chrome` 可使用已安装的 Google Chrome。

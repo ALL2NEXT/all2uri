@@ -1,5 +1,7 @@
 .output-table-wrap {
-  flex: 1;
+  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   overflow: auto;
   overflow-anchor: none;
@@ -15,14 +17,14 @@
   min-width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 16px;
-  line-height: 1;
+  font-size: 13px;
+  line-height: 1.25;
 }
 
 .output-table th,
 .output-table td {
-  height: 40px;
-  padding: 4px 8px;
+  height: 36px;
+  padding: 4px 7px;
   text-align: center;
   border-right: 1px solid #e1e7ef;
 }
@@ -37,7 +39,7 @@
   top: 0;
   z-index: 1;
   color: #273449;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   background: #f6f8fb;
@@ -134,7 +136,7 @@ body.resizing-output-columns * {
 
 .output-table-primary {
   color: var(--text);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -146,6 +148,12 @@ body.resizing-output-columns * {
 .output-table th.is-left,
 .output-table td.is-left {
   text-align: left;
+}
+
+.output-table th.is-right,
+.output-table td.is-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .output-table-index-cell {
@@ -307,13 +315,13 @@ body.resizing-output-columns * {
 .output-table-port {
   color: var(--text-secondary);
   font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  font-size: 14px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .output-table-ip {
   color: var(--text-secondary);
   font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
 }

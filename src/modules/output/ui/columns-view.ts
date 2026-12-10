@@ -49,6 +49,7 @@ export function createColumnProjection(
           cell.append(name);
           return cell;
         },
+        "is-left",
       ),
       makeColumn(
         "protocol",
@@ -120,21 +121,21 @@ export function createColumnProjection(
         "TCPing 延迟",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.rtt,
         (entry) => measureCell(entry.id, "tcping", "latencyMs"),
-        "is-centered",
+        "is-right",
       ),
       makeColumn(
         "loss",
         "丢包率",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.loss,
         (entry) => lossCell(entry.id),
-        "is-centered",
+        "is-right",
       ),
       makeColumn(
         "http",
         "204 URL 延迟",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.http,
         (entry) => measureCell(entry.id, "url204", "latencyMs"),
-        "is-centered",
+        "is-right",
       ),
     ];
 
@@ -171,7 +172,7 @@ export function createColumnProjection(
         "端口",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.port,
         (entry) => textCell(`${entry.port}`, "output-table-port"),
-        "is-centered",
+        "is-right",
       ),
       ...measurements,
       makeColumn(
@@ -179,21 +180,21 @@ export function createColumnProjection(
         "平均速度",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.average,
         (entry) => speedCell(entry.id, "downloadMbps"),
-        "is-centered",
+        "is-right",
       ),
       makeColumn(
         "peak",
         "最大速度",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.peak,
         (entry) => speedCell(entry.id, "downloadMaxMbps"),
-        "is-centered",
+        "is-right",
       ),
       makeColumn(
         "perSecond",
         "每秒速度",
         OUTPUT_COLUMN_DEFAULT_WIDTHS.perSecond,
         (entry) => speedSamplesCell(entry.id),
-        "is-centered",
+        "is-right",
       ),
       makeColumn(
         "entryIp",

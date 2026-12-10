@@ -2,6 +2,9 @@ import { getElement } from "../../../shared/ui/element.ts";
 
 export function getImportElements() {
   return {
+    openButton: getElement<HTMLButtonElement>("open-import-button"),
+    importDialog: getElement<HTMLDialogElement>("import-dialog"),
+    importDialogClose: getElement<HTMLButtonElement>("import-dialog-close"),
     urls: getElement<HTMLTextAreaElement>("subscription-urls"),
     inputDropZone: getElement<HTMLDivElement>("input-drop-zone"),
     inputDropHint: getElement<HTMLDivElement>("input-drop-hint"),

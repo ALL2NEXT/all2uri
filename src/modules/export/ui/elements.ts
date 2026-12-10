@@ -7,6 +7,7 @@ export function getExportElements() {
     exportTablePngButton: getElement<HTMLButtonElement>(
       "export-table-png-button",
     ),
+    exportRunLogButton: getElement<HTMLButtonElement>("export-run-log-button"),
     exportLossyLogButton: getElement<HTMLButtonElement>("export-lossy-log-button"),
     saveButton: getElement<HTMLButtonElement>("save-button"),
   };

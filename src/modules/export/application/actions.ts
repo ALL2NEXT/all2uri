@@ -10,6 +10,7 @@ import { buildLossyConversionLog } from "../domain/lossy-log.ts";
 export interface OutputActionsDependencies {
   getOutputEntries: () => readonly NodeRow[];
   getOutputUris: () => string[];
+  getRunLogContent: () => string;
   withTableForExport: <T>(capture: (table: HTMLTableElement) => T) => T | null;
   setExportInProgress: (inProgress: boolean) => void;
   showToast: (message: string, isError?: boolean) => void;
@@ -18,6 +19,7 @@ export interface OutputActionsDependencies {
 export function createOutputActions({
   getOutputEntries,
   getOutputUris,
+  getRunLogContent,
   withTableForExport,
   setExportInProgress,
   showToast,
@@ -89,6 +91,29 @@ export function createOutputActions({
 
   async function saveOutput() {
     await saveUris(getOutputUris(), "all");
+  }
+
+  async function saveRunLog() {
+    const content = getRunLogContent();
+    if (!content.trim()) return;
+
+    const now = new Date();
+    const pad = (value: number) => String(value).padStart(2, "0");
+    const timePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+    try {
+      setExportInProgress(true);
+      const path = await save({
+        defaultPath: `all2uri-run-log-${timePart}.txt`,
+        filters: [{ name: "文本文件", extensions: ["txt"] }],
+      });
+      if (!path) return;
+      await invokeNative("save_text_file", { path, content });
+      showToast(`已导出 ${content.split("\n").filter(Boolean).length} 条运行日志`);
+    } catch (error) {
+      showToast(failureFrom(error).message || "导出运行日志失败", true);
+    } finally {
+      setExportInProgress(false);
+    }
   }
 
   async function saveOutputTableAsExcel() {
@@ -192,6 +217,7 @@ export function createOutputActions({
   return {
     copyOutput,
     saveOutput,
+    saveRunLog,
     saveOutputTableAsExcel,
     saveOutputTableAsPng,
     saveLossyConversionLog,

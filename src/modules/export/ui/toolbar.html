@@ -1,15 +1,11 @@
-              <section class="operation-panel-group" aria-labelledby="operation-export-title">
-                <h3 id="operation-export-title">复制与导出</h3>
-                <div class="operation-button-grid">
-                  <button class="secondary-button" id="copy-button" type="button" disabled>复制URI到剪切板</button>
-                  <button class="primary-button compact" id="save-button" type="button" disabled>
-                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                      <path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M4 13.8v1.5c0 .9.7 1.7 1.7 1.7h8.6c.9 0 1.7-.8 1.7-1.7v-1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                    保存URI到txt
-                  </button>
-                  <button class="secondary-button" id="export-table-button" type="button" disabled>保存表格为xlsx</button>
-                  <button class="secondary-button" id="export-table-png-button" type="button" disabled>保存表格为png</button>
-                  <button class="secondary-button" id="export-lossy-log-button" type="button" disabled title="导出当前筛选中有损节点的字段诊断、完整配置和转换后的 URI">导出有损转换日志</button>
-                </div>
-              </section>
+<div class="toolbar-dropdown" id="export-menu">
+  <button class="secondary-button toolbar-menu-trigger" id="export-menu-trigger" data-menu-trigger type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu-items">导出</button>
+  <div class="toolbar-menu" id="export-menu-items" role="menu" aria-label="导出" hidden>
+    <button class="toolbar-menu-item" id="copy-button" role="menuitem" type="button" disabled>复制 URI 到剪贴板</button>
+    <button class="toolbar-menu-item" id="save-button" role="menuitem" type="button" disabled>保存 URI 为 TXT</button>
+    <button class="toolbar-menu-item" id="export-table-button" role="menuitem" type="button" disabled>保存表格为 XLSX</button>
+    <button class="toolbar-menu-item" id="export-table-png-button" role="menuitem" type="button" disabled>保存表格为 PNG</button>
+    <button class="toolbar-menu-item" id="export-run-log-button" role="menuitem" type="button" disabled>导出详细运行日志</button>
+    <button class="toolbar-menu-item" id="export-lossy-log-button" role="menuitem" type="button" disabled title="导出当前节点中的有损转换字段诊断、完整配置和 URI">导出有损转换日志</button>
+  </div>
+</div>

@@ -44,7 +44,8 @@ export function mountOutput({
     const columnsChanged = table.renderOutputTableHeader();
     if (updateSummary || columnsChanged) table.renderOutputTableFooter(entries);
     table.renderOutputTableRows(true);
-    dom.outputTableWrap.hidden = false;
+    dom.outputTableWrap.hidden = entries.length === 0;
+    dom.outputEmptyState.hidden = entries.length > 0;
     layout.scheduleAutoFitOutputColumnWidths();
     onRendered();
   }

@@ -1,5 +1,6 @@
 import type { NodeTestKind } from "../../../shared/model/native-contracts.ts";
 import { getElement } from "../../../shared/ui/element.ts";
+import { mountDropdownMenu } from "../../../shared/ui/menu.ts";
 import { createTestScheduler, type ExecuteTest } from "../application/scheduler.ts";
 import type { NodeTestEntry } from "../domain/model.ts";
 import { kindLabel } from "../domain/presentation.ts";
@@ -21,6 +22,8 @@ export function initNodeTestUi(
   execute: ExecuteTest,
 ) {
   const kindButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-node-test-kind]"));
+  mountDropdownMenu(getElement<HTMLElement>("link-test-menu"));
+  mountDropdownMenu(getElement<HTMLElement>("ip-test-menu"));
   const status = getElement<HTMLSpanElement>("node-test-status");
   const scheduler = createTestScheduler(execute);
   const setStatus = (text: string) => { status.textContent = text; };

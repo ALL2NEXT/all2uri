@@ -1,13 +1,13 @@
 @import "../shared/styles/base.css";
 @import "./ui/workspace.css";
+@import "../shared/ui/menu.css";
 @import "../shared/styles/status-and-links.css";
 @import "../modules/import/ui/input.css";
+@import "../shared/ui/dialogs.css";
 @import "../shared/ui/settings.css";
 @import "./ui/progress.css";
 @import "../shared/styles/buttons.css";
 @import "../modules/output/ui/table.css";
 @import "../modules/import/ui/qr.css";
-@import "./ui/operation-panel.css";
-@import "../modules/testing/ui/panel.css";
 @import "../modules/rename/ui/settings.css";
 @import "../modules/settings/ui/navigation.css";
