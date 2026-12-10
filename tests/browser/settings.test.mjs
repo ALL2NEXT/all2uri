@@ -23,8 +23,8 @@ after(async () => {
   await server?.close();
 });
 
-async function app(t, seed = {}) {
-  const page = await browser.newPage({ viewport: { width: 1180, height: 780 } });
+async function app(t, seed = {}, pageOptions = {}) {
+  const page = await browser.newPage({ viewport: { width: 1180, height: 780 }, ...pageOptions });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error));
   t.after(async () => {
@@ -480,6 +480,80 @@ test("settings navigation and control groups fit the desktop and narrow layouts"
     await page.keyboard.press("Escape");
     assert.ok(!await page.locator("#app-settings-dialog").isVisible());
   }
+});
+
+test("secondary dialogs adapt to content and keep headers visible while scrolling", async (t) => {
+  const page = await app(t, {}, { deviceScaleFactor: 2 });
+  assert.equal(await page.evaluate(() => window.devicePixelRatio), 2);
+  await page.locator("#settings-button").click();
+  await page.locator("#settings-tab-cleaning").click();
+
+  const settingsDialog = page.locator("#app-settings-dialog");
+  assert.equal(Math.round((await settingsDialog.boundingBox()).height), 740);
+  await page.locator('[data-settings-open-editor="clean-tcping-threshold"]').click();
+  const editor = page.locator("#settings-editor-dialog");
+  const editorContent = page.locator("#settings-editor-content");
+  const shortSize = await editor.evaluate((dialog) => dialog.getBoundingClientRect().height);
+  assert.equal(Math.round((await editor.boundingBox()).width), 820);
+  assert.ok((await page.locator("#clean-tcping-threshold-slider").boundingBox()).width > 200);
+  assert.equal(Math.round((await page.locator("#clean-tcping-threshold-number").boundingBox()).width), 78);
+  assert.ok(shortSize < 240, `single-setting editor should shrink to content, received ${shortSize}px`);
+  assert.ok(await editorContent.evaluate((content) => content.scrollHeight <= content.clientHeight + 1));
+
+  await page.setViewportSize({ width: 390, height: 240 });
+  const expandedPanel = page.locator('[data-settings-editor-panel="clean-tcping-threshold"]');
+  await expandedPanel.evaluate((panel) => {
+    for (let index = 0; index < 12; index += 1) {
+      const row = document.createElement("div");
+      row.className = "settings-row";
+      row.dataset.layoutTestRow = "true";
+      row.textContent = `动态设置项 ${index + 1}`;
+      panel.append(row);
+    }
+  });
+
+  const expandedSize = await editor.evaluate((dialog) => {
+    const rect = dialog.getBoundingClientRect();
+    return { height: rect.height, top: rect.top, left: rect.left, width: rect.width };
+  });
+  assert.equal(expandedSize.width, 354);
+  assert.ok(expandedSize.height <= 204, `editor should stay within the short viewport, received ${expandedSize.height}px`);
+  assert.ok(Math.abs(expandedSize.top + expandedSize.height / 2 - 120) <= 1);
+  assert.ok(Math.abs(expandedSize.left + expandedSize.width / 2 - 195) <= 1);
+  assert.ok(await editorContent.evaluate((content) => content.scrollHeight > content.clientHeight));
+  assert.ok(await editorContent.evaluate((content) => content.scrollWidth <= content.clientWidth + 1));
+  const titlebar = await editor.locator(".settings-titlebar").boundingBox();
+  await editorContent.evaluate((content) => { content.scrollTop = content.scrollHeight; });
+  assert.deepEqual(await editor.locator(".settings-titlebar").boundingBox(), titlebar);
+
+  await expandedPanel.locator("[data-layout-test-row]").evaluateAll((rows) => rows.forEach((row) => { row.hidden = true; }));
+  const collapsedSize = await editor.evaluate((dialog) => dialog.getBoundingClientRect().height);
+  assert.ok(collapsedSize < expandedSize.height);
+  assert.ok(await editorContent.evaluate((content) => content.scrollHeight <= content.clientHeight + 1));
+  await page.locator("#settings-editor-close").click();
+  const editorOpener = page.locator('[data-settings-open-editor="clean-tcping-threshold"]');
+  assert.ok(await editorOpener.evaluate((button) => button === document.activeElement));
+  await editorOpener.click();
+  await page.keyboard.press("Escape");
+  assert.equal(await editor.evaluate((dialog) => dialog.open), false);
+  assert.ok(await editorOpener.evaluate((button) => button === document.activeElement));
+  await page.locator("#settings-dialog-close").click();
+
+  await page.locator("#import-qr-button").click();
+  const qrDialog = page.locator("#qr-scanner-dialog");
+  const qrBody = page.locator(".qr-scanner-body");
+  const qrSize = await qrDialog.evaluate((dialog) => {
+    const rect = dialog.getBoundingClientRect();
+    return { height: rect.height, top: rect.top, close: dialog.querySelector("#qr-scanner-close").getBoundingClientRect().toJSON() };
+  });
+  assert.ok(qrSize.height <= 208, `QR dialog should stay within the short viewport, received ${qrSize.height}px`);
+  assert.ok(qrSize.top >= 0 && qrSize.close.top >= 0 && qrSize.close.bottom <= 240);
+  assert.ok(await qrBody.evaluate((body) => body.scrollHeight > body.clientHeight));
+  assert.ok(await qrBody.evaluate((body) => body.scrollWidth <= body.clientWidth + 1));
+  const qrHeader = await qrDialog.locator(".qr-scanner-header").boundingBox();
+  await qrBody.evaluate((body) => { body.scrollTop = body.scrollHeight; });
+  assert.deepEqual(await qrDialog.locator(".qr-scanner-header").boundingBox(), qrHeader);
+  await page.locator("#qr-scanner-cancel").click();
 });
 
 test("search opens the correct page and tab, locates individual controls and remembers the category", async (t) => {

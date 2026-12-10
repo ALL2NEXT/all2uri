@@ -1,7 +1,12 @@
 .qr-scanner {
+  position: fixed;
+  inset: 50% auto auto 50%;
   width: min(520px, calc(100vw - 32px));
+  height: max-content;
+  margin: 0;
   max-width: 520px;
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   padding: 0;
   overflow: hidden;
   color: var(--text);
@@ -9,6 +14,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   box-shadow: var(--shadow);
+  transform: translate(-50%, -50%);
 }
 
 .qr-scanner::backdrop {
@@ -19,6 +25,13 @@
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 34px);
+  max-height: calc(100dvh - 34px);
+}
+
+.qr-scanner-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .qr-scanner-header {

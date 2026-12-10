@@ -15,10 +15,14 @@
 }
 
 .settings-editor-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
   width: min(820px, calc(100vw - 36px));
-  height: min(720px, calc(100vh - 36px));
+  height: max-content;
+  margin: 0;
   max-width: none;
-  max-height: none;
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
   padding: 0;
   overflow: hidden;
   color: var(--text);
@@ -26,6 +30,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   box-shadow: var(--shadow);
+  transform: translate(-50%, -50%);
 }
 
 .settings-editor-dialog::backdrop {
@@ -34,13 +39,14 @@
 
 .settings-editor-shell {
   display: grid;
-  height: 100%;
-  grid-template-rows: 42px minmax(0, 1fr);
+  grid-template-rows: 42px auto;
 }
 
 .settings-editor-content {
   min-width: 0;
   min-height: 0;
+  max-height: calc(100vh - 80px);
+  max-height: calc(100dvh - 80px);
   container: settings / inline-size;
   padding: 20px 24px 24px;
   overflow: auto;
