@@ -95,23 +95,14 @@ export function bindTestSettings(initial: TestSettings, onChange: (settings: Tes
     { value: "all", title: "全部地址" }, ...ipFamilies,
   ], settings.entryIpFamily, (entryIpFamily) => update({ entryIpFamily }));
 
-  const exitOrderHelp = byId("node-test-exit-ip-order-help");
-  const syncExitOrderHelp = () => {
-    exitOrderHelp.textContent = settings.exitIpFamily === "auto" && !settings.exitIpSourcesCustomOrder
-      ? "默认优先匹配节点地址族。调整查询源后，按列表顺序查询。"
-      : "按列表顺序尝试与所选地址族匹配的查询源。";
-  };
   mountSegmentedSetting<ExitIpFamilyMode>(byId("node-test-exit-ip-family"), [
     { value: "auto", title: "自动" }, ...ipFamilies,
   ], settings.exitIpFamily, (exitIpFamily) => {
     update({ exitIpFamily });
-    syncExitOrderHelp();
   });
   mountOrderedChecklist(byId("node-test-exit-ip-sources"), EXIT_IP_SOURCES, settings.exitIpSources, (exitIpSources) => {
     update({ exitIpSources, exitIpSourcesCustomOrder: true });
-    syncExitOrderHelp();
   }, "至少保留一个出口 IP 查询源");
-  syncExitOrderHelp();
 
   const scheduling = {
     entry: byId<HTMLFieldSetElement>("node-test-entry-scheduling"),

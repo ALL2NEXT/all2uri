@@ -1,15 +1,12 @@
 <section class="settings-pane" id="settings-pane-cleaning" data-settings-pane="cleaning" aria-labelledby="settings-cleaning-title" hidden>
   <header class="settings-page-header">
     <h2 id="settings-cleaning-title" data-settings-search>节点清洗</h2>
-    <p>启用需要执行的清洗规则后，在控制面板点击“清洗节点”统一执行。</p>
   </header>
 
   <div class="settings-page-groups">
 
     <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-list-title">
       <h3 class="settings-group-title" id="settings-clean-list-title" data-settings-search>按协议和地区名单清洗</h3>
-      <p class="settings-description">白名单保留符合所有已启用条件的节点；黑名单删除符合任一已启用条件的节点。</p>
-      <p class="settings-description">名单设置会自动保存，清洗只在控制面板手动触发。</p>
       <div class="settings-row" id="clean-list-mode"><label>名单模式</label></div>
 
       <div class="settings-filter-group">
@@ -36,29 +33,24 @@
     <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-failed-title">
       <h3 class="settings-group-title" id="settings-clean-failed-title" data-settings-search>删除测试不合格节点</h3>
 
-      <p class="settings-description">每个开关单独控制对应链路指标。开启后按相邻阈值清洗：TCPing 和 204 URL 超上限、丢包率超上限或带宽低于阈值时删除。探针未执行、不具备测试条件或缺少结果指标时，节点会保留；IP 解锁结果不参与此项清洗。</p>
       <h4 class="settings-subheading" data-settings-search>链路质量测试合格阈值</h4>
       <label class="settings-row settings-switch-row">
         <span id="clean-failed-tcping-enabled-title">启用 TCPing 不合格清洗</span>
-        <span class="settings-summary">超过延迟上限时执行</span>
         <input class="settings-switch" id="clean-failed-tcping-enabled" type="checkbox" role="switch" aria-labelledby="clean-failed-tcping-enabled-title" />
       </label>
       <div class="settings-row" id="clean-tcping-threshold"><label>TCPing 延迟上限</label></div>
       <label class="settings-row settings-switch-row">
         <span id="clean-failed-loss-enabled-title">启用丢包率不合格清洗</span>
-        <span class="settings-summary">超过丢包率上限时执行</span>
         <input class="settings-switch" id="clean-failed-loss-enabled" type="checkbox" role="switch" aria-labelledby="clean-failed-loss-enabled-title" />
       </label>
       <div class="settings-row" id="clean-loss-threshold"><label>丢包率上限</label></div>
       <label class="settings-row settings-switch-row">
         <span id="clean-failed-url204-enabled-title">启用 204 URL 不合格清洗</span>
-        <span class="settings-summary">超过延迟上限时执行</span>
         <input class="settings-switch" id="clean-failed-url204-enabled" type="checkbox" role="switch" aria-labelledby="clean-failed-url204-enabled-title" />
       </label>
       <div class="settings-row" id="clean-url204-threshold"><label>204 URL 不合格阈值</label></div>
       <label class="settings-row settings-switch-row">
         <span id="clean-failed-bandwidth-enabled-title">启用带宽不合格清洗</span>
-        <span class="settings-summary">低于带宽阈值时执行</span>
         <input class="settings-switch" id="clean-failed-bandwidth-enabled" type="checkbox" role="switch" aria-labelledby="clean-failed-bandwidth-enabled-title" />
       </label>
       <div class="settings-row" id="clean-bandwidth-threshold"><label>带宽低速阈值</label></div>
@@ -66,10 +58,8 @@
 
     <section class="settings-page-group" data-settings-group aria-labelledby="settings-clean-duplicate-title">
       <h3 class="settings-group-title" id="settings-clean-duplicate-title" data-settings-search>删除重复节点</h3>
-      <p class="settings-description">启用后，清洗按钮会按节点内容识别重复项，并保留每组第一条。</p>
       <label class="settings-row settings-switch-row">
         <span id="clean-duplicates-enabled-title">启用重复节点清洗</span>
-        <span class="settings-summary">清洗按钮执行</span>
         <input class="settings-switch" id="clean-duplicates-enabled" type="checkbox" role="switch" aria-labelledby="clean-duplicates-enabled-title" />
       </label>
     </section>

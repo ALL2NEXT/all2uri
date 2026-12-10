@@ -1,13 +1,11 @@
 <section class="settings-pane" id="settings-pane-list" data-settings-pane="list" aria-labelledby="settings-list-title" hidden>
   <header class="settings-page-header">
     <h2 id="settings-list-title" data-settings-search>结果与显示</h2>
-    <p>配置结果表格显示的列。协议和地区名单清洗可在“节点清洗”中设置。</p>
   </header>
 
   <div class="settings-page-groups">
     <section class="settings-page-group" data-settings-group aria-labelledby="output-filter-title">
       <h3 class="settings-group-title" id="output-filter-title" data-settings-search>结果筛选</h3>
-      <p class="settings-description">按基础信息中的协议和 IP 质量测试中的地区筛选节点。链路质量测试的合格阈值在“节点清洗”中设置。</p>
       <label class="settings-row settings-switch-row">
         <span id="output-filter-enabled-title">启用结果筛选</span>
         <input class="settings-switch" id="output-filter-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-enabled-title" />
@@ -40,7 +38,6 @@
           <span id="output-column-auto-fit-title">自动调整列宽</span>
           <input class="settings-switch" id="output-column-auto-fit-enabled" type="checkbox" role="switch" aria-labelledby="output-column-auto-fit-title" />
         </label>
-        <p class="settings-description">表格内容或筛选结果变化时自动调整列宽。</p>
       </section>
       <div class="settings-group-grid">
 
@@ -66,7 +63,6 @@
         <span data-output-column-toggle="ipQuality"></span>
       </div>
       <div class="settings-options" data-output-column-group="ipQuality" role="group" aria-labelledby="settings-list-ip-quality-title"></div>
-      <p class="settings-description">包含入口、出口 IP 与地区、CDN 识别、IP 风险及服务解锁结果。</p>
     </section>
       </div>
     </section>
