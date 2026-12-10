@@ -8,13 +8,6 @@
       <div class="settings-project-list">
         <div class="settings-project-row">
           <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
-            <span id="output-filter-enabled-title">启用结果筛选</span>
-            <input class="settings-switch" id="output-filter-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-enabled-title" />
-          </label>
-          <button class="settings-editor-button" type="button" data-settings-open-editor="output-filter" data-settings-editor-title="结果筛选参数">参数</button>
-        </div>
-        <div class="settings-project-row">
-          <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
             <span id="output-column-auto-fit-title">自动调整列宽</span>
             <input class="settings-switch" id="output-column-auto-fit-enabled" type="checkbox" role="switch" aria-labelledby="output-column-auto-fit-title" />
           </label>
@@ -28,29 +21,6 @@
   </div>
 
   <div class="settings-editor-templates" hidden>
-    <section class="settings-page-group" data-settings-editor-panel="output-filter" data-settings-group hidden>
-      <h3 class="settings-group-title" id="output-filter-title" data-settings-search>结果筛选</h3>
-      <h4 class="settings-subheading" data-settings-search>基础信息</h4>
-      <div class="settings-filter-group">
-        <label class="settings-row settings-switch-row">
-          <span id="output-filter-protocol-enabled-title">启用协议类型筛选</span>
-          <input class="settings-switch" id="output-filter-protocol-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-protocol-enabled-title" aria-controls="output-filter-protocol-options" />
-        </label>
-        <fieldset class="settings-fieldset settings-options" id="output-filter-protocol-options" aria-label="协议类型筛选"></fieldset>
-      </div>
-      <h4 class="settings-subheading" data-settings-search>IP 质量测试</h4>
-      <div class="settings-filter-group">
-        <label class="settings-row settings-switch-row">
-          <span id="output-filter-region-enabled-title">启用地区筛选</span>
-          <input class="settings-switch" id="output-filter-region-enabled" type="checkbox" role="switch" aria-labelledby="output-filter-region-enabled-title" aria-controls="output-filter-region-options" />
-        </label>
-        <fieldset class="settings-fieldset settings-options" id="output-filter-region-options" aria-label="地区筛选">
-          <input class="settings-control settings-filter-search" id="output-filter-region-search" type="search" placeholder="搜索国家或地区" aria-label="搜索国家或地区" />
-        </fieldset>
-      </div>
-      <button class="secondary-button" id="output-filter-settings-apply" type="button">应用筛选</button>
-    </section>
-
     <section class="settings-page-group" data-settings-editor-panel="output-columns" data-settings-group hidden>
       <h3 class="settings-subheading" id="settings-column-title" data-settings-search>列显示项</h3>
       <div class="settings-group-grid">

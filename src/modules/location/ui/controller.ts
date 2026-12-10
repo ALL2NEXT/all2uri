@@ -14,8 +14,8 @@ export interface RegionPanelOptions {
   getOutputEntries: () => readonly NodeRow[];
   testing: NodeTestController;
   isRunning: () => boolean;
-  renderOutputFilter: (updateSummary?: boolean) => void;
-  scheduleOutputFilterRender: () => void;
+  renderOutput: (updateSummary?: boolean) => void;
+  scheduleOutputRender: () => void;
   appendLog: (message: string, isError?: boolean) => void;
   showToast: (message: string, isError?: boolean) => void;
 }
@@ -33,8 +33,8 @@ interface Dependencies {
 }
 
 export function mountRegionPanel({
-  dom, getOutputEntries, testing, isRunning, renderOutputFilter,
-  scheduleOutputFilterRender, appendLog, showToast,
+  dom, getOutputEntries, testing, isRunning, renderOutput,
+  scheduleOutputRender, appendLog, showToast,
 }: RegionPanelOptions, {
   initialSettings, query, selectDatabase, saveEntryRegionMethods, saveExitRegionMethods,
   saveEntryRegionConcurrency, saveExitRegionConcurrency, saveEntryGeoIpDatabasePath, saveExitGeoIpDatabasePath,
@@ -42,8 +42,8 @@ export function mountRegionPanel({
   const settings = { ...initialSettings };
   const lookup = createRegionLookup({
     getOutputEntries, testing, query, appendLog,
-    onNodesChanged: () => renderOutputFilter(),
-    onIpChanged: scheduleOutputFilterRender,
+    onNodesChanged: () => renderOutput(),
+    onIpChanged: scheduleOutputRender,
     getSettings: () => settings,
   });
 
@@ -61,7 +61,7 @@ export function mountRegionPanel({
     function refreshResults(refreshOutput = false) {
       lookup.queueDetectedIpRegionLookups();
       if (entry && !isRunning() && getOutputEntries().length > 0) void lookup.enrichOutputRegions();
-      if (!entry || refreshOutput) renderOutputFilter();
+      if (!entry || refreshOutput) renderOutput();
     }
 
     const concurrency = mountNumberSetting(elements.concurrency, REGION_LOOKUP_CONCURRENCY, settings[concurrencyKey],

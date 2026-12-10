@@ -391,24 +391,10 @@ test("subscription settings migrate the saved fixed count and retain custom text
   assert.equal(request.skipCertificateVerification, false);
 });
 
-test("filters, tri-state columns, naming and cleaning affect the output and restore their settings", async (t) => {
+test("tri-state columns, naming and cleaning affect the output and restore their settings", async (t) => {
   const page = await app(t);
   const other = "vless://123e4567-e89b-12d3-a456-426614174000@second.example.test:443#其他节点";
   await convert(page, `${node}\n${other}`, 2);
-  await openSettings(page, "list");
-  const typeFilter = page.getByRole("switch", { name: "启用协议类型筛选" });
-  await typeFilter.press("Space");
-  const trojan = page.locator("#output-filter-protocol-options").getByRole("checkbox", { name: "Trojan", exact: true, includeHidden: true });
-  await trojan.check();
-  await typeFilter.press("Space");
-  assert.ok(await trojan.isChecked());
-  assert.ok(await trojan.isDisabled());
-  await typeFilter.press("Space");
-  await page.getByRole("switch", { name: "启用地区筛选" }).press("Space");
-  await page.locator("#output-filter-region-options").getByRole("checkbox", { name: /US/ }).check();
-  await page.locator("#output-filter-settings-apply").click();
-  assert.equal(await page.locator(rows).count(), 1);
-
   await openSettings(page, "list");
   const group = page.locator('[data-output-column-group="basic"]');
   const master = group.getByRole("checkbox", { name: "显示全部基础信息列" });

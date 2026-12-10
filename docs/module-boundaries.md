@@ -20,11 +20,11 @@
 
 | 数据所有者 | 键或数据源 |
 | --- | --- |
-| node | `all2uri.cleaning-settings`。兼容 `all2uri.node-test-settings` 中历史带宽清洗阈值 |
+| node | `all2uri.cleaning-settings`。兼容 `all2uri.node-test-settings` 中历史带宽清洗阈值，并将历史协议/地区名单设置迁移为清洗规则 |
 | rename | `all2uri.batch-rename-settings`，schema 3。迁移 schema 2 与旧平铺字段，保留可选标签设置并移除地区开关 |
 | testing | `all2uri.node-test-settings`，当前 schema 11。保存 IP 质量测试子项选择、丢包探测次数；超时保存为毫秒，并发保存为固定数量。迁移时优先恢复已保存的固定数量 |
 | location | `all2uri.entry-region-methods`、`all2uri.exit-region-methods`、`all2uri.entry-region-concurrency`、`all2uri.exit-region-concurrency`、`all2uri.entry-geoip-database-path`、`all2uri.exit-geoip-database-path`。历史键为 `all2uri.region-lookup-methods`、`all2uri.region-lookup-concurrency`、`all2uri.geoip-database-path` 及 `all2uri.detected-ip-region-methods`、`all2uri.detected-ip-region-concurrency`、`all2uri.detected-ip-geoip-database-path` |
-| output | `all2uri.output-filter`、`all2uri.output-table-column-widths.v2`、`all2uri.output-table-column-visibility.v1` |
+| output | `all2uri.output-table-column-widths.v2`、`all2uri.output-table-column-visibility.v1` |
 | subscription | `all2uri.subscription-settings`。远程请求并发保存为固定数量。TypeScript 和 Rust 在构建时使用同一份 `shared/model/subscription-user-agents.json` |
 | settings | `all2uri.settings-category`，记忆最近打开的一级分类 |
 

@@ -12,21 +12,21 @@ interface OutputTableViewDependencies {
   outputTableColumns: () => OutputTableColumn[];
   getColumnVisibility: () => Readonly<Record<string, boolean>>;
   applyColumnWidths: () => void;
-  getFilteredOutputEntries: () => readonly NodeRow[];
+  getOutputEntries: () => readonly NodeRow[];
   hasUnlockResult: (id: string) => boolean;
-  renderOutputFilter: () => void;
+  renderOutput: () => void;
 }
 
 export function createOutputTableView({
   dom, outputTableColumns, getColumnVisibility, applyColumnWidths,
-  getFilteredOutputEntries, hasUnlockResult, renderOutputFilter,
+  getOutputEntries, hasUnlockResult, renderOutput,
 }: OutputTableViewDependencies) {
   let renderedOutputColumns: OutputTableColumn[] = [];
   let renderedOutputColumnSignature = "";
   let renderedOutputRowRange = { start: -1, end: -1 };
   let outputTableRowsFrame: number | null = null;
   let outputTableLastScrollTop = 0;
-  let outputFilterRenderFrame: number | null = null;
+  let outputRenderFrame: number | null = null;
 
   function renderOutputTableHeader(): boolean {
     const visibility = getColumnVisibility();
@@ -133,7 +133,7 @@ export function createOutputTableView({
   }
 
   function renderOutputTableRows(force = false) {
-    const entries = getFilteredOutputEntries();
+    const entries = getOutputEntries();
     const rowHeight =
       dom.outputTableBody
         .querySelector<HTMLTableRowElement>("tr[data-node-id]")
@@ -210,21 +210,21 @@ export function createOutputTableView({
     scheduleOutputTableRows();
   }
 
-  function scheduleOutputFilterRender() {
-    if (outputFilterRenderFrame !== null) return;
-    outputFilterRenderFrame = requestAnimationFrame(() => {
-      outputFilterRenderFrame = null;
-      renderOutputFilter();
+  function scheduleOutputRender() {
+    if (outputRenderFrame !== null) return;
+    outputRenderFrame = requestAnimationFrame(() => {
+      outputRenderFrame = null;
+      renderOutput();
     });
   }
 
   function withTableForExport<T>(capture: (table: HTMLTableElement) => T): T | null {
-    if (outputFilterRenderFrame !== null) {
-      cancelAnimationFrame(outputFilterRenderFrame);
-      outputFilterRenderFrame = null;
-      renderOutputFilter();
+    if (outputRenderFrame !== null) {
+      cancelAnimationFrame(outputRenderFrame);
+      outputRenderFrame = null;
+      renderOutput();
     }
-    const entries = getFilteredOutputEntries();
+    const entries = getOutputEntries();
     if (entries.length <= OUTPUT_TABLE_VIRTUALIZATION_THRESHOLD)
       return capture(dom.outputTable);
 
@@ -264,7 +264,7 @@ export function createOutputTableView({
     renderOutputTableRow,
     scheduleOutputTableRows,
     handleOutputTableScroll,
-    scheduleOutputFilterRender,
+    scheduleOutputRender,
     withTableForExport,
   };
 }

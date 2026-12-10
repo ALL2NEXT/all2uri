@@ -5,7 +5,7 @@ export function mountExport(options: Omit<OutputActionsDependencies, "setExportI
   const dom = getExportElements();
   let exporting = false;
   function refreshButtons() {
-    const entries = options.getFilteredOutputEntries();
+    const entries = options.getOutputEntries();
     const hasUris = entries.some(entry => !!entry.uri?.trim());
     dom.copyButton.disabled = !hasUris;
     dom.saveButton.disabled = !hasUris;
@@ -20,8 +20,8 @@ export function mountExport(options: Omit<OutputActionsDependencies, "setExportI
       refreshButtons();
     },
   });
-  dom.copyButton.addEventListener("click", () => void actions.copyFilteredOutput());
-  dom.saveButton.addEventListener("click", () => void actions.saveFilteredOutput());
+  dom.copyButton.addEventListener("click", () => void actions.copyOutput());
+  dom.saveButton.addEventListener("click", () => void actions.saveOutput());
   dom.exportTableButton.addEventListener("click", () => void actions.saveOutputTableAsExcel());
   dom.exportTablePngButton.addEventListener("click", () => void actions.saveOutputTableAsPng());
   dom.exportLossyLogButton.addEventListener("click", () => void actions.saveLossyConversionLog());

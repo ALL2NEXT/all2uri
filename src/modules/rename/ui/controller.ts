@@ -16,14 +16,14 @@ export interface RenameControllerOptions {
   regions: RegionView;
   encode: RenameEncoder;
   isConversionRunning: () => boolean;
-  getFilteredOutputEntries: () => readonly NodeRow[];
+  getOutputEntries: () => readonly NodeRow[];
   renderOutput: () => void;
   showToast: (message: string, isError?: boolean) => void;
 }
 
 export function mountRenameController({
   dom, settings: initialSettings, saveSettings, nodes, testing, regions, encode,
-  isConversionRunning, getFilteredOutputEntries, renderOutput, showToast,
+  isConversionRunning, getOutputEntries, renderOutput, showToast,
 }: RenameControllerOptions) {
   let settings = initialSettings;
 
@@ -36,7 +36,7 @@ export function mountRenameController({
   }
 
   function refresh(): void {
-    dom.button.disabled = getFilteredOutputEntries().length === 0 || isBusy();
+    dom.button.disabled = getOutputEntries().length === 0 || isBusy();
   }
 
   function updateSettings(next: RenameSettings): void {
@@ -66,11 +66,11 @@ export function mountRenameController({
       showToast("请等待当前转换、地区识别或节点测试完成", true);
       return;
     }
-    const entries = getFilteredOutputEntries();
+    const entries = getOutputEntries();
     if (entries.length === 0) return;
     const renamed = renameNodes({ entries, settings, nodes, testing, regions, encode, isConversionRunning });
     if (renamed === 0) {
-      showToast("当前筛选范围内的节点名称没有变化", true);
+      showToast("当前节点列表中的名称没有变化", true);
       return;
     }
     renderOutput();

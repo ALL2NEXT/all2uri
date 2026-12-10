@@ -2,7 +2,9 @@ import { encodeProxyNode } from "../modules/conversion/api.ts";
 import { createConversionRunner, mountConversion } from "../modules/conversion/composition.ts";
 import { mountExport } from "../modules/export/composition.ts";
 import { mountImport } from "../modules/import/composition.ts";
-import { countryNameForCode, REGION_FILTER_CODES, UNKNOWN_REGION_CODE, type RegionView } from "../modules/location/api.ts";
+import {
+  countryNameForCode, REGION_CODES, UNKNOWN_REGION_CODE, type RegionView,
+} from "../modules/location/api.ts";
 import { mountLocation } from "../modules/location/composition.ts";
 import { createNodeCollection } from "../modules/node/api.ts";
 import { prepareNodeMaintenance } from "../modules/node/composition.ts";
@@ -31,20 +33,18 @@ function mountApp() {
     ...status, isRunning,
     onConvert: () => { void conversion.startConversion(); },
   });
-  const regionFilterOptions = REGION_FILTER_CODES.map((code) => ({
+  const regionOptions = REGION_CODES.map((code) => ({
     value: code,
     label: `${countryNameForCode(code)} · ${code}`,
   }));
-
   const output = mountOutput({
     getNodes: nodes.list,
     getTesting: () => testing,
     getRegions: (): RegionView => regions,
-    regionOptions: regionFilterOptions,
     onRendered: refreshResultControls,
   });
   const testing: ReturnType<typeof mountTesting> = mountTesting({
-    getEntries: output.getFilteredOutputEntries,
+    getEntries: output.getOutputEntries,
     onResultsChanged: (id, kinds) => {
       output.scheduleRender();
       maintenance.refreshButtons();
@@ -64,8 +64,8 @@ function mountApp() {
     getOutputEntries: nodes.list,
     testing,
     isRunning,
-    renderOutputFilter: output.render,
-    scheduleOutputFilterRender: output.scheduleRender,
+    renderOutput: output.render,
+    scheduleOutputRender: output.scheduleRender,
     appendLog: status.appendLog,
     showToast: status.showToast,
   });
@@ -74,7 +74,7 @@ function mountApp() {
     isRegionLookupRunning: regions.isLookupRunning,
     getOutputEntries: output.getOutputEntries,
     getCountryCode: (id) => regions.getCountryCode(id) ?? UNKNOWN_REGION_CODE,
-    regionOptions: regionFilterOptions,
+    regionOptions,
     renderOutput: output.render,
     showToast: status.showToast,
   });
@@ -115,7 +115,7 @@ function mountApp() {
       return { uri, conversionStatus, conversionDiagnostics: diagnostics };
     },
     isConversionRunning: isRunning,
-    getFilteredOutputEntries: output.getFilteredOutputEntries,
+    getOutputEntries: output.getOutputEntries,
     renderOutput: output.render,
     showToast: status.showToast,
   });

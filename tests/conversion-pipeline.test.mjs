@@ -75,7 +75,7 @@ test("lossy conversion log recursively redacts credentials and omits the generat
   };
   const report = buildLossyConversionLog(
     [logEntry, { ...logEntry, id: "complete-node", conversionStatus: "complete" }],
-    { scope: "filtered", generatedAt: "2026-01-01T00:00:00.000Z" },
+    { scope: "all", generatedAt: "2026-01-01T00:00:00.000Z" },
   );
   const serialized = JSON.stringify(report);
   assert.equal(report.schemaVersion, 3);

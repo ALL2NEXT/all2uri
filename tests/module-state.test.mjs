@@ -12,7 +12,7 @@ import { testConcurrency, testEnabled, testGroupConcurrency } from "../src/modul
 import { normalizeTestSettings, SETTINGS_SCHEMA_VERSION } from "../src/modules/testing/domain/settings.ts";
 import { createRegionLookup } from "../src/modules/location/application/service.ts";
 import { loadRegionSettings, migrateRegionSettings } from "../src/modules/location/data/settings.ts";
-import { loadOutputColumnVisibility, loadOutputColumnWidths, loadOutputFilter } from "../src/modules/output/data/preferences.ts";
+import { loadOutputColumnVisibility, loadOutputColumnWidths } from "../src/modules/output/data/preferences.ts";
 import { OUTPUT_COLUMN_GROUPS, OUTPUT_COLUMN_GROUP_BY_KEY } from "../src/modules/output/domain/columns.ts";
 import { createSubscriptionFetcher } from "../src/modules/subscription/application/fetcher.ts";
 import { loadSubscriptionSettings } from "../src/modules/subscription/data/settings.ts";
@@ -218,7 +218,6 @@ test("settings retain legacy keys, values, ordering and independent migration", 
     "all2uri.geoip-database-path": "D:/entry.dat",
     "all2uri.detected-ip-geoip-database-path": "D:/legacy-exit.dat",
     "all2uri.exit-geoip-database-path": "D:/exit.dat",
-    "all2uri.output-filter": JSON.stringify({ protocols: ["trojan", "trojan", "invalid"], countries: ["jp", "JP"] }),
     "all2uri.output-table-column-widths.v2": JSON.stringify({ name: 318, port: 2, invalid: -1 }),
     "all2uri.output-table-column-visibility.v1": JSON.stringify({ port: false, invalid: 3 }),
   });
@@ -248,9 +247,6 @@ test("settings retain legacy keys, values, ordering and independent migration", 
   migrateRegionSettings(location);
   assert.deepEqual(loadRegionSettings(), location);
   assert.equal(values.get("all2uri.exit-geoip-database-path"), "D:/exit.dat");
-  assert.deepEqual(loadOutputFilter(), {
-    protocolsEnabled: true, protocols: ["trojan"], countriesEnabled: true, countries: ["JP"],
-  });
   assert.deepEqual(loadOutputColumnWidths(), { name: 318, port: 36 });
   assert.deepEqual(loadOutputColumnVisibility(), { port: false });
 });

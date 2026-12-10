@@ -1,11 +1,5 @@
 import { readPreference, writePreference } from "../../../core/storage/preferences.ts";
-import type { ProxyProtocol } from "../../../shared/model/proxy-node.ts";
-import { normalizeRegionCode } from "../../location/api.ts";
-import { OUTPUT_COLUMN_MIN_WIDTH, OUTPUT_PROTOCOLS } from "../domain/columns.ts";
-import type { OutputFilter } from "../domain/filter.ts";
-
-const OUTPUT_FILTER_STORAGE_KEY = "all2uri.output-filter";
-const OUTPUT_FILTER_ENABLED_STORAGE_KEY = "all2uri.output-filter-enabled.v1";
+import { OUTPUT_COLUMN_MIN_WIDTH } from "../domain/columns.ts";
 const OUTPUT_COLUMN_WIDTHS_STORAGE_KEY =
   "all2uri.output-table-column-widths.v2";
 const OUTPUT_COLUMN_AUTO_FIT_STORAGE_KEY =
@@ -14,75 +8,6 @@ const OUTPUT_COLUMN_VISIBILITY_STORAGE_KEY =
   "all2uri.output-table-column-visibility.v1";
 const OUTPUT_COLUMN_GROUP_VISIBILITY_STORAGE_KEY =
   "all2uri.output-table-column-group-visibility.v1";
-
-function isProxyProtocol(value: unknown): value is ProxyProtocol {
-  return (
-    typeof value === "string" &&
-    OUTPUT_PROTOCOLS.some((item) => item.value === value)
-  );
-}
-
-export function loadOutputFilter(): OutputFilter {
-  const empty = (): OutputFilter => ({
-    protocolsEnabled: false,
-    protocols: [],
-    countriesEnabled: false,
-    countries: [],
-  });
-  try {
-    const stored = readPreference(OUTPUT_FILTER_STORAGE_KEY);
-    if (stored === null) return empty();
-    const parsed: unknown = JSON.parse(stored);
-    if (typeof parsed !== "object" || parsed === null) return empty();
-    const candidate = parsed as Partial<OutputFilter>;
-    const protocols = Array.isArray(candidate.protocols)
-      ? [...new Set(candidate.protocols.filter(isProxyProtocol))]
-      : [];
-    const countries = Array.isArray(candidate.countries)
-      ? [
-          ...new Set(
-            candidate.countries
-              .map(normalizeRegionCode)
-              .filter((code): code is string => code !== null),
-          ),
-        ]
-      : [];
-    return {
-      protocolsEnabled:
-        typeof candidate.protocolsEnabled === "boolean"
-          ? candidate.protocolsEnabled
-          : protocols.length > 0,
-      protocols,
-      countriesEnabled:
-        typeof candidate.countriesEnabled === "boolean"
-          ? candidate.countriesEnabled
-          : countries.length > 0,
-      countries,
-    };
-  } catch {
-    return empty();
-  }
-}
-
-export function saveOutputFilter(filter: OutputFilter) {
-  writePreference(
-    OUTPUT_FILTER_STORAGE_KEY,
-    JSON.stringify(filter),
-  );
-}
-
-export function loadOutputFilterEnabled(): boolean {
-  try {
-    const stored = readPreference(OUTPUT_FILTER_ENABLED_STORAGE_KEY);
-    return stored === null ? true : stored === "true";
-  } catch {
-    return true;
-  }
-}
-
-export function saveOutputFilterEnabled(enabled: boolean) {
-  writePreference(OUTPUT_FILTER_ENABLED_STORAGE_KEY, String(enabled));
-}
 
 export function loadOutputColumnWidths(): Record<string, number> {
   try {

@@ -256,7 +256,7 @@ test("rewrites schema 2 settings without removed IP and original-name fields", t
   assert.deepEqual(loadRenameSettings(), optionalTags);
 });
 
-test("the fixed preview updates without nodes and the toolbar encodes only actual filtered nodes", () => {
+test("the fixed preview updates without nodes and the toolbar encodes the provided output nodes", () => {
   const inputs = Object.fromEntries([
     "entryType", "entryTcping", "exitType", "exitUnlock",
     "routeProtocol", "route204", "routeAverageSpeed", "routePeakSpeed", "routeNumber",
@@ -280,7 +280,7 @@ test("the fixed preview updates without nodes and the toolbar encodes only actua
     ...readers(results, { entry: { state: "detected", names: ["日本"], codes: ["JP"] } }),
     encode: encodeRow,
     isConversionRunning: () => false,
-    getFilteredOutputEntries: () => nodes.list().slice(0, 1),
+    getOutputEntries: () => nodes.list().slice(0, 1),
     renderOutput: () => { renders += 1; },
     showToast() {},
   });

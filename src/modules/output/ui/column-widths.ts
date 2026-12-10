@@ -11,7 +11,7 @@ interface OutputLayoutDependencies {
   initialAutoFitEnabled: boolean;
   saveAutoFitEnabled: (enabled: boolean) => void;
   getRenderedOutputColumns: () => OutputTableColumn[];
-  getFilteredOutputEntries: () => readonly NodeRow[];
+  getOutputEntries: () => readonly NodeRow[];
   renderOutputTableRow: (
     entry: NodeRow,
     index: number,
@@ -23,7 +23,7 @@ interface OutputLayoutDependencies {
 export function createOutputLayout({
   dom, initialWidths, saveOutputColumnWidths, initialAutoFitEnabled, saveAutoFitEnabled,
   getRenderedOutputColumns,
-  getFilteredOutputEntries,
+  getOutputEntries,
   renderOutputTableRow,
   handleOutputTableScroll,
   scheduleOutputTableRows,
@@ -86,9 +86,9 @@ export function createOutputLayout({
     applyOutputColumnWidths();
   }
 
-  // 参考 v2rayN 的 Auto 列宽行为，用隐藏表格测量当前筛选结果并保存自适应宽度。
+  // 用隐藏表格测量当前节点列表并保存自适应列宽。
   function autoFitOutputColumnWidths() {
-    const entries = getFilteredOutputEntries();
+    const entries = getOutputEntries();
     if (!entries.length) return;
 
     const wrapper = document.createElement("div");

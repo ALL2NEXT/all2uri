@@ -8,13 +8,6 @@ export function getOutputElements() {
     outputColumnAutoFitEnabled: getElement<HTMLInputElement>(
       "output-column-auto-fit-enabled",
     ),
-    outputFilterEnabled: getElement<HTMLInputElement>("output-filter-enabled"),
-    outputFilterProtocolEnabled: getElement<HTMLInputElement>("output-filter-protocol-enabled"),
-    outputFilterProtocolOptions: getElement<HTMLFieldSetElement>("output-filter-protocol-options"),
-    outputFilterRegionEnabled: getElement<HTMLInputElement>("output-filter-region-enabled"),
-    outputFilterRegionOptions: getElement<HTMLFieldSetElement>("output-filter-region-options"),
-    outputFilterRegionSearch: getElement<HTMLInputElement>("output-filter-region-search"),
-    outputFilterApply: getElement<HTMLButtonElement>("output-filter-settings-apply"),
     outputTableWrap: getElement<HTMLDivElement>("output-table-wrap"),
     outputTable: getElement<HTMLTableElement>("output-table"),
     outputTableColumns: getElement<HTMLElement>("output-table-columns"),

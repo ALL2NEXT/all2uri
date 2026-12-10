@@ -8,18 +8,16 @@ import { captureOutputTableSnapshot } from "../data/table-snapshot.ts";
 import { buildLossyConversionLog } from "../domain/lossy-log.ts";
 
 export interface OutputActionsDependencies {
-  getFilteredOutputEntries: () => readonly NodeRow[];
-  getFilteredOutputUris: () => string[];
-  isOutputFilterActive: () => boolean;
+  getOutputEntries: () => readonly NodeRow[];
+  getOutputUris: () => string[];
   withTableForExport: <T>(capture: (table: HTMLTableElement) => T) => T | null;
   setExportInProgress: (inProgress: boolean) => void;
   showToast: (message: string, isError?: boolean) => void;
 }
 
 export function createOutputActions({
-  getFilteredOutputEntries,
-  getFilteredOutputUris,
-  isOutputFilterActive,
+  getOutputEntries,
+  getOutputUris,
   withTableForExport,
   setExportInProgress,
   showToast,
@@ -57,22 +55,21 @@ export function createOutputActions({
     return btoa(chunks.join(""));
   }
 
-  async function copyUris(uris: string[], label: string) {
+  async function copyUris(uris: string[]) {
     if (uris.length === 0) return;
     try {
       await copyText(uris.join("\n"));
-      showToast(`已复制${label}的 ${uris.length} 个节点 URI`);
+      showToast(`已复制 ${uris.length} 个节点 URI`);
     } catch {
       showToast("复制失败，请手动选择文本框内容", true);
     }
   }
 
-  async function copyFilteredOutput() {
-    const uris = getFilteredOutputUris();
-    await copyUris(uris, isOutputFilterActive() ? "筛选结果" : "全部输出");
+  async function copyOutput() {
+    await copyUris(getOutputUris());
   }
 
-  async function saveUris(uris: string[], fileName: string, label: string) {
+  async function saveUris(uris: string[], fileName: string) {
     if (uris.length === 0) return;
     try {
       const path = await save({
@@ -84,29 +81,22 @@ export function createOutputActions({
         path,
         content: uris.join("\n"),
       });
-      showToast(`已保存${label}的 ${uris.length} 个节点 URI`);
+      showToast(`已保存 ${uris.length} 个节点 URI`);
     } catch (error) {
       showToast(failureFrom(error).message || "保存文件失败", true);
     }
   }
 
-  async function saveFilteredOutput() {
-    const uris = getFilteredOutputUris();
-    const filtered = isOutputFilterActive();
-    await saveUris(
-      uris,
-      filtered ? "filtered" : "all",
-      filtered ? "筛选结果" : "全部输出",
-    );
+  async function saveOutput() {
+    await saveUris(getOutputUris(), "all");
   }
 
   async function saveOutputTableAsExcel() {
-    if (getFilteredOutputEntries().length === 0) return;
+    if (getOutputEntries().length === 0) return;
 
-    const filtered = isOutputFilterActive();
     try {
       const path = await save({
-        defaultPath: defaultExcelSaveName(filtered ? "filtered" : "all"),
+        defaultPath: defaultExcelSaveName("all"),
         filters: [{ name: "Excel 工作簿", extensions: ["xlsx"] }],
       });
       if (!path) return;
@@ -134,12 +124,11 @@ export function createOutputActions({
   }
 
   async function saveOutputTableAsPng() {
-    if (getFilteredOutputEntries().length === 0) return;
+    if (getOutputEntries().length === 0) return;
 
-    const filtered = isOutputFilterActive();
     try {
       const path = await save({
-        defaultPath: defaultPngSaveName(filtered ? "filtered" : "all"),
+        defaultPath: defaultPngSaveName("all"),
         filters: [{ name: "PNG 图片", extensions: ["png"] }],
       });
       if (!path) return;
@@ -169,25 +158,24 @@ export function createOutputActions({
   }
 
   async function saveLossyConversionLog() {
-    const entries = getFilteredOutputEntries().filter(
+    const entries = getOutputEntries().filter(
       (entry) => entry.conversionStatus === "lossy",
     );
     if (entries.length === 0) return;
 
-    const filtered = isOutputFilterActive();
     const now = new Date();
     const pad = (value: number) => String(value).padStart(2, "0");
     const timePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
     try {
       const path = await save({
-        defaultPath: `all2uri-lossy-conversion-${filtered ? "filtered-" : ""}${timePart}.json`,
+        defaultPath: `all2uri-lossy-conversion-${timePart}.json`,
         filters: [{ name: "JSON 文件", extensions: ["json"] }],
       });
       if (!path) return;
 
       setExportInProgress(true);
       const report = buildLossyConversionLog(entries, {
-        scope: filtered ? "filtered" : "all",
+        scope: "all",
       });
       const content = JSON.stringify(report, null, 2);
       if (new TextEncoder().encode(content).byteLength > MAX_BATCH_INPUT_BYTES)
@@ -202,8 +190,8 @@ export function createOutputActions({
   }
 
   return {
-    copyFilteredOutput,
-    saveFilteredOutput,
+    copyOutput,
+    saveOutput,
     saveOutputTableAsExcel,
     saveOutputTableAsPng,
     saveLossyConversionLog,

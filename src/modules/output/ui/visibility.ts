@@ -13,7 +13,7 @@ export function createColumnVisibility(
   saveOutputColumnVisibility: (visibility: Record<string, boolean>) => void,
   saveOutputColumnGroupVisibility: (visibility: Record<string, boolean>) => void,
   getOutputTableColumns: () => OutputTableColumn[],
-  renderOutputFilter: () => void,
+  renderOutput: () => void,
 ) {
   const outputColumnVisibility: Record<string, boolean> = { ...initial, conversionStatus: true };
   const outputColumnGroupVisibility: Record<string, boolean> = Object.fromEntries(
@@ -38,7 +38,7 @@ export function createColumnVisibility(
 
   function commitVisibility() {
     saveOutputColumnVisibility(outputColumnVisibility);
-    renderOutputFilter();
+    renderOutput();
   }
 
   function getTableVisibility() {
@@ -92,7 +92,7 @@ export function createColumnVisibility(
       toggle.addEventListener("change", () => {
         outputColumnGroupVisibility[group.id] = toggle.checked;
         saveOutputColumnGroupVisibility(outputColumnGroupVisibility);
-        renderOutputFilter();
+        renderOutput();
       });
       const selectableOptions = groupOptions.filter((option) => !option.input.disabled);
       const master = createSettingCheckbox(`显示全部${group.label}列`, false);

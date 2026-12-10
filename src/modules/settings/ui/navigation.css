@@ -376,8 +376,7 @@
   background: var(--surface-solid);
 }
 
-.settings-filter-group #clean-region-options,
-.settings-filter-group #output-filter-region-options {
+.settings-filter-group #clean-region-options {
   max-height: 360px;
   overflow-y: auto;
 }

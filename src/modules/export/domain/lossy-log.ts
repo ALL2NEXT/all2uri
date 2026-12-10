@@ -5,7 +5,7 @@ type LossyConversionLogEntry = Pick<NodeRow,
 >;
 
 export interface LossyConversionLogOptions {
-  scope: "all" | "filtered";
+  scope: "all";
   generatedAt?: string;
 }
 

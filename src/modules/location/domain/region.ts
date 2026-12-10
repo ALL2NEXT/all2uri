@@ -96,8 +96,8 @@ export function countryNameForCode(value: string): string {
   return displayNames[0]?.of(code) ?? code;
 }
 
-/** 为结果地区筛选提供固定选项，使节点导入前也能预设筛选条件。 */
-export const REGION_FILTER_CODES: readonly string[] = [
+/** 为节点清洗名单提供固定地区选项，也包含未知地区。 */
+export const REGION_CODES: readonly string[] = [
   ...[...ISO_COUNTRY_CODES].sort((left, right) =>
     countryNameForCode(left).localeCompare(countryNameForCode(right), "zh-CN"),
   ),
