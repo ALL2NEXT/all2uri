@@ -8,6 +8,7 @@ export function getOutputElements() {
     outputColumnAutoFitEnabled: getElement<HTMLInputElement>(
       "output-column-auto-fit-enabled",
     ),
+    outputColumnSummary: getElement<HTMLOutputElement>("output-column-summary"),
     outputTableWrap: getElement<HTMLDivElement>("output-table-wrap"),
     outputTable: getElement<HTMLTableElement>("output-table"),
     outputTableColumns: getElement<HTMLElement>("output-table-columns"),

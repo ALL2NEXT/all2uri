@@ -46,6 +46,15 @@ export function mountNodeMaintenance(
 ) {
   let cleaningSettings = initialCleaning;
   let cleaningRules = initialRules;
+  function renderSummaries() {
+    dom.cleanProtocolsSummary.textContent = `已选 ${cleaningRules.protocols.length} 种`;
+    dom.cleanRegionsSummary.textContent = `已选 ${cleaningRules.regions.length} 个地区`;
+    dom.cleanTcpingSummary.textContent = `超过 ${cleaningSettings.tcpingFailureThresholdMs.toLocaleString("zh-CN")} ms`;
+    dom.cleanLossSummary.textContent = `超过 ${cleaningSettings.lossRateFailureThresholdPercent}%`;
+    dom.cleanUrl204Summary.textContent = `超过 ${cleaningSettings.url204FailureThresholdMs.toLocaleString("zh-CN")} ms`;
+    dom.cleanBandwidthSummary.textContent = `低于 ${cleaningSettings.bandwidthFailureThresholdMbps.toLocaleString("zh-CN")} Mbps`;
+  }
+
   const thresholds = [
     [dom.cleanTcpingThreshold, "tcpingFailureThresholdMs", { unit: "ms", sliderMin: 100, sliderMax: 5_000, sliderStep: 100 }],
     [dom.cleanLossThreshold, "lossRateFailureThresholdPercent", { unit: "%", sliderMin: 0, sliderMax: 100, sliderStep: 1 }],
@@ -56,12 +65,14 @@ export function mountNodeMaintenance(
     mountNumberSetting(row, CLEANING_THRESHOLD_SETTINGS[key], cleaningSettings[key], { ...presentation, precise: true }, (value) => {
       cleaningSettings = { ...cleaningSettings, [key]: value };
       saveCleaningSettings(cleaningSettings);
+      renderSummaries();
     });
   }
 
   function updateRules(patch: Partial<NodeCleaningRules>) {
     cleaningRules = { ...cleaningRules, ...patch };
     saveCleaningRules(cleaningRules);
+    renderSummaries();
   }
 
   function renderOptions<Value extends string>(
@@ -135,6 +146,7 @@ export function mountNodeMaintenance(
     (failedBandwidthEnabled) => updateRules({ failedBandwidthEnabled }));
   bindSettingSwitch(dom.cleanDuplicatesEnabled, cleaningRules.duplicatesEnabled,
     (duplicatesEnabled) => updateRules({ duplicatesEnabled }));
+  renderSummaries();
 
   function cleaningIsBlocked(): boolean {
     return isRunning() || isRegionLookupRunning() || testing.isRunning();

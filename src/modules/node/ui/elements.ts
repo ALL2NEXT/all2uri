@@ -6,6 +6,8 @@ export function getNodeElements() {
     cleanProtocolsEnabled: getElement<HTMLInputElement>("clean-protocols-enabled"),
     cleanProtocolsOptions: getElement<HTMLFieldSetElement>("clean-protocol-options"),
     cleanRegionsEnabled: getElement<HTMLInputElement>("clean-regions-enabled"),
+    cleanProtocolsSummary: getElement<HTMLOutputElement>("clean-protocols-summary"),
+    cleanRegionsSummary: getElement<HTMLOutputElement>("clean-regions-summary"),
     cleanRegionsOptions: getElement<HTMLFieldSetElement>("clean-region-options"),
     cleanRegionsSearch: getElement<HTMLInputElement>("clean-region-search"),
     cleanNodesButton: getElement<HTMLButtonElement>("clean-nodes-button"),
@@ -20,6 +22,10 @@ export function getNodeElements() {
     cleanBandwidthThreshold: getElement(
       "clean-bandwidth-threshold",
     ),
+    cleanTcpingSummary: getElement<HTMLOutputElement>("clean-tcping-summary"),
+    cleanLossSummary: getElement<HTMLOutputElement>("clean-loss-summary"),
+    cleanUrl204Summary: getElement<HTMLOutputElement>("clean-url204-summary"),
+    cleanBandwidthSummary: getElement<HTMLOutputElement>("clean-bandwidth-summary"),
   };
 }
 

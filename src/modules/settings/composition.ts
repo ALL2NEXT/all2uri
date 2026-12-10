@@ -12,6 +12,7 @@ export function mountSettings(prepareSettings: () => void, onCategoryOpen: (cate
     saveSettingsCategory,
     onCategoryOpen,
     editor.openForTarget,
+    () => editor.close(),
   );
   dom.openButton.addEventListener("click", () => {
     prepareSettings();

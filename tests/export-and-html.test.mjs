@@ -33,19 +33,21 @@ test("Excel exports the supplied table rows, conversion status, notes and footer
 test("HTML assembly preserves control IDs and all seven test buttons", () => {
   const html = assembleHtml(readFileSync(new URL("../index.html", import.meta.url), "utf8"));
   assert.doesNotMatch(html, /<!--#include /);
+  assert.doesNotMatch(html, /实时预览（示例）|id="rename-preview-button"/);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(ids.length, new Set(ids).size);
   for (const id of ["convert-button", "qr-image-input", "output-table", "app-settings-dialog", "progress-bar", "export-lossy-log-button", "batch-rename-button", "rename-preview", "rename-simplify-direct"]) {
     assert.ok(ids.includes(id), id);
   }
-  for (const label of ["入口标签", "出口标签", "整条线路标签", "实时预览（示例）", "直连节点命名简化"]) {
+  for (const label of ["入口标签", "出口标签", "整条线路标签", "实时预览", "直连节点命名简化"]) {
     assert.ok(html.includes(label), label);
   }
   assert.deepEqual(ids.filter(id => /^rename-(entry|exit|route)-/.test(id)), [
-    "rename-entry-type", "rename-entry-tcping",
-    "rename-exit-type", "rename-exit-unlock",
-    "rename-route-protocol", "rename-route-204", "rename-route-average-speed",
-    "rename-route-peak-speed", "rename-route-number",
+    "rename-entry-type-title", "rename-entry-type", "rename-entry-tcping-title", "rename-entry-tcping",
+    "rename-exit-type-title", "rename-exit-type", "rename-exit-unlock-title", "rename-exit-unlock",
+    "rename-route-protocol-title", "rename-route-protocol", "rename-route-204-title", "rename-route-204",
+    "rename-route-average-title", "rename-route-average-speed", "rename-route-peak-title", "rename-route-peak-speed",
+    "rename-route-number-title", "rename-route-number",
   ]);
   assert.deepEqual([...html.matchAll(/\sdata-node-test-kind="([^"]+)"/g)].map(([, name]) => name),
     ["tcping", "loss", "url204", "bandwidth", "entry", "exit", "unlock"]);

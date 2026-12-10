@@ -9,6 +9,7 @@ export function getSubscriptionElements() {
     customUserAgent: getElement<HTMLInputElement>("custom-user-agent"),
     customUserAgentRow: getElement("custom-user-agent-row"),
     remoteSubscriptionFetchEnabled: getElement<HTMLInputElement>("remote-subscription-fetch-enabled"),
+    settingsSummary: getElement<HTMLOutputElement>("remote-fetch-summary"),
     fetchConcurrency: getElement("fetch-concurrency"),
     maxRedirects: getElement("max-redirects"),
     remoteTimeoutSeconds: getElement("remote-timeout-seconds"),

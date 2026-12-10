@@ -47,7 +47,7 @@ test("builds the three route segments from successful, side-specific results", (
   const row = rowFrom("vless://12345678-1234-1234-1234-123456789abc@example.test:443?encryption=none#原始节点");
   const results = new Map([
     ["entry", { state: "done", result: { success: true, entryIps: ["1.2.3.4", "5.6.7.8", "1.2.3.4"], cdnTypeDetected: true, cdnProvider: "Cloudflare" } }],
-    ["exit", { state: "done", result: { success: true, exitIp: "9.10.11.12", cdnTypeDetected: true } }],
+    ["exit", { state: "done", result: { success: true, exitIp: "9.10.11.12", cdnTypeDetected: true, cdnProvider: "Cloudflare" } }],
     ["tcping", { state: "done", result: { success: true, latencyMs: 30 } }],
     ["url204", { state: "done", result: { success: true, latencyMs: 150 } }],
     ["bandwidth", { state: "done", result: { success: true, downloadMbps: 25, downloadMaxMbps: 40 } }],

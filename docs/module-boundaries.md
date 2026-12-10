@@ -50,6 +50,6 @@
 
 规则报出发起文件、目标、规则与原因。违反规则时退出码非零。`npm run architecture:test` 覆盖允许行为与拒绝场景。`composition.ts` 是组装入口规则的固定组成部分。检查器未配置逐边白名单。
 
-检查限定于 TypeScript 工程可解析的源文件和语法。间接运行时调用、通过参数注入的回调、反射、复杂条件类型及匿名结构中的所有业务语义需要评审和测试。CSS 层叠及 HTML 片段另由构建和回归测试验证。Rust 依赖通过精确的模块可见性、编译和 Clippy 验证，文档中的 Rust 图根据代码引用核对。
+设置界面的公共行布局、摘要归属和弹窗滚动规范见 [设置界面规范](settings-ui.md)。检查限定于 TypeScript 工程可解析的源文件和语法。间接运行时调用、通过参数注入的回调、反射、复杂条件类型及匿名结构中的所有业务语义需要评审和测试。CSS 层叠及 HTML 片段另由构建和回归测试验证。Rust 依赖通过精确的模块可见性、编译和 Clippy 验证，文档中的 Rust 图根据代码引用核对。
 
 `npm run test:settings` 构建前端并在无头 Microsoft Edge 中验证设置导航、交互、保存、恢复及发往业务模块的请求。设置 `ALL2URI_BROWSER_CHANNEL=chrome` 可使用已安装的 Google Chrome。

@@ -5,6 +5,7 @@ import { conversionRows } from "../src/modules/conversion/application/results.ts
 import { createNodeCollection } from "../src/modules/node/api.ts";
 import { duplicateRowIds, hasFailedTestResult } from "../src/modules/node/domain/maintenance.ts";
 import { loadCleaningSettings } from "../src/modules/node/data/settings.ts";
+import { RENAME_SETTINGS_SCHEMA_VERSION } from "../src/modules/rename/api.ts";
 import { loadRenameSettings } from "../src/modules/rename/data/settings.ts";
 import { createTestScheduler } from "../src/modules/testing/application/scheduler.ts";
 import { loadSettings as loadTestSettings } from "../src/modules/testing/data/settings.ts";
@@ -230,7 +231,7 @@ test("settings retain legacy keys, values, ordering and independent migration", 
   assert.equal(rename.exit.type, false);
   assert.equal("region" in rename.exit, false);
   assert.equal(rename.route.peakSpeed, true);
-  assert.equal(JSON.parse(values.get("all2uri.batch-rename-settings")).schemaVersion, 3);
+  assert.equal(JSON.parse(values.get("all2uri.batch-rename-settings")).schemaVersion, RENAME_SETTINGS_SCHEMA_VERSION);
   const tests = loadTestSettings();
   assert.equal(tests.tcpingTimeoutMs, 2000);
   assert.equal(tests.lossAttempts, 10);

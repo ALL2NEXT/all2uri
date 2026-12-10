@@ -5,6 +5,7 @@ function getRegionElements(side: "entry" | "exit") {
   return {
     methods: getElement<HTMLUListElement>(`${side}-region-methods`),
     concurrency: getElement(`${side}-region-concurrency`),
+    summary: getElement<HTMLOutputElement>(`${side}-region-summary`),
     databaseOptions: getElement<HTMLFieldSetElement>(`${side}-geoip-database-options`),
     databaseName: getElement(`${side}-geoip-database-name`),
     chooseDatabase: getElement<HTMLButtonElement>(`choose-${side}-geoip-database`),

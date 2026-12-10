@@ -16,8 +16,30 @@ import {
 export function bindTestSettings(initial: TestSettings, onChange: (settings: TestSettings) => void) {
   let settings = initial;
   let nodeCount = 0;
+  const summary = {
+    tcping: byId<HTMLOutputElement>("node-test-tcping-summary"),
+    loss: byId<HTMLOutputElement>("node-test-loss-summary"),
+    url204: byId<HTMLOutputElement>("node-test-url204-summary"),
+    bandwidth: byId<HTMLOutputElement>("node-test-bandwidth-summary"),
+    entry: byId<HTMLOutputElement>("node-test-entry-summary"),
+    exit: byId<HTMLOutputElement>("node-test-exit-summary"),
+    unlock: byId<HTMLOutputElement>("node-test-unlock-summary"),
+  };
+  const seconds = (milliseconds: number) => `${Number((milliseconds / 1_000).toFixed(1))} 秒`;
+  function renderSummaries() {
+    summary.tcping.textContent = `超时 ${seconds(settings.tcpingTimeoutMs)} · 并发 ${settings.tcpingConcurrency}`;
+    summary.loss.textContent = `探测 ${settings.lossAttempts} 次 · 并发 ${settings.lossConcurrency}`;
+    summary.url204.textContent = `预热 ${seconds(settings.url204WarmupTimeoutMs)} · 测量 ${seconds(settings.url204MeasurementTimeoutMs)} · 并发 ${settings.url204Concurrency}`;
+    summary.bandwidth.textContent = `时长 ${seconds(settings.bandwidthDurationMs)} · ${settings.bandwidthStreams} 流 · 并发 ${settings.bandwidthConcurrency}`;
+    summary.entry.textContent = `并发 ${settings.entryConcurrency} · DNS ${seconds(settings.entryDnsTimeoutMs)} · 重试 ${settings.entryDnsRetries} 次`;
+    const family = { auto: "自动", ipv4: "仅 IPv4", ipv6: "仅 IPv6" }[settings.exitIpFamily];
+    summary.exit.textContent = `${family} · ${settings.exitIpSources.length} 个来源 · 并发 ${settings.exitConcurrency} · 重试 ${settings.exitIpRetries} 次`;
+    summary.unlock.textContent = `服务 ${settings.unlockTestIds.length} 项 · 节点并发 ${settings.unlockConcurrency} · 请求并发 ${settings.unlockRequestConcurrency} · 超时 ${seconds(settings.unlockServiceTimeoutMs)}`;
+  }
+
   const update = (patch: Partial<TestSettings>) => {
     settings = { ...settings, ...patch };
+    renderSummaries();
     onChange(settings);
   };
 
@@ -150,6 +172,7 @@ export function bindTestSettings(initial: TestSettings, onChange: (settings: Tes
       }));
   }
   syncUnlockCount();
+  renderSummaries();
 
   return {
     update,

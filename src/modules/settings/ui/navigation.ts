@@ -7,6 +7,7 @@ export function createSettingsNavigation(
   rememberCategory: (category: string) => void,
   onCategoryOpen: (category: string) => void,
   openEditorForTarget: (target: HTMLElement) => void,
+  closeEditor: () => void,
 ) {
   const firstCategory = dom.categories[0].dataset.settingsCategory!;
   let category = dom.categories.some((button) => button.dataset.settingsCategory === storedCategory)
@@ -58,16 +59,25 @@ export function createSettingsNavigation(
     openEditorForTarget(target);
 
     highlight = visibleSearchTarget(target, dom.dialog);
-    highlight.classList.add("settings-search-target");
-    highlight.scrollIntoView({ block: "nearest" });
-    const control = highlight instanceof HTMLLabelElement && !highlight.control?.matches(":disabled")
-      ? highlight.control
-      : highlight.querySelector<HTMLElement>("input:not([type=radio]):enabled, select:enabled, button:enabled, input[type=radio]:checked:enabled");
-    if (control) control.focus({ preventScroll: true });
-    else {
-      highlight.tabIndex = -1;
-      highlight.focus({ preventScroll: true });
-    }
+    const targetToHighlight = highlight;
+    const closeInertEditor = dom.editorDialog.open && !dom.editorDialog.contains(targetToHighlight);
+    targetToHighlight.classList.add("settings-search-target");
+    targetToHighlight.scrollIntoView({ block: "nearest" });
+    const focusHighlight = () => {
+      const control = targetToHighlight instanceof HTMLLabelElement && !targetToHighlight.control?.matches(":disabled")
+        ? targetToHighlight.control
+        : targetToHighlight.querySelector<HTMLElement>("input:not([type=radio]):enabled, select:enabled, button:enabled, input[type=radio]:checked:enabled");
+      if (control) control.focus({ preventScroll: true });
+      else {
+        targetToHighlight.tabIndex = -1;
+        targetToHighlight.focus({ preventScroll: true });
+      }
+    };
+    if (closeInertEditor) {
+      // A native modal makes its opener inert, so restore focus after closing it.
+      dom.editorDialog.addEventListener("close", focusHighlight, { once: true });
+      closeEditor();
+    } else focusHighlight();
   }
 
   function showSearchResults() {

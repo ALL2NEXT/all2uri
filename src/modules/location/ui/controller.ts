@@ -58,6 +58,10 @@ export function mountRegionPanel({
     const persistDatabase = entry ? saveEntryGeoIpDatabasePath : saveExitGeoIpDatabasePath;
     const options = entry ? REGION_LOOKUP_OPTIONS : REGION_LOOKUP_OPTIONS.filter((option) => option.value !== "NODE_NAME");
 
+    function syncSummary() {
+      elements.summary.textContent = `${settings[methodsKey].length} 种来源 · 并发 ${settings[concurrencyKey]}`;
+    }
+
     function refreshResults(refreshOutput = false) {
       lookup.queueDetectedIpRegionLookups();
       if (entry && !isRunning() && getOutputEntries().length > 0) void lookup.enrichOutputRegions();
@@ -68,6 +72,7 @@ export function mountRegionPanel({
       { unit: "个", precise: true, sliderMax: 32 }, (value) => {
         settings[concurrencyKey] = value;
         persistConcurrency(value);
+        syncSummary();
         refreshResults();
       });
 
@@ -89,6 +94,7 @@ export function mountRegionPanel({
     mountOrderedChecklist(elements.methods, options, settings[methodsKey], (methods) => {
       settings[methodsKey] = methods;
       persistMethods(methods);
+      syncSummary();
       syncDatabase();
       syncConcurrency();
       refreshResults();
@@ -103,6 +109,7 @@ export function mountRegionPanel({
     });
     elements.clearDatabase.addEventListener("click", () => updateDatabase(""));
     syncDatabase();
+    syncSummary();
 
     function syncConcurrency(busy = isRunning() || lookup.isLookupRunning()) {
       concurrency.setDisabled(busy || !settings[methodsKey].some((method) => method !== "NODE_NAME"));

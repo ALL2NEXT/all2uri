@@ -84,21 +84,54 @@ async function app(t, seed = {}, pageOptions = {}) {
 }
 
 async function openSettings(page, category, subsection) {
+  await closeEditor(page);
   if (!await page.locator("#app-settings-dialog").isVisible()) await page.locator("#settings-button").click();
   await page.locator(`#settings-tab-${category}`).click();
   if (subsection) await linkTab(page, subsection);
 }
 
-function linkTab(page, name) {
-  return page.getByRole("tab", { name, exact: true }).click();
+async function openEditor(page, key) {
+  const dialog = page.locator("#settings-editor-dialog");
+  if (await dialog.evaluate((element) => element.open)) {
+    const active = await dialog.locator("[data-settings-editor-panel]").getAttribute("data-settings-editor-panel");
+    if (active === key) return;
+    await page.locator("#settings-editor-close").click();
+  }
+  await page.locator(`[data-settings-open-editor="${key}"]`).click();
+}
+
+async function closeEditor(page) {
+  const dialog = page.locator("#settings-editor-dialog");
+  if (await dialog.evaluate((element) => element.open)) await page.locator("#settings-editor-close").click();
+}
+
+async function linkTab(page, name) {
+  const editors = {
+    "入口检测": "entry-ip",
+    "入口地区": "entry-region",
+    "出口检测": "exit-ip",
+    "出口地区": "exit-region",
+    "流媒体与 AI 解锁": "unlock",
+  };
+  const key = editors[name];
+  assert.ok(key, `unknown settings editor: ${name}`);
+  await openEditor(page, key);
 }
 
 function closeSettings(page) {
-  return page.getByRole("button", { name: "关闭设置" }).click();
+  return closeEditor(page).then(() => page.getByRole("button", { name: "关闭设置" }).click());
+}
+
+async function ensurePanelVisible(page, selector) {
+  const control = page.locator(selector);
+  if (await control.isVisible()) return;
+  const key = await control.evaluate((element) => element.closest("[data-settings-editor-panel]")?.dataset.settingsEditorPanel);
+  if (key) await openEditor(page, key);
 }
 
 async function edit(page, id, value) {
   const input = page.locator(`#${id}`);
+  await ensurePanelVisible(page, `#${id}`);
   await input.fill(String(value));
   await input.press("Enter");
 }
@@ -109,6 +142,7 @@ function number(page, id, value) {
 
 async function assertFixedConcurrency(page, id, value, sliderMax, inputMax = sliderMax) {
   const row = page.locator(`#${id}`);
+  await ensurePanelVisible(page, `#${id}`);
   const slider = row.getByRole("slider");
   const exact = row.getByRole("spinbutton");
   assert.equal(await row.getByRole("radiogroup").count(), 0);
@@ -137,10 +171,18 @@ async function convert(page, input, count) {
 
 async function probe(page, kind) {
   const button = page.locator(`[data-node-test-kind="${kind}"]`);
+  const previousCallCount = (await nativeCalls(page, "run_node_test_group")).length;
   await button.click();
-  await page.waitForFunction((kind) => window.nativeCalls.some(({ command, args }) =>
-    command === "run_node_test_group" && args.request.probes.some(probe => probe.kind === kind)) &&
-    !document.querySelector(`[data-node-test-kind="${kind}"]`).disabled, kind);
+  await page.waitForFunction(({ kind, previousCallCount }) =>
+    window.nativeCalls.filter(({ command }) => command === "run_node_test_group").length > previousCallCount &&
+    document.querySelector("#node-test-status").textContent.startsWith("测试完成：成功 ") &&
+    !document.querySelector(`[data-node-test-kind="${kind}"]`).disabled, { kind, previousCallCount });
+  if (kind === "loss") {
+    const column = page.locator('col[data-column-key="loss"]');
+    const columnIndex = await column.evaluate((element) => Array.from(element.parentElement.children).indexOf(element));
+    await page.waitForFunction(({ rows, columnIndex }) =>
+      document.querySelector(`${rows} td:nth-child(${columnIndex + 1})`)?.textContent !== "—", { rows, columnIndex });
+  }
   return (await nativeCalls(page, "run_node_test_group"))
     .findLast(({ request }) => request.probes.some(probe => probe.kind === kind))
     .request.probes.find(probe => probe.kind === kind);
@@ -177,6 +219,7 @@ test("link quality settings migrate saved counts and feed the link probes", asyn
     concurrencyValues: { tcping: { count: 6, percent: 29 } },
   }) });
   await openSettings(page, "speed-test");
+  await openEditor(page, "tcping");
   const slider = page.getByRole("slider", { name: "超时", exact: true });
   assert.equal(await slider.inputValue(), "0.735");
   assert.equal(await slider.getAttribute("min"), "0.5");
@@ -215,6 +258,7 @@ test("link quality settings migrate saved counts and feed the link probes", asyn
   await assertFixedConcurrency(page, "node-test-loss-concurrency", 30, 32);
   await number(page, "node-test-loss-concurrency", 14);
 
+  await openEditor(page, "url204");
   assert.ok(await page.locator("#node-test-url204-settings").isVisible());
   await assertFixedConcurrency(page, "node-test-url204-concurrency", 30, 32);
   await edit(page, "node-test-url204", "https://first.example.test/204");
@@ -223,6 +267,7 @@ test("link quality settings migrate saved counts and feed the link probes", asyn
   await number(page, "node-test-url204-measurement-timeout", 1.125);
   await number(page, "node-test-url204-concurrency", 12);
 
+  await openEditor(page, "bandwidth");
   assert.ok(await page.locator("#node-test-bandwidth-settings").isVisible());
   await edit(page, "node-test-bandwidth-url", "https://first.example.test/download");
   await number(page, "node-test-bandwidth-duration", 4.125);
@@ -232,8 +277,10 @@ test("link quality settings migrate saved counts and feed the link probes", asyn
 
   await page.reload();
   await openSettings(page, "speed-test");
+  await openEditor(page, "tcping");
   assert.equal(await slider.inputValue(), "0.753");
   assert.equal(await page.locator(`#${tcpingConcurrency}-number`).inputValue(), "9");
+  await openEditor(page, "loss");
   assert.equal(await page.locator("#node-test-loss-attempts-number").inputValue(), "12");
   assert.equal(await page.locator("#node-test-loss-concurrency-number").inputValue(), "14");
   await closeSettings(page);
@@ -264,13 +311,18 @@ test("link switches preserve dependent values and both kinds of priority list af
   await page.locator("#node-test-entry-ip-family").getByText("仅 IPv4", { exact: true }).click();
   await number(page, "node-test-entry-dns-timeout", 4.5);
   await page.locator("#node-test-entry-dns-retries-slider").press("End");
+  await closeEditor(page);
   await page.getByRole("switch", { name: "入口 IP 检测", exact: true }).press("Space");
+  await openEditor(page, "entry-ip");
   assert.ok(await page.locator("#node-test-entry-dns-url").isDisabled());
   assert.ok(await page.locator("#node-test-entry-dns-url").isHidden());
   assert.equal(await page.locator("#node-test-entry-dns-url").inputValue(), "https://first.example.test/dns-query");
+  await closeEditor(page);
   await page.getByRole("switch", { name: "入口 IP 检测", exact: true }).press("Space");
+  await openEditor(page, "entry-ip");
   assert.ok(await page.locator("#node-test-entry-dns-url").isEnabled());
 
+  await linkTab(page, "入口地区");
   const methods = page.locator("#entry-region-methods li");
   await methods.nth(1).locator(".settings-drag-handle").dragTo(methods.nth(0));
   assert.equal((await read(page, "all2uri.entry-region-methods"))[0], "LOCAL_GEOIP");
@@ -283,10 +335,16 @@ test("link switches preserve dependent values and both kinds of priority list af
   await geoOption.check();
   await page.getByRole("button", { name: "上移本地 GeoIP 数据库" }).press("Space");
   await page.getByRole("button", { name: "上移本地 GeoIP 数据库" }).press("Space");
+  await closeEditor(page);
   await page.getByRole("switch", { name: "入口地区检测", exact: true }).press("Space");
+  await linkTab(page, "入口地区");
   assert.ok(await page.locator("#entry-region-concurrency-number").isDisabled());
+  await closeEditor(page);
   await page.getByRole("switch", { name: "入口地区检测", exact: true }).press("Space");
+  await linkTab(page, "入口地区");
+  await closeEditor(page);
   await page.getByRole("switch", { name: /入口类型检测/ }).press("Space");
+  await openEditor(page, "entry-ip");
   await assertFixedConcurrency(page, "node-test-entry-concurrency", 30, 32);
   await number(page, "node-test-entry-concurrency", 7);
 
@@ -298,15 +356,21 @@ test("link switches preserve dependent values and both kinds of priority list af
   await number(page, "node-test-exit-ip-timeout", 3.25);
   await page.locator("#node-test-exit-ip-retries-slider").press("End");
   await page.locator("#node-test-exit-ip-family").getByText("仅 IPv6", { exact: true }).click();
+  await linkTab(page, "出口地区");
   await number(page, "exit-region-concurrency", 105);
   await page.locator("#choose-exit-geoip-database").click();
   await page.locator("#clear-exit-geoip-database").click();
   assert.equal(await page.locator("#exit-geoip-database-name").textContent(), "内置 geoip.dat");
   const exitRegion = page.getByRole("switch", { name: "出口地区检测" });
+  await closeEditor(page);
   await exitRegion.press("Space");
+  await linkTab(page, "出口地区");
   assert.ok(await page.locator("#exit-region-concurrency-slider").isDisabled());
+  await closeEditor(page);
   await exitRegion.press("Space");
+  await linkTab(page, "出口地区");
   assert.equal(await page.locator("#exit-region-concurrency-number").inputValue(), "105");
+  await linkTab(page, "出口检测");
   await assertFixedConcurrency(page, "node-test-exit-concurrency", 30, 32);
   await number(page, "node-test-exit-concurrency", 5);
   await linkTab(page, "流媒体与 AI 解锁");
@@ -318,13 +382,17 @@ test("link switches preserve dependent values and both kinds of priority list af
 
   await page.reload();
   await openSettings(page, "ip-link-test", "入口检测");
+  await linkTab(page, "入口地区");
   assert.equal(await page.locator("#entry-region-concurrency-slider").getAttribute("max"), "2048");
   assert.equal(await page.locator("#entry-region-concurrency-number").inputValue(), "2048");
   assert.equal(await page.locator("#entry-geoip-database-name").textContent(), "custom-geoip.dat");
+  await linkTab(page, "入口检测");
   assert.equal(await page.locator("#node-test-entry-concurrency-number").inputValue(), "7");
   await linkTab(page, "出口检测");
   assert.equal(await sources.first().locator("input").inputValue(), "ipify_dual");
   assert.equal(await page.locator("#node-test-exit-concurrency-number").inputValue(), "5");
+  await linkTab(page, "出口地区");
+  assert.equal(await page.locator("#exit-region-concurrency-number").inputValue(), "105");
   await linkTab(page, "流媒体与 AI 解锁");
   assert.equal(await page.locator("#node-test-unlock-concurrency-number").inputValue(), "8");
   await closeSettings(page);
@@ -355,6 +423,7 @@ test("subscription settings migrate the saved fixed count and retain custom text
     concurrencyMode: "percent", concurrencyValues: { percent: 81, fixed: 23 },
   }) });
   await openSettings(page, "remote-fetch");
+  await openEditor(page, "remote-fetch");
   await page.getByRole("combobox", { name: "User-Agent" }).selectOption("custom");
   await edit(page, "custom-user-agent", "UI-Test/1.0");
   await page.getByRole("switch", { name: "跳过证书验证" }).press("Space");
@@ -363,7 +432,9 @@ test("subscription settings migrate the saved fixed count and retain custom text
   await assertFixedConcurrency(page, "fetch-concurrency", 23, 32, null);
   await number(page, "fetch-concurrency", 2305);
   await assertFixedConcurrency(page, "fetch-concurrency", 2305, 2305, null);
+  await closeEditor(page);
   await page.getByRole("switch", { name: "远程订阅拉取" }).press("Space");
+  await openEditor(page, "remote-fetch");
   assert.ok(await page.locator("#user-agent-select").isDisabled());
   assert.ok(await page.locator("#remote-fetch-options").isHidden());
   assert.ok(await page.locator("#fetch-concurrency-slider").isDisabled());
@@ -376,6 +447,7 @@ test("subscription settings migrate the saved fixed count and retain custom text
   await openSettings(page, "remote-fetch");
   assert.equal(await page.getByRole("switch", { name: "远程订阅拉取" }).isChecked(), false);
   await page.getByRole("switch", { name: "远程订阅拉取" }).press("Space");
+  await openEditor(page, "remote-fetch");
   assert.equal(await page.locator("#custom-user-agent").inputValue(), "UI-Test/1.0");
   assert.equal(await page.locator("#fetch-concurrency-number").inputValue(), "2305");
   const settings = await read(page, subscriptionKey);
@@ -396,6 +468,7 @@ test("tri-state columns, naming and cleaning affect the output and restore their
   const other = "vless://123e4567-e89b-12d3-a456-426614174000@second.example.test:443#其他节点";
   await convert(page, `${node}\n${other}`, 2);
   await openSettings(page, "list");
+  await openEditor(page, "output-columns");
   const group = page.locator('[data-output-column-group="basic"]');
   const master = group.getByRole("checkbox", { name: "显示全部基础信息列" });
   const type = group.getByRole("checkbox", { name: "显示协议列" });
@@ -414,7 +487,7 @@ test("tri-state columns, naming and cleaning affect the output and restore their
   await openSettings(page, "rename");
   const preview = page.locator("#rename-preview");
   const oldPreview = await preview.textContent();
-  await page.getByRole("checkbox", { name: "自动编号" }).check();
+  await page.getByRole("switch", { name: "自动编号" }).check();
   assert.notEqual(await preview.textContent(), oldPreview);
   await page.getByRole("switch", { name: "直连节点命名简化" }).press("Space");
   await closeSettings(page);
@@ -430,15 +503,17 @@ test("tri-state columns, naming and cleaning affect the output and restore their
   await number(page, "clean-loss-threshold", 12);
   await number(page, "clean-url204-threshold", 980);
   await number(page, "clean-bandwidth-threshold", 6);
-  await page.getByRole("switch", { name: "启用 TCPing 不合格清洗" }).check();
+  await closeEditor(page);
+  await page.getByRole("switch", { name: "TCPing 不合格清洗" }).check();
   await closeSettings(page);
   await page.locator("#clean-nodes-button").click();
   assert.equal(await page.locator(rows).count(), 0);
 
   await page.reload();
-  await convert(page, `${node}\n${other}`, 1);
+  await convert(page, "trojan://fixture@reloaded.example.test:443#reloaded", 1);
   assert.equal(await page.locator('col[data-column-key="protocol"]').count(), 0);
   await openSettings(page, "list");
+  await openEditor(page, "output-columns");
   assert.equal(await type.isChecked(), false);
   assert.equal(await master.evaluate((input) => input.indeterminate), true);
   await openSettings(page, "cleaning");
@@ -446,12 +521,12 @@ test("tri-state columns, naming and cleaning affect the output and restore their
   assert.equal(await page.locator("#clean-loss-threshold-number").inputValue(), "12");
   assert.equal(await page.locator("#clean-url204-threshold-number").inputValue(), "980");
   assert.equal(await page.locator("#clean-bandwidth-threshold-number").inputValue(), "6");
-  assert.ok(await page.getByRole("switch", { name: "启用 TCPing 不合格清洗" }).isChecked());
-  assert.equal(await page.getByRole("switch", { name: "启用丢包率不合格清洗" }).isChecked(), false);
-  assert.equal(await page.getByRole("switch", { name: "启用 204 URL 不合格清洗" }).isChecked(), false);
-  assert.equal(await page.getByRole("switch", { name: "启用带宽不合格清洗" }).isChecked(), false);
+  assert.ok(await page.getByRole("switch", { name: "TCPing 不合格清洗" }).isChecked());
+  assert.equal(await page.getByRole("switch", { name: "丢包率不合格清洗" }).isChecked(), false);
+  assert.equal(await page.getByRole("switch", { name: "204 URL 不合格清洗" }).isChecked(), false);
+  assert.equal(await page.getByRole("switch", { name: "带宽不合格清洗" }).isChecked(), false);
   await openSettings(page, "rename");
-  assert.ok(await page.getByRole("checkbox", { name: "自动编号" }).isChecked());
+  assert.ok(await page.getByRole("switch", { name: "自动编号" }).isChecked());
   assert.ok(await page.getByRole("switch", { name: "直连节点命名简化" }).isChecked());
 });
 
@@ -467,11 +542,11 @@ test("settings navigation and control groups fit the desktop and narrow layouts"
       assert.equal(await page.locator(".settings-nav-button[aria-current=page]:visible").count(), 1);
       assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `${category} at ${width}px`);
     }
-    await openSettings(page, "ip-link-test", "入口检测");
-    for (const tab of ["入口检测", "出口检测", "流媒体与 AI 解锁"]) {
-      await linkTab(page, tab);
-      assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `${tab} at ${width}px`);
+    await openSettings(page, "ip-link-test");
+    for (const group of ["settings-entry-detection-title", "settings-exit-detection-title", "settings-unlock-title"]) {
+      assert.ok(await page.locator(`#${group}`).isVisible(), `${group} at ${width}px`);
     }
+    assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `ip-link-test at ${width}px`);
     const sidebar = await page.locator(".settings-sidebar").boundingBox();
     const close = await page.locator("#settings-dialog-close").boundingBox();
     await page.locator("#settings-content").evaluate((element) => { element.scrollTop = element.scrollHeight; });
@@ -489,7 +564,7 @@ test("secondary dialogs adapt to content and keep headers visible while scrollin
   await page.locator("#settings-tab-cleaning").click();
 
   const settingsDialog = page.locator("#app-settings-dialog");
-  assert.equal(Math.round((await settingsDialog.boundingBox()).height), 740);
+  assert.equal(Math.round((await settingsDialog.boundingBox()).height), 640);
   await page.locator('[data-settings-open-editor="clean-tcping-threshold"]').click();
   const editor = page.locator("#settings-editor-dialog");
   const editorContent = page.locator("#settings-editor-content");
@@ -556,7 +631,103 @@ test("secondary dialogs adapt to content and keep headers visible while scrollin
   await page.locator("#qr-scanner-cancel").click();
 });
 
-test("search opens the correct page and tab, locates individual controls and remembers the category", async (t) => {
+test("settings rows stay aligned and live summaries adapt across categories", async (t) => {
+  const page = await app(t, {}, { deviceScaleFactor: 2 });
+  assert.equal(await page.evaluate(() => window.devicePixelRatio), 2);
+  await page.locator("#settings-button").click();
+  const dialog = page.locator("#app-settings-dialog");
+  const expectedSize = await dialog.boundingBox();
+  assert.equal(Math.round(expectedSize.width), 920);
+  assert.equal(Math.round(expectedSize.height), 640);
+
+  const categories = ["list", "remote-fetch", "speed-test", "ip-link-test", "cleaning", "rename"];
+  const summaries = {
+    list: ["output-column-summary"],
+    "remote-fetch": ["remote-fetch-summary"],
+    "speed-test": ["node-test-tcping-summary", "node-test-loss-summary", "node-test-url204-summary", "node-test-bandwidth-summary"],
+    "ip-link-test": ["node-test-entry-summary", "entry-region-summary", "node-test-exit-summary", "exit-region-summary", "node-test-unlock-summary"],
+    cleaning: ["clean-protocols-summary", "clean-regions-summary", "clean-tcping-summary", "clean-loss-summary", "clean-url204-summary", "clean-bandwidth-summary"],
+  };
+  for (const category of categories) {
+    await page.locator(`#settings-tab-${category}`).click();
+    assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollWidth <= element.clientWidth + 1), category);
+    assert.deepEqual(await dialog.boundingBox(), expectedSize);
+    for (const summaryId of summaries[category] ?? [])
+      assert.ok((await page.locator(`#${summaryId}`).textContent())?.trim(), `${summaryId} is populated`);
+    const columns = await page.locator(`#settings-pane-${category} .settings-setting-row`).evaluateAll((rows) => rows.map((row) => {
+      const control = row.querySelector(".settings-setting-control, .settings-setting-placeholder");
+      const action = row.querySelector(".settings-setting-action-button, .settings-setting-placeholder:last-child");
+      return [control?.getBoundingClientRect().left, action?.getBoundingClientRect().left];
+    }));
+    const controlColumns = columns.map(([left]) => left).filter((left) => left !== undefined);
+    const actionColumns = columns.map(([, left]) => left).filter((left) => left !== undefined);
+    assert.ok(controlColumns.every((left) => Math.abs(left - controlColumns[0]) < 1), `${category} switch column`);
+    assert.ok(actionColumns.every((left) => Math.abs(left - actionColumns[0]) < 1), `${category} action column`);
+  }
+
+  await page.locator("#settings-tab-list").click();
+  const columnSummary = page.locator("#output-column-summary");
+  const beforeColumns = await columnSummary.textContent();
+  await page.locator('[data-settings-open-editor="output-columns"]').click();
+  const firstColumn = page.locator('[data-output-column-group="basic"] input[type="checkbox"]:not([data-output-column-master]):not(:disabled)').first();
+  await firstColumn.click();
+  assert.notEqual(await columnSummary.textContent(), beforeColumns);
+  await page.locator("#settings-editor-close").click();
+
+  await page.locator("#settings-tab-speed-test").click();
+  const tcpingSummary = page.locator("#node-test-tcping-summary");
+  const beforeTcping = await tcpingSummary.textContent();
+  await page.locator('[data-settings-open-editor="tcping"]').click();
+  await number(page, "node-test-tcping-timeout", 4);
+  assert.notEqual(await tcpingSummary.textContent(), beforeTcping);
+  await page.locator("#settings-editor-close").click();
+
+  await page.locator("#settings-tab-remote-fetch").click();
+  const remoteSummary = page.locator("#remote-fetch-summary");
+  assert.match(await remoteSummary.textContent(), /\d+/);
+  await page.locator('[data-settings-open-editor="remote-fetch"]').click();
+  await number(page, "remote-timeout-seconds", 37);
+  assert.match(await remoteSummary.textContent(), /37 秒/);
+  await page.locator("#settings-editor-close").click();
+
+  await page.locator("#settings-tab-cleaning").click();
+  const cleaningSummary = page.locator("#clean-tcping-summary");
+  const previousThreshold = await cleaningSummary.textContent();
+  await page.locator('[data-settings-open-editor="clean-tcping-threshold"]').click();
+  await number(page, "clean-tcping-threshold", 1750);
+  assert.notEqual(await cleaningSummary.textContent(), previousThreshold);
+  assert.match((await cleaningSummary.textContent()).replaceAll(",", ""), /1750/);
+  await page.locator("#settings-editor-close").click();
+  await page.locator("#clean-protocols-enabled").check();
+  const protocolSummary = page.locator("#clean-protocols-summary");
+  const previousProtocols = await protocolSummary.textContent();
+  await page.locator('[data-settings-open-editor="clean-protocols"]').click();
+  await page.locator("#clean-protocol-options input[type=checkbox]").first().click();
+  assert.notEqual(await protocolSummary.textContent(), previousProtocols);
+  await page.locator("#settings-editor-close").click();
+  assert.equal(await page.locator("#clean-list-mode .settings-segments").count(), 1);
+  assert.equal(await page.locator('#clean-list-mode input[type="radio"]').count(), 2);
+  assert.equal(await page.locator('[data-settings-open-editor="clean-list-mode"]').count(), 0);
+
+  await page.locator("#settings-tab-rename").click();
+  const content = page.locator("#settings-content");
+  const preview = page.locator(".settings-preview-group");
+  assert.ok(await content.evaluate((element) => element.scrollHeight > element.clientHeight));
+  await content.evaluate((element) => { element.scrollTop = 320; });
+  const contentTop = (await content.boundingBox()).y;
+  const previewTop = (await preview.boundingBox()).y;
+  assert.ok(previewTop >= contentTop - 1 && previewTop <= contentTop + 2, `sticky preview top ${previewTop}, content top ${contentTop}`);
+
+  await page.setViewportSize({ width: 390, height: 300 });
+  for (const category of categories) {
+    await page.locator(`#settings-tab-${category}`).click();
+    assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `${category} at narrow viewport`);
+  }
+  const narrowSize = await dialog.boundingBox();
+  assert.ok(narrowSize.width <= 378 && narrowSize.height <= 288);
+});
+
+test("search opens the correct page and parameter editor, locates controls and remembers the category", async (t) => {
   const page = await app(t);
   await openSettings(page, "rename");
   const search = page.getByRole("searchbox", { name: "搜索设置项" });
@@ -566,22 +737,25 @@ test("search opens the correct page and tab, locates individual controls and rem
   assert.equal(await page.locator("#settings-tab-speed-test").getAttribute("aria-current"), "page");
   assert.ok(await page.locator("#node-test-bandwidth-duration").evaluate((row) =>
     row.classList.contains("settings-search-target") && row.contains(document.activeElement)));
-  assert.ok(await page.locator("#settings-content").evaluate((element) => element.scrollTop > 0));
+  assert.ok(await page.locator("#settings-editor-dialog").evaluate((dialog) => dialog.open));
 
+  await closeEditor(page);
   await search.fill("DNS 超时");
   await page.locator("#settings-search-list").getByRole("button", { name: /DNS 查询超时/ }).click();
-  assert.equal(await page.locator("#settings-link-tab-entry").getAttribute("aria-selected"), "true");
+  assert.ok(await page.locator("#settings-editor-dialog").evaluate((dialog) => dialog.open));
   assert.ok(await page.locator("#node-test-entry-dns-timeout").evaluate((row) => row.contains(document.activeElement)));
-  await page.getByRole("switch", { name: "入口 IP 检测", exact: true }).press("Space");
+  await closeEditor(page);
+  await page.locator("#node-test-entry-ip-enabled").uncheck();
+  assert.equal(await page.locator("#node-test-entry-ip-enabled").isChecked(), false);
+  assert.equal(await page.locator("#node-test-entry-ip-options").isHidden(), true);
   await search.fill("自定义 DoH 地址");
   await search.press("Enter");
   const entrySwitch = page.locator("#node-test-entry-ip-enabled");
   assert.equal(await entrySwitch.isChecked(), false);
-  assert.equal(await entrySwitch.evaluate((element) => document.activeElement === element), true);
+  assert.deepEqual(await page.evaluate(() => ({ active: document.activeElement?.id, editorOpen: document.querySelector("#settings-editor-dialog").open })), { active: "node-test-entry-ip-enabled", editorOpen: false });
+  assert.equal(await page.locator("#settings-editor-dialog").evaluate((dialog) => dialog.open), false);
   assert.ok(await page.locator("#node-test-entry-dns-url").isHidden());
 
-  await page.locator("#settings-link-tab-entry").press("ArrowRight");
-  assert.equal(await page.locator("#settings-link-tab-exit").getAttribute("aria-selected"), "true");
   await page.reload();
   await page.locator("#settings-button").click();
   assert.equal(await page.locator("#settings-tab-ip-link-test").getAttribute("aria-current"), "page");
@@ -657,6 +831,7 @@ test("service categories share a catalog and bulk selection preserves the last e
   assert.deepEqual((await read(page, testKey)).unlockTestIds, ["google_cn"]);
 
   await openSettings(page, "list");
+  await openEditor(page, "output-columns");
   const columnGroups = page.locator('[data-output-column-group="ipQuality"] .settings-service-group');
   assert.deepEqual(await Promise.all(groups.map((_name, index) => listNames(columnGroups.nth(index)))), catalog);
   await page.locator("#output-unlock-group-ai").getByRole("button", { name: "取消选择", exact: true }).click();

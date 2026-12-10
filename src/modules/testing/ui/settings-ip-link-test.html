@@ -4,56 +4,75 @@
   </header>
 
   <div class="settings-page-groups">
-    <section class="settings-page-group" data-settings-group aria-label="基础 IP 检测">
-      <h3 class="settings-group-title">基础 IP</h3>
-      <div class="settings-project-list">
-        <div class="settings-project-row">
-          <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
-            <span>入口 IP 检测</span>
-            <input id="node-test-entry-ip-enabled" class="settings-switch" type="checkbox" role="switch" aria-controls="node-test-entry-ip-options" />
-          </label>
-          <button class="settings-editor-button" type="button" data-settings-open-editor="entry-ip" data-settings-editor-title="入口 IP 参数">参数</button>
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-entry-detection-title">
+      <h3 class="settings-group-title" id="settings-entry-detection-title" data-settings-search>入口检测</h3>
+      <div class="settings-setting-list">
+        <div class="settings-setting-row">
+          <div class="settings-setting-copy">
+            <label class="settings-setting-name" id="node-test-entry-ip-title" for="node-test-entry-ip-enabled" data-settings-search>入口 IP 检测</label>
+            <output class="settings-summary" id="node-test-entry-summary" aria-label="入口 IP 参数摘要"></output>
+          </div>
+          <span class="settings-setting-control"><input id="node-test-entry-ip-enabled" class="settings-switch" type="checkbox" role="switch" aria-labelledby="node-test-entry-ip-title" aria-controls="node-test-entry-ip-options" /></span>
+          <button class="settings-setting-action-button" type="button" data-settings-open-editor="entry-ip" data-settings-editor-title="入口 IP 参数">参数</button>
         </div>
-        <div class="settings-project-row">
-          <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
-            <span>入口地区检测</span>
-            <input id="node-test-entry-region-enabled" class="settings-switch" type="checkbox" role="switch" aria-controls="entry-region-options" />
-          </label>
-          <button class="settings-editor-button" type="button" data-settings-open-editor="entry-region" data-settings-editor-title="入口地区参数">参数</button>
+        <div class="settings-setting-row">
+          <div class="settings-setting-copy">
+            <label class="settings-setting-name" id="node-test-entry-region-title" for="node-test-entry-region-enabled" data-settings-search>入口地区检测</label>
+            <output class="settings-summary" id="entry-region-summary" aria-label="入口地区参数摘要"></output>
+          </div>
+          <span class="settings-setting-control"><input id="node-test-entry-region-enabled" class="settings-switch" type="checkbox" role="switch" aria-labelledby="node-test-entry-region-title" aria-controls="entry-region-options" /></span>
+          <button class="settings-setting-action-button" type="button" data-settings-open-editor="entry-region" data-settings-editor-title="入口地区参数">参数</button>
         </div>
-        <div class="settings-project-row">
-          <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
-            <span>入口类型检测（CF / 非 CF）</span>
-            <input id="node-test-entry-type-enabled" class="settings-switch" type="checkbox" role="switch" />
-          </label>
-        </div>
-        <div class="settings-project-row">
-          <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
-            <span>出口 IP 检测</span>
-            <input id="node-test-exit-ip-enabled" class="settings-switch" type="checkbox" role="switch" aria-controls="node-test-exit-ip-options" />
-          </label>
-          <button class="settings-editor-button" type="button" data-settings-open-editor="exit-ip" data-settings-editor-title="出口 IP 参数">参数</button>
-        </div>
-        <div class="settings-project-row">
-          <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
-            <span>出口地区检测</span>
-            <input id="node-test-exit-region-enabled" class="settings-switch" type="checkbox" role="switch" aria-controls="exit-region-options" />
-          </label>
-          <button class="settings-editor-button" type="button" data-settings-open-editor="exit-region" data-settings-editor-title="出口地区参数">参数</button>
-        </div>
-        <div class="settings-project-row">
-          <label class="settings-row settings-switch-row settings-project-switch" data-settings-search>
-            <span>出口类型检测（CF / 非 CF）</span>
-            <input id="node-test-exit-type-enabled" class="settings-switch" type="checkbox" role="switch" />
-          </label>
+        <div class="settings-setting-row">
+          <div class="settings-setting-copy">
+            <label class="settings-setting-name" id="node-test-entry-type-title" for="node-test-entry-type-enabled" data-settings-search>入口类型检测（CF / 非 CF）</label>
+          </div>
+          <span class="settings-setting-control"><input id="node-test-entry-type-enabled" class="settings-switch" type="checkbox" role="switch" aria-labelledby="node-test-entry-type-title" /></span>
+          <span class="settings-setting-placeholder" aria-hidden="true"></span>
         </div>
       </div>
     </section>
 
-    <section class="settings-page-group" data-settings-group aria-label="服务解锁检测">
-      <div class="settings-project-row">
-        <span class="settings-project-row-title" data-settings-search>服务解锁</span>
-        <button class="settings-editor-button" type="button" data-settings-open-editor="unlock" data-settings-editor-title="服务解锁参数">参数</button>
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-exit-detection-title">
+      <h3 class="settings-group-title" id="settings-exit-detection-title" data-settings-search>出口检测</h3>
+      <div class="settings-setting-list">
+        <div class="settings-setting-row">
+          <div class="settings-setting-copy">
+            <label class="settings-setting-name" id="node-test-exit-ip-title" for="node-test-exit-ip-enabled" data-settings-search>出口 IP 检测</label>
+            <output class="settings-summary" id="node-test-exit-summary" aria-label="出口 IP 参数摘要"></output>
+          </div>
+          <span class="settings-setting-control"><input id="node-test-exit-ip-enabled" class="settings-switch" type="checkbox" role="switch" aria-labelledby="node-test-exit-ip-title" aria-controls="node-test-exit-ip-options" /></span>
+          <button class="settings-setting-action-button" type="button" data-settings-open-editor="exit-ip" data-settings-editor-title="出口 IP 参数">参数</button>
+        </div>
+        <div class="settings-setting-row">
+          <div class="settings-setting-copy">
+            <label class="settings-setting-name" id="node-test-exit-region-title" for="node-test-exit-region-enabled" data-settings-search>出口地区检测</label>
+            <output class="settings-summary" id="exit-region-summary" aria-label="出口地区参数摘要"></output>
+          </div>
+          <span class="settings-setting-control"><input id="node-test-exit-region-enabled" class="settings-switch" type="checkbox" role="switch" aria-labelledby="node-test-exit-region-title" aria-controls="exit-region-options" /></span>
+          <button class="settings-setting-action-button" type="button" data-settings-open-editor="exit-region" data-settings-editor-title="出口地区参数">参数</button>
+        </div>
+        <div class="settings-setting-row">
+          <div class="settings-setting-copy">
+            <label class="settings-setting-name" id="node-test-exit-type-title" for="node-test-exit-type-enabled" data-settings-search>出口类型检测（CF / 非 CF）</label>
+          </div>
+          <span class="settings-setting-control"><input id="node-test-exit-type-enabled" class="settings-switch" type="checkbox" role="switch" aria-labelledby="node-test-exit-type-title" /></span>
+          <span class="settings-setting-placeholder" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-page-group" data-settings-group aria-labelledby="settings-unlock-title">
+      <h3 class="settings-group-title" id="settings-unlock-title" data-settings-search>服务解锁</h3>
+      <div class="settings-setting-list">
+        <div class="settings-setting-row">
+          <div class="settings-setting-copy">
+            <span class="settings-setting-name" data-settings-search>解锁检测服务</span>
+            <output class="settings-summary" id="node-test-unlock-summary" aria-label="服务解锁参数摘要"></output>
+          </div>
+          <span class="settings-setting-placeholder" aria-hidden="true"></span>
+          <button class="settings-setting-action-button" type="button" data-settings-open-editor="unlock" data-settings-editor-title="服务解锁参数">参数</button>
+        </div>
       </div>
     </section>
   </div>

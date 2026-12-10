@@ -1,6 +1,7 @@
 .settings-dialog {
-  width: min(1140px, calc(100vw - 40px));
-  height: min(800px, calc(100vh - 40px));
+  width: min(920px, calc(100vw - 32px));
+  height: min(640px, calc(100vh - 32px));
+  height: min(640px, calc(100dvh - 32px));
   padding: 0;
   overflow: hidden;
   color: var(--text);
@@ -65,59 +66,6 @@
   display: none;
 }
 
-.settings-project-list {
-  display: grid;
-  min-width: 0;
-  gap: 8px;
-}
-
-.settings-project-row {
-  display: grid;
-  min-width: 0;
-  min-height: 48px;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  background: var(--surface-solid);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
-
-.settings-project-switch {
-  min-width: 0;
-  margin: 0;
-  border: 0;
-}
-
-.settings-project-switch > span:first-child {
-  font-weight: 500;
-}
-
-.settings-project-row-title {
-  min-width: 0;
-  font-weight: 500;
-}
-
-.settings-editor-button {
-  min-height: 30px;
-  padding: 4px 10px;
-  color: var(--accent-bright);
-  font-size: 13px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border-strong);
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.settings-editor-button:hover {
-  background: var(--accent-soft);
-}
-
-.settings-editor-button:focus-visible {
-  outline-offset: 2px;
-}
-
 .settings-dialog-content {
   display: grid;
   height: 100%;
@@ -167,7 +115,7 @@
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-columns: 216px minmax(0, 1fr);
+  grid-template-columns: 190px minmax(0, 1fr);
   overflow: hidden;
 }
 
@@ -263,18 +211,18 @@
 }
 
 .settings-pane {
-  width: min(100%, 960px);
+  width: 100%;
   min-width: 0;
-  padding: 22px 28px 28px;
+  padding: 20px;
 }
 
 .settings-page-header {
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .settings-page-header h2 {
   margin: 0;
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -290,7 +238,7 @@
 .settings-group-grid {
   display: grid;
   min-width: 0;
-  gap: 12px;
+  gap: 16px;
 }
 
 .settings-group-grid {
@@ -300,10 +248,7 @@
 
 .settings-page-group {
   min-width: 0;
-  padding: 0 14px 8px;
-  background: var(--surface-solid);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  padding: 0;
 }
 
 .settings-group-title,
@@ -315,7 +260,8 @@
 }
 
 .settings-group-title {
-  padding: 10px 0 2px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--border);
 }
 
 .settings-column-group-heading {
@@ -324,7 +270,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0 2px;
+  padding: 0 0 6px;
 }
 
 .settings-column-group-heading .settings-group-title {
@@ -346,19 +292,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 10px;
-}
-
-.settings-group-switch {
-  font-weight: 600;
-}
-
-.settings-group-switch:has(+ [hidden]) {
-  border-bottom: 0;
-}
-
-.settings-page-group:has(> .settings-group-switch:last-child),
-.settings-page-group:has(> .settings-group-switch + [hidden]) {
-  padding-bottom: 0;
 }
 
 .settings-filter-group + .settings-filter-group {
@@ -509,7 +442,7 @@
 
 @media (max-width: 900px) {
   .settings-workspace {
-    grid-template-columns: 180px minmax(0, 1fr);
+    grid-template-columns: 172px minmax(0, 1fr);
   }
 }
 
@@ -517,10 +450,11 @@
   .settings-dialog {
     width: calc(100vw - 12px);
     height: calc(100vh - 12px);
+    height: calc(100dvh - 12px);
   }
 
   .settings-workspace {
-    grid-template-columns: clamp(96px, 27vw, 160px) minmax(0, 1fr);
+    grid-template-columns: clamp(88px, 24vw, 142px) minmax(0, 1fr);
   }
 
   .settings-sidebar {
@@ -536,15 +470,11 @@
   }
 
   .settings-pane {
-    padding: 14px 10px 20px;
+    padding: 14px 12px 18px;
   }
 
   .settings-page-header h2 {
     font-size: 21px;
-  }
-
-  .settings-page-group {
-    padding-inline: 9px;
   }
 
   .settings-tablist {
